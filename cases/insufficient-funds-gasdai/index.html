@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>insufficient funds for gas 怎么办？Anubis 链 gasDAI 不足的解法 | TxTriage</title>
+<meta name="description" content="在 Anubis（Chain ID 6714）遇到 insufficient funds for gas * price + value？多半是原生 gasDAI 不够。本页给出判断方法、计算公式、补 Gas 步骤和复查办法。">
+<link rel="canonical" href="https://txtriage.org/cases/insufficient-funds-gasdai/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="insufficient funds for gas：Anubis 链 gasDAI 不足怎么办">
+<meta property="og:description" content="钱包里有 LGNS 却发不出交易？先查原生 gasDAI 余额，再按公式算缺口。">
+<meta property="og:url" content="https://txtriage.org/cases/insufficient-funds-gasdai/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="insufficient funds for gas：Anubis 链 gasDAI 不足怎么办">
+<meta name="twitter:description" content="先查原生 gasDAI 余额，再按公式算缺口。">
+<link rel="stylesheet" href="/styles.css">
+<style>
+body{margin:0;background:#FAF7F0;color:#1C1B19}
+.cs-wrap{box-sizing:border-box;width:100%;max-width:780px;margin:0 auto;padding:16px 18px 48px;font:16px/1.8 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-wrap:anywhere}
+.cs-wrap *{box-sizing:border-box}
+.cs-wrap h1,.cs-wrap h2{font-family:"Source Han Serif SC","Noto Serif SC","Songti SC",serif;line-height:1.4}
+.cs-wrap h1{font-size:clamp(1.55rem,5.5vw,2.2rem);margin:12px 0 16px}
+.cs-wrap h2{font-size:1.3rem;margin:36px 0 12px;padding-top:16px;border-top:1px solid #D8D0C0}
+.cs-wrap h3{font-size:1.05rem;margin:20px 0 6px}
+.cs-wrap a{color:#1F5137;text-underline-offset:3px}
+.cs-wrap a:focus-visible{outline:3px solid #1F5137;outline-offset:2px}
+.cs-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:.92rem}
+.cs-nav a,.cs-links a{display:inline-flex;align-items:center;min-height:44px}
+.cs-tag{display:inline-block;padding:3px 12px;border:1.5px solid #A44B08;border-radius:4px;color:#8A3E05;font-size:.88rem;font-weight:700}
+.cs-answer{margin:0 0 16px;padding:18px;background:#FFFDF8;border:1px solid #D8D0C0;border-left:6px solid #B85A12;border-radius:6px;font-size:1.08rem}
+.cs-answer p{margin:0}
+.cs-meta{font-size:.88rem;color:#5C574E}
+.cs-wrap table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.92rem;background:#FFFDF8}
+.cs-wrap th,.cs-wrap td{padding:10px;border:1px solid #D8D0C0;text-align:left;vertical-align:top}
+.cs-wrap th{background:#F1EBDD}
+.cs-wrap code,.cs-wrap pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.cs-wrap pre{margin:12px 0;padding:14px;background:#F1EBDD;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cs-wrap li{margin:6px 0}
+.cs-rx{padding:18px;background:#FFFDF8;border:1px solid #AFC4B5;border-radius:6px}
+.cs-rx p:first-child{margin-top:0}
+.cs-wrap a.cs-btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;background:#1F5137;color:#fff;border-radius:6px;text-decoration:none;font-weight:700}
+.cs-note{font-size:.88rem;color:#5C574E}
+.cs-links{list-style:none;padding:0}
+.cs-foot{margin-top:40px;padding-top:16px;border-top:1px solid #D8D0C0;font-size:.88rem;color:#5C574E}
+@media print{.cs-nav,.cs-links{display:none}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://txtriage.org/cases/insufficient-funds-gasdai/#article",
+      "headline": "insufficient funds for gas：Anubis 链 gasDAI 不足怎么办",
+      "description": "解释 Anubis 链上 insufficient funds for gas * price + value 报错的病因、计算公式、处理步骤与复查方法。",
+      "url": "https://txtriage.org/cases/insufficient-funds-gasdai/",
+      "mainEntityOfPage": "https://txtriage.org/cases/insufficient-funds-gasdai/",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-12-31",
+      "dateModified": "2026-12-31",
+      "isAccessibleForFree": true,
+      "about": ["Anubis Chain ID 6714", "gasDAI", "insufficient funds for gas"],
+      "author": { "@type": "Organization", "name": "TxTriage 链上急诊室", "url": "https://txtriage.org/" },
+      "publisher": { "@type": "Organization", "name": "TxTriage 链上急诊室", "url": "https://txtriage.org/" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "gasDAI 不足", "item": "https://txtriage.org/cases/insufficient-funds-gasdai/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="cs-wrap">
+<header>
+  <nav class="cs-nav" aria-label="面包屑">
+    <a href="/">TxTriage 链上急诊室</a><span aria-hidden="true">/</span><span aria-current="page">gasDAI 不足</span>
+  </nav>
+</header>
+<main>
+<article>
+  <span class="cs-tag">▲ 橙色分诊：需处理</span>
+  <h1>insufficient funds for gas：Anubis 链 gasDAI 不足怎么办</h1>
+  <section class="cs-answer" aria-label="直接答案">
+    <p>病因：钱包里的 gasDAI 不够支付 Gas 上限加转出金额，交易没有发出。第一步：确认网络是 Anubis（Chain ID 6714），再看原生 DAI 余额。</p>
+  </section>
+  <p class="cs-meta">更新日期：<time datetime="2026-12-31">2026-12-31</time> · 适用网络：Anubis（6714 / 0x1a3a）</p>
+
+  <h2>症状：你看到的报错</h2>
+  <pre>insufficient funds for gas * price + value</pre>
+  <p>不同钱包的文字略有差别，也可能写成“Gas 不足”“余额不足以支付网络费”。常见场景是：钱包里有 LGNS 或 AiLGNS，但兑换、授权、转账都点不动。</p>
+  <p>LGNS 和 AiLGNS 不能直接当 Gas 用。Anubis 的原生 Gas 代币是 DAI，常称 <strong>gasDAI</strong>。</p>
+
+  <h2>病因：节点按上限检查余额</h2>
+  <p>节点收到交易时，会先检查余额能否覆盖最坏情况下的花费：</p>
+  <pre>所需 gasDAI = Gas 上限 × 每单位 Gas 最高价格 + 随交易转出的原生 DAI</pre>
+  <p>所以，即使实际花费较低，只要余额低于这个上限，交易也会被拒绝。</p>
+  <h3>算一遍（假设数字，不代表当前费率）</h3>
+  <ul>
+    <li>Gas 上限 300,000，最高价格 10 gwei：手续费上限为 0.003 DAI。</li>
+    <li>如果同时转出 1 个原生 DAI，钱包至少要有 1.003 DAI。</li>
+    <li>余额正好是 1 DAI 时，仍会报错。把转出数量调低，留出手续费即可。</li>
+  </ul>
+
+  <h2>鉴别：是不是这个病</h2>
+  <table>
+    <thead><tr><th scope="col">你看到的情况</th><th scope="col">判断</th></tr></thead>
+    <tbody>
+      <tr><td>原生 DAI 为 0，任何操作都报错</td><td>gasDAI 不足，按下方步骤处理</td></tr>
+      <tr><td>有原生 DAI，只在“全部转出”时报错</td><td>没有预留手续费，减少转出数量</td></tr>
+      <tr><td>DAI 在 Polygon 或其他链上</td><td>不同链的余额不通用，需要跨链</td></tr>
+      <tr><td>已有交易哈希，回执显示失败</td><td>交易已上链，属于其他病因，请看<a href="/cases/execution-reverted-rocketswap/">execution reverted 病例</a></td></tr>
+    </tbody>
+  </table>
+  <p><strong>容易混淆：</strong>原生 gasDAI 余额由 <code>eth_getBalance</code> 读取；DAI 代币合约余额由 <code>balanceOf</code> 读取。判断 Gas 够不够，要看前者。</p>
+
+  <h2>处理步骤</h2>
+  <ol>
+    <li><strong>核对网络。</strong>Chain ID 应为 6714，十六进制为 0x1a3a，Gas 代币为 DAI。</li>
+    <li><strong>查看原生 DAI 余额。</strong>不要只看代币列表里的 DAI。</li>
+    <li><strong>对照钱包确认页。</strong>用上面的公式算出缺口。如果是全部转出，先调低数量。</li>
+    <li><strong>补充少量 gasDAI。</strong>可以从自己的另一个 Anubis 地址转入，也可以通过跨链工具转入。首次操作先用小额测试。</li>
+    <li><strong>重新发起原操作。</strong>重新获取报价，不要沿用旧的确认页。</li>
+  </ol>
+  <p><strong>注意：</strong>如果该地址的助记词可能已泄露，不要往里充 Gas，资金可能立刻被转走。请先看<a href="/cases/approval-eip7702-emergency/">授权与 EIP-7702 急救</a>。</p>
+
+  <h2>证据：自己验证</h2>
+  <p>先确认节点返回的是 Anubis 网络：</p>
+  <pre>curl -s https://rpc.anubispace.org -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'</pre>
+  <p>结果应为 <code>0x1a3a</code>。再查询当前 Gas 价格：</p>
+  <pre>curl -s https://rpc.anubispace.org -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"eth_gasPrice","params":[]}'</pre>
+  <p>返回值是十六进制的 wei，除以 10<sup>18</sup> 就是每单位 Gas 的 DAI 价格。</p>
+
+  <h2>处方：gasDAI 从哪里来</h2>
+  <section class="cs-rx" aria-label="处方">
+    <p><strong>适用情况：</strong>资金是其他链上的 USDT 或 USDC，需要转到 Anubis。</p>
+    <p><a class="cs-btn" href="https://ailgns.dev/#/usdt" target="_blank" rel="noopener">打开 ailgns.dev 跨链稳定币工具</a></p>
+    <ul>
+      <li><strong>费用：</strong>以确认页显示为准，来源链也需要 Gas。</li>
+      <li><strong>先确认：</strong>到账资产是不是原生 gasDAI。如果到账的是其他代币，仍然付不了 Gas。</li>
+      <li><strong>风险：</strong>链上转账通常不可撤回，请核对网络和收款地址。</li>
+      <li><strong>其他选择：</strong>从自己的另一个地址转入，或请可信的熟人转一点原生 DAI。</li>
+    </ul>
+    <p class="cs-note">ailgns.dev 是独立社区工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网；本站与其存在推广关系。</p>
+  </section>
+
+  <h2>复查：怎样算治好了</h2>
+  <ul>
+    <li>原生 DAI 余额大于确认页显示的最高费用与转出金额之和。</li>
+    <li>交易能够发出，并得到交易哈希。</li>
+    <li>回执状态为 <code>0x1</code>。如果为 <code>0x0</code>，说明 Gas 问题已过，但合约执行失败。</li>
+  </ul>
+
+  <h2>常见追问</h2>
+  <h3>这次报错会扣手续费吗？</h3>
+  <p>如果交易在广播前或被节点直接拒绝，没有进入区块，就不会扣 Gas。如果区块浏览器能查到失败回执，则已消耗的 Gas 不退。</p>
+  <h3>能不能先把 LGNS 换成 DAI 来付 Gas？</h3>
+  <p>普通兑换本身也要 gasDAI，所以余额为 0 时通常走不通，需要先从外部转入一点。</p>
+  <h3>调低 Gas 上限有用吗？</h3>
+  <p>可以降低余额门槛，但设得过低会让交易中途耗尽 Gas 而失败，已消耗的部分不退。建议优先补足余额。</p>
+</article>
+
+<nav aria-label="相关病例">
+  <h2>相关病例</h2>
+  <ul class="cs-links">
+    <li><a href="/">用交易哈希或报错原文做诊断</a></li>
+    <li><a href="/cases/execution-reverted-rocketswap/">RocketSwap 兑换失败：execution reverted</a></li>
+    <li><a href="/cases/lgns-balance-not-showing/">LGNS 余额不显示</a></li>
+  </ul>
+</nav>
+</main>
+<footer class="cs-foot">
+  <p>TxTriage 是独立社区工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网。本站绝不索取私钥或助记词，也不代管资产。内容仅供故障排查，不构成投资建议。</p>
+</footer>
+</div>
+</body>
+</html>

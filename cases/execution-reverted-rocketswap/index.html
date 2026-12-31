@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>execution reverted：RocketSwap 兑换失败、LGNS 卖不出去怎么办 | TxTriage</title>
+<meta name="description" content="RocketSwap 报 execution reverted、INSUFFICIENT_OUTPUT_AMOUNT 或 TRANSFER_FROM_FAILED？按报错后缀区分滑点、授权、余额与过期问题，附计算公式和处理步骤。">
+<link rel="canonical" href="https://txtriage.org/cases/execution-reverted-rocketswap/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="execution reverted：RocketSwap 兑换失败怎么办">
+<meta property="og:description" content="看报错后缀，区分滑点、授权、余额与过期问题，再对症处理。">
+<meta property="og:url" content="https://txtriage.org/cases/execution-reverted-rocketswap/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="execution reverted：RocketSwap 兑换失败怎么办">
+<meta name="twitter:description" content="看报错后缀，区分滑点、授权、余额与过期问题。">
+<link rel="stylesheet" href="/styles.css">
+<style>
+body{margin:0;background:#FAF7F0;color:#1C1B19}
+.cs-wrap{box-sizing:border-box;width:100%;max-width:780px;margin:0 auto;padding:16px 18px 48px;font:16px/1.8 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-wrap:anywhere}
+.cs-wrap *{box-sizing:border-box}
+.cs-wrap h1,.cs-wrap h2{font-family:"Source Han Serif SC","Noto Serif SC","Songti SC",serif;line-height:1.4}
+.cs-wrap h1{font-size:clamp(1.55rem,5.5vw,2.2rem);margin:12px 0 16px}
+.cs-wrap h2{font-size:1.3rem;margin:36px 0 12px;padding-top:16px;border-top:1px solid #D8D0C0}
+.cs-wrap h3{font-size:1.05rem;margin:20px 0 6px}
+.cs-wrap a{color:#1F5137;text-underline-offset:3px}
+.cs-wrap a:focus-visible{outline:3px solid #1F5137;outline-offset:2px}
+.cs-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:.92rem}
+.cs-nav a,.cs-links a{display:inline-flex;align-items:center;min-height:44px}
+.cs-tag{display:inline-block;padding:3px 12px;border:1.5px solid #A44B08;border-radius:4px;color:#8A3E05;font-size:.88rem;font-weight:700}
+.cs-answer{margin:0 0 16px;padding:18px;background:#FFFDF8;border:1px solid #D8D0C0;border-left:6px solid #B85A12;border-radius:6px;font-size:1.08rem}
+.cs-answer p{margin:0}
+.cs-meta{font-size:.88rem;color:#5C574E}
+.cs-wrap table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.92rem;background:#FFFDF8}
+.cs-wrap th,.cs-wrap td{padding:10px;border:1px solid #D8D0C0;text-align:left;vertical-align:top}
+.cs-wrap th{background:#F1EBDD}
+.cs-wrap code,.cs-wrap pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.cs-wrap pre{margin:12px 0;padding:14px;background:#F1EBDD;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cs-wrap li{margin:6px 0}
+.cs-rx{padding:18px;background:#FFFDF8;border:1px solid #AFC4B5;border-radius:6px}
+.cs-rx p:first-child{margin-top:0}
+.cs-wrap a.cs-btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;background:#1F5137;color:#fff;border-radius:6px;text-decoration:none;font-weight:700}
+.cs-note{font-size:.88rem;color:#5C574E}
+.cs-links{list-style:none;padding:0}
+.cs-foot{margin-top:40px;padding-top:16px;border-top:1px solid #D8D0C0;font-size:.88rem;color:#5C574E}
+@media print{.cs-nav,.cs-links{display:none}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://txtriage.org/cases/execution-reverted-rocketswap/#article",
+      "headline": "execution reverted：RocketSwap 兑换失败、LGNS 卖不出去怎么办",
+      "description": "按 revert 原因区分 RocketSwap 兑换失败的滑点、授权、余额与过期问题，并给出处理步骤。",
+      "url": "https://txtriage.org/cases/execution-reverted-rocketswap/",
+      "mainEntityOfPage": "https://txtriage.org/cases/execution-reverted-rocketswap/",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-12-31",
+      "dateModified": "2026-12-31",
+      "isAccessibleForFree": true,
+      "about": ["RocketSwap", "execution reverted", "INSUFFICIENT_OUTPUT_AMOUNT", "TRANSFER_FROM_FAILED"],
+      "author": { "@type": "Organization", "name": "TxTriage 链上急诊室", "url": "https://txtriage.org/" },
+      "publisher": { "@type": "Organization", "name": "TxTriage 链上急诊室", "url": "https://txtriage.org/" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "RocketSwap 兑换失败", "item": "https://txtriage.org/cases/execution-reverted-rocketswap/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="cs-wrap">
+<header>
+  <nav class="cs-nav" aria-label="面包屑">
+    <a href="/">TxTriage 链上急诊室</a><span aria-hidden="true">/</span><span aria-current="page">RocketSwap 兑换失败</span>
+  </nav>
+</header>
+<main>
+<article>
+  <span class="cs-tag">▲ 橙色分诊：需处理</span>
+  <h1>execution reverted：RocketSwap 兑换失败、LGNS 卖不出去怎么办</h1>
+  <section class="cs-answer" aria-label="直接答案">
+    <p>病因：合约条件没满足，兑换被撤销，常见于滑点过低或授权不足。第一步：先别反复重试，查看 execution reverted 后面的具体原因，再对症处理。</p>
+  </section>
+  <p class="cs-meta">更新日期：<time datetime="2026-12-31">2026-12-31</time> · 适用网络：Anubis（6714 / 0x1a3a）</p>
+
+  <h2>先看报错后缀</h2>
+  <p><code>execution reverted</code> 只说明“合约拒绝执行”，真正的线索在它后面。下表按常见 AMM 合约的报错含义整理，实际前缀可能不同。</p>
+  <table>
+    <thead><tr><th scope="col">报错关键词</th><th scope="col">病因与第一步</th></tr></thead>
+    <tbody>
+      <tr><td><code>INSUFFICIENT_OUTPUT_AMOUNT</code></td><td>实际可得低于最低接收量。刷新报价，减小数量，再检查滑点</td></tr>
+      <tr><td><code>TRANSFER_FROM_FAILED</code></td><td>合约没能转走你的代币。检查余额、授权额度和授权对象</td></tr>
+      <tr><td><code>EXPIRED</code></td><td>交易超过截止时间才执行。重新报价并提交</td></tr>
+      <tr><td><code>INSUFFICIENT_LIQUIDITY</code></td><td>池子深度不足或交易路径不对。减小数量并核对代币合约</td></tr>
+      <tr><td>没有任何后缀</td><td>暂时无法判断。需要查看回执、Gas 用量和调用数据</td></tr>
+    </tbody>
+  </table>
+
+  <h2>病因一：滑点过低</h2>
+  <pre>最低接收量 = 报价数量 × (1 − 滑点)</pre>
+  <p>执行时能拿到的数量低于这条线，合约就会撤销兑换。这是保护机制，不是代币丢失。</p>
+  <h3>为什么 gLGNS 更容易失败</h3>
+  <p>gLGNS 有 2% 卖出税。假设报价为 100，且报价没有计入卖出税：</p>
+  <ul>
+    <li>滑点设为 1%：最低接收 99，税后约得 98，兑换失败。</li>
+    <li>滑点设为 3%：最低接收 97，税后约得 98，价格不变时可以通过。</li>
+  </ul>
+  <p>如果界面报价已经扣除卖出税，就不要重复计算。滑点也不宜盲目调高：设得越高，你能接受的成交价就越差，被抢跑的空间也越大。</p>
+
+  <h2>病因二：授权不足</h2>
+  <p>兑换代币前，需要先允许兑换合约使用你的代币。以下情况会导致 <code>TRANSFER_FROM_FAILED</code>：</p>
+  <ul>
+    <li>授权交易还没确认，就提交了兑换。</li>
+    <li>授权额度小于本次卖出数量。</li>
+    <li>授权给了旧合约，或授权的是另一个代币。</li>
+    <li>代币余额不足，或代币合约本身限制了转账。</li>
+  </ul>
+  <p>检查额度时注意精度：LGNS 是 9 位，AiLGNS、gLGNS 和 DAI 是 18 位。</p>
+
+  <h2>处理步骤</h2>
+  <ol>
+    <li><strong>确认交易状态。</strong>回执为 <code>0x0</code> 表示失败，兑换已回滚，代币仍在原地址，但 Gas 不退。没有哈希，则可能只是预估阶段被拦下。</li>
+    <li><strong>核对代币合约。</strong>Anubis 上的 LGNS 合约是 <code>0x4D1D808a081FdAc440703b3765FC61f8028C06B8</code>，AiLGNS 合约是 <code>0x256edb652db43e721ec6a12b6b51b6967d3bb8cb</code>。</li>
+    <li><strong>检查余额和授权。</strong>等授权交易确认后，再提交兑换。</li>
+    <li><strong>刷新报价，先试小额。</strong>小额成功而大额失败，多半与池子深度或价格影响有关。</li>
+    <li><strong>按需微调滑点。</strong>每次小幅调整，并确认最低接收量仍在你能接受的范围内。</li>
+  </ol>
+  <p><strong>立即停手：</strong>如果有人让你“验证钱包”“同步节点”或提供助记词来修复兑换，那是骗局。</p>
+
+  <h2>证据：怎样确认病因</h2>
+  <table>
+    <thead><tr><th scope="col">证据</th><th scope="col">结论强度</th></tr></thead>
+    <tbody>
+      <tr><td>模拟调用返回明确的 revert 原因</td><td>较强；如果在不同区块重放，结果可能变化</td></tr>
+      <tr><td><code>gasUsed</code> 接近 Gas 上限</td><td>推测：可能是 Gas 耗尽，需要进一步核对</td></tr>
+      <tr><td>失败区块的授权额度小于卖出量</td><td>较强：支持授权不足</td></tr>
+      <tr><td>只有“execution reverted”</td><td>无法判断，不要只凭这句话调高滑点</td></tr>
+    </tbody>
+  </table>
+  <p>回执可通过 <code>eth_getTransactionReceipt</code> 查询，但通常不含 revert 文本。要取得原因，需用 <code>eth_call</code> 按原参数重放。你也可以<a href="/">在首页粘贴交易哈希或报错原文</a>。</p>
+
+  <h2>处方：滑点和深度一直过不去</h2>
+  <section class="cs-rx" aria-label="处方">
+    <p><strong>适用情况：</strong>要交易的是 AiLGNS 或 LGNS，病因是池子深度或滑点，而不是授权异常。可以考虑 OTC 挂单：按约定价格成交，不经过 DEX 池子。</p>
+    <p><a class="cs-btn" href="https://ailgns.dev/#/otc" target="_blank" rel="noopener">查看 ailgns.dev OTC 挂单</a></p>
+    <ul>
+      <li><strong>费用：</strong>挂单方（maker）0%，吃单方（taker）1%，另需链上 Gas。</li>
+      <li><strong>风险：</strong>挂单不保证成交，价格也可能不如市场价。签名前请核对代币、数量和价格。</li>
+      <li><strong>其他选择：</strong>继续使用 RocketSwap，分成小额兑换，或等深度恢复。</li>
+    </ul>
+    <p class="cs-note">ailgns.dev 是独立社区工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网；本站与其存在推广关系。</p>
+  </section>
+
+  <h2>复查：怎样算治好了</h2>
+  <ul>
+    <li>新交易的回执状态为 <code>0x1</code>。</li>
+    <li>实际到账不低于确认页的最低接收量。</li>
+    <li>不再使用的大额授权已经撤销。</li>
+  </ul>
+
+  <h2>常见追问</h2>
+  <h3>兑换失败后，LGNS 还在吗？</h3>
+  <p>如果这笔交易的回执状态为 <code>0x0</code>，其中的代币转移会全部回滚，LGNS 仍在原地址。此前单独成功的授权交易不会随之撤销。</p>
+  <h3>一直失败，把滑点调到最大可以吗？</h3>
+  <p>不建议。如果病因是授权或余额，调高滑点没有作用；如果病因是深度不足，则可能以很差的价格成交。</p>
+  <h3>报错是 insufficient funds for gas 怎么办？</h3>
+  <p>那是 Gas 余额问题，不是合约撤销。请看<a href="/cases/insufficient-funds-gasdai/">gasDAI 不足病例</a>。</p>
+</article>
+
+<nav aria-label="相关病例">
+  <h2>相关病例</h2>
+  <ul class="cs-links">
+    <li><a href="/cases/insufficient-funds-gasdai/">insufficient funds for gas：gasDAI 不足</a></li>
+    <li><a href="/cases/lgns-balance-not-showing/">兑换成功但余额不显示</a></li>
+    <li><a href="/cases/approval-eip7702-emergency/">误签授权与 EIP-7702 急救</a></li>
+  </ul>
+</nav>
+</main>
+<footer class="cs-foot">
+  <p>TxTriage 是独立社区工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网。本站绝不索取私钥或助记词，也不代管资产。内容仅供故障排查，不构成投资建议。</p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anubis 交易失败诊断：粘贴哈希或报错，查病因与解法 | TxTriage 链上急诊室</title>
+<meta name="description" content="Anubis（Chain ID 6714）交易失败、余额不显示、RPC 连不上？粘贴交易哈希或报错原文，在浏览器内只读诊断，得到病因、链上证据和处理步骤。无需连接钱包，不索取私钥或助记词。">
+<link rel="canonical" href="https://txtriage.org/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Anubis 交易失败诊断 | TxTriage 链上急诊室">
+<meta property="og:description" content="粘贴交易哈希或报错原文，得到病因、证据和处理步骤。只读诊断，无需连接钱包。">
+<meta property="og:url" content="https://txtriage.org/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Anubis 交易失败诊断 | TxTriage 链上急诊室">
+<meta name="twitter:description" content="粘贴交易哈希或报错原文，得到病因、证据和处理步骤。">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/#app",
+      "name": "TxTriage 链上急诊室",
+      "alternateName": "TxTriage",
+      "url": "https://txtriage.org/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript for interactive diagnosis",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-31",
+      "description": "Anubis（Chain ID 6714）交易故障诊断工具：只读查询交易哈希、解释报错原文、检测 RPC 延迟与区块高度、核对代币精度。独立社区工具，非官方网站。",
+      "featureList": [
+        "交易哈希与报错原文诊断",
+        "Anubis RPC 延迟、区块高度与 Chain ID 检测",
+        "代币精度核对",
+        "脱敏病历链接、打印与 JSON 导出"
+      ],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/#faq-data",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "交易显示失败，我的代币会丢吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "如果回执状态为失败（status 0x0），这笔交易内的代币转移会全部回滚，代币仍在原地址，但已消耗的 Gas 不会退回。如果回执显示成功而你没看到代币，请检查代币合约、精度和当前网络。" }
+        },
+        {
+          "@type": "Question",
+          "name": "Anubis 链用什么付 Gas？",
+          "acceptedAnswer": { "@type": "Answer", "text": "Anubis 链的原生 Gas 代币是 DAI，常称 gasDAI。钱包里只有 LGNS 或 AiLGNS 而没有 gasDAI 时，交易无法发出，常见报错是 insufficient funds for gas。" }
+        },
+        {
+          "@type": "Question",
+          "name": "LGNS 余额显示得特别小，是怎么回事？",
+          "acceptedAnswer": { "@type": "Answer", "text": "多半是精度填错。LGNS 的精度是 9 位，如果误填 18 位，显示数量会缩小到十亿分之一。链上余额没有变化，删除该代币后按 9 位重新添加即可。" }
+        },
+        {
+          "@type": "Question",
+          "name": "INSUFFICIENT_OUTPUT_AMOUNT 是什么意思？",
+          "acceptedAnswer": { "@type": "Answer", "text": "它表示兑换能拿到的数量低于你设置的最低接收量，合约因此撤销了交易。常见原因是价格变动、池子深度不足，或滑点没有覆盖代币税，例如 gLGNS 的 2% 卖出税。先刷新报价、减小单笔数量，再考虑小幅调整滑点。" }
+        },
+        {
+          "@type": "Question",
+          "name": "LGNS 销毁失败，先查什么？",
+          "acceptedAnswer": { "@type": "Answer", "text": "先查三项：钱包是否在 Polygon（Chain ID 137）、数量是否不少于 500 LGNS、当日 84,000 LGNS 额度是否已用完。额度在每天 UTC 00:00（北京时间 08:00）重置。" }
+        },
+        {
+          "@type": "Question",
+          "name": "误签了可疑授权，怎么办？",
+          "acceptedAnswer": { "@type": "Answer", "text": "停止在该网站签名，核对被授权的合约，并尽快撤销对应授权。撤销授权只对授权风险有效；如果私钥或助记词已经泄露，应在安全设备上新建钱包并转移剩余资产。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<!--
+app.js DOM contract
+Triage:   #triage-form #triage-network(auto|anubis|polygon) #triage-input #triage-submit #triage-clear #triage-status [data-example]
+Chart:    #chart[hidden][data-level=red|orange|yellow|green] #chart-icon-use #chart-level #chart-certainty #chart-title
+          #chart-symptom #chart-cause #chart-evidence(ul) #chart-steps(ol) #chart-recheck
+          #chart-rx[hidden] #chart-rx-text #chart-rx-link #chart-time
+          #chart-share #chart-copy #chart-export #chart-print #chart-status
+RPC:      #rpc-run #rpc-summary #rpc-list > [data-rpc][data-state=idle|testing|ok|slow|bad]
+          with [data-cell=state|latency|block|chain]
+Decimals: #dec-form #dec-token(option value = correct decimals) #dec-input #dec-output[data-level]
+Copy:     button[data-copy], feedback in #toast
+Icons:    #i-red #i-orange #i-yellow #i-green
+-->
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-red" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 12h8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-orange" viewBox="0 0 24 24"><path d="M12 3 22 21H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-yellow" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6.5V12l3.5 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-green" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 12.5 3.5 3.5L17 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<a class="skip" href="#triage-input">跳到分诊输入框</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="#rpc">连接体检</a>
+      <a href="#decimals">精度核对</a>
+      <a href="#cases">常见病例</a>
+      <a href="#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <h1 id="page-title">Anubis 交易失败？<br>把哈希或报错贴进来</h1>
+      <p class="answer">Anubis 交易失败，常见原因是 gasDAI 不足、滑点过低、授权不足或连错网络。先别反复重发，粘贴交易哈希或报错原文，查清病因再处理。</p>
+    </div>
+
+    <form id="triage-form" class="slip" novalidate>
+      <div class="slip-head">
+        <h2>分诊单</h2>
+        <label class="net-field" for="triage-network">
+          <span>网络</span>
+          <select id="triage-network" name="network">
+            <option value="auto" selected>自动识别</option>
+            <option value="anubis">Anubis（6714）</option>
+            <option value="polygon">Polygon（137）</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="slip-body">
+        <label class="field-label" for="triage-input">交易哈希或报错原文</label>
+        <textarea id="triage-input" name="q" rows="4" maxlength="4000" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="triage-safety triage-status" placeholder="0x 开头的 66 位交易哈希，或钱包弹出的整句报错"></textarea>
+
+        <div class="examples" role="group" aria-label="典型报错示例">
+          <span class="examples-label">没有哈希？试试典型报错：</span>
+          <button type="button" class="chip" data-example="insufficient funds for gas * price + value">Gas 不足</button>
+          <button type="button" class="chip" data-example="execution reverted: INSUFFICIENT_OUTPUT_AMOUNT">滑点过低</button>
+          <button type="button" class="chip" data-example="execution reverted: TRANSFER_FROM_FAILED">授权或余额不足</button>
+        </div>
+
+        <div class="actions">
+          <button id="triage-submit" class="btn btn-primary" type="submit">开始诊断</button>
+          <button id="triage-clear" class="btn btn-quiet" type="button">清空</button>
+        </div>
+        <p id="triage-status" class="status" role="status" aria-live="polite"></p>
+        <p id="triage-safety" class="safety"><strong>不要粘贴私钥或助记词。</strong>诊断无需连接钱包。报错在浏览器内分析，交易哈希只发给 RPC 节点做只读查询。</p>
+        <noscript><p class="noscript">交互诊断需要启用 JavaScript。未启用时，仍可阅读下方的病例、网络参数、精度表和问答。</p></noscript>
+      </div>
+
+      <ul class="tear" aria-label="分诊颜色说明">
+        <li class="lv-red"><svg aria-hidden="true"><use href="#i-red"/></svg><span><b>红</b> 立即停手</span></li>
+        <li class="lv-orange"><svg aria-hidden="true"><use href="#i-orange"/></svg><span><b>橙</b> 需要处理</span></li>
+        <li class="lv-yellow"><svg aria-hidden="true"><use href="#i-yellow"/></svg><span><b>黄</b> 继续观察</span></li>
+        <li class="lv-green"><svg aria-hidden="true"><use href="#i-green"/></svg><span><b>绿</b> 状态正常</span></li>
+      </ul>
+    </form>
+  </section>
+
+  <section class="wrap chart-wrap" aria-label="诊断结果">
+    <article id="chart" class="chart" data-level="yellow" tabindex="-1" aria-labelledby="chart-title" hidden>
+      <header class="chart-head">
+        <p class="chart-level"><svg aria-hidden="true"><use id="chart-icon-use" href="#i-yellow"/></svg><span id="chart-level">继续观察</span></p>
+        <p class="chart-certainty">判断依据：<strong id="chart-certainty">无法判断</strong></p>
+      </header>
+      <div class="chart-body">
+        <h2 id="chart-title">等待诊断</h2>
+        <dl class="record">
+          <div><dt>症状</dt><dd id="chart-symptom">尚未输入内容。</dd></div>
+          <div><dt>病因</dt><dd id="chart-cause">尚无结论。</dd></div>
+          <div><dt>证据</dt><dd><ul id="chart-evidence" class="evidence"></ul></dd></div>
+          <div><dt>处方</dt><dd>
+            <ol id="chart-steps" class="steps"></ol>
+            <aside id="chart-rx" class="rx" hidden>
+              <p id="chart-rx-text"></p>
+              <a id="chart-rx-link" class="btn btn-secondary" href="https://ailgns.dev" target="_blank" rel="noopener">查看对应工具</a>
+              <p class="disclosure">ailgns.dev 是独立社区工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网；本站与其存在推广关系。</p>
+            </aside>
+          </dd></div>
+          <div><dt>复查</dt><dd id="chart-recheck">处理后重新诊断。</dd></div>
+        </dl>
+        <p class="chart-time">诊断时间：<time id="chart-time">未记录</time></p>
+        <div class="chart-actions">
+          <button id="chart-share" class="btn btn-primary" type="button">复制脱敏链接</button>
+          <button id="chart-copy" class="btn btn-secondary" type="button">复制病历文字</button>
+          <button id="chart-export" class="btn btn-secondary" type="button">导出 JSON</button>
+          <button id="chart-print" class="btn btn-secondary" type="button">打印</button>
+        </div>
+        <p class="hint">脱敏链接只包含病因编号和分诊等级，不含交易哈希、地址或报错原文。</p>
+        <p id="chart-status" class="status" role="status" aria-live="polite"></p>
+      </div>
+    </article>
+  </section>
+
+  <section id="rpc" class="section wrap" aria-labelledby="rpc-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rpc-title">Anubis 连接体检</h2>
+        <p>从你的浏览器直接测试 4 条官方 RPC，比较延迟、区块高度和 Chain ID。结果只代表你当前的网络环境。</p>
+      </div>
+      <button id="rpc-run" class="btn btn-primary" type="button">开始体检</button>
+    </div>
+    <p id="rpc-summary" class="status" role="status" aria-live="polite">尚未检测。</p>
+
+    <ol id="rpc-list" class="rpc-list">
+      <li data-rpc="https://rpc.anubispace.org" data-state="idle">
+        <div class="rpc-name"><code>rpc.anubispace.org</code><span>官方，首选</span></div>
+        <dl><div><dt>状态</dt><dd data-cell="state">待检测</dd></div><div><dt>延迟</dt><dd data-cell="latency">–</dd></div><div><dt>区块高度</dt><dd data-cell="block">–</dd></div><div><dt>Chain ID</dt><dd data-cell="chain">–</dd></div></dl>
+        <button type="button" class="btn btn-quiet" data-copy="https://rpc.anubispace.org" aria-label="复制 rpc.anubispace.org 网址">复制</button>
+      </li>
+      <li data-rpc="https://rpc4.anubispace.org" data-state="idle">
+        <div class="rpc-name"><code>rpc4.anubispace.org</code><span>官方，备用</span></div>
+        <dl><div><dt>状态</dt><dd data-cell="state">待检测</dd></div><div><dt>延迟</dt><dd data-cell="latency">–</dd></div><div><dt>区块高度</dt><dd data-cell="block">–</dd></div><div><dt>Chain ID</dt><dd data-cell="chain">–</dd></div></dl>
+        <button type="button" class="btn btn-quiet" data-copy="https://rpc4.anubispace.org" aria-label="复制 rpc4.anubispace.org 网址">复制</button>
+      </li>
+      <li data-rpc="https://rpc2.anubispace.org" data-state="idle">
+        <div class="rpc-name"><code>rpc2.anubispace.org</code><span>官方，备用</span></div>
+        <dl><div><dt>状态</dt><dd data-cell="state">待检测</dd></div><div><dt>延迟</dt><dd data-cell="latency">–</dd></div><div><dt>区块高度</dt><dd data-cell="block">–</dd></div><div><dt>Chain ID</dt><dd data-cell="chain">–</dd></div></dl>
+        <button type="button" class="btn btn-quiet" data-copy="https://rpc2.anubispace.org" aria-label="复制 rpc2.anubispace.org 网址">复制</button>
+      </li>
+      <li data-rpc="https://rpc3.anubispace.org" data-state="idle">
+        <div class="rpc-name"><code>rpc3.anubispace.org</code><span>官方，备用</span></div>
+        <dl><div><dt>状态</dt><dd data-cell="state">待检测</dd></div><div><dt>延迟</dt><dd data-cell="latency">–</dd></div><div><dt>区块高度</dt><dd data-cell="block">–</dd></div><div><dt>Chain ID</dt><dd data-cell="chain">–</dd></div></dl>
+        <button type="button" class="btn btn-quiet" data-copy="https://rpc3.anubispace.org" aria-label="复制 rpc3.anubispace.org 网址">复制</button>
+      </li>
+      <li class="rpc-fallback" data-rpc="https://rpc.ailgns.dev" data-state="idle">
+        <div class="rpc-name"><code>rpc.ailgns.dev</code><span>社区节点，仅作末位兜底</span></div>
+        <dl><div><dt>状态</dt><dd data-cell="state">待检测</dd></div><div><dt>延迟</dt><dd data-cell="latency">–</dd></div><div><dt>区块高度</dt><dd data-cell="block">–</dd></div><div><dt>Chain ID</dt><dd data-cell="chain">–</dd></div></dl>
+        <button type="button" class="btn btn-quiet" data-copy="https://rpc.ailgns.dev" aria-label="复制 rpc.ailgns.dev 网址">复制</button>
+      </li>
+    </ol>
+
+    <div class="params">
+      <h3>钱包网络参数</h3>
+      <dl>
+        <div><dt>Chain ID（十进制）</dt><dd><code>6714</code><button type="button" class="btn btn-quiet" data-copy="6714" aria-label="复制十进制 Chain ID">复制</button></dd></div>
+        <div><dt>Chain ID（十六进制）</dt><dd><code>0x1a3a</code><button type="button" class="btn btn-quiet" data-copy="0x1a3a" aria-label="复制十六进制 Chain ID">复制</button></dd></div>
+        <div><dt>Gas 代币</dt><dd><code>DAI</code><span>即 gasDAI</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="decimals" class="section wrap" aria-labelledby="dec-title">
+    <div class="section-head">
+      <div>
+        <h2 id="dec-title">代币精度核对</h2>
+        <p>LGNS 是 9 位，AiLGNS、gLGNS 和 DAI 是 18 位。精度填错只影响钱包显示，不会改变链上余额。</p>
+      </div>
+    </div>
+
+    <form id="dec-form" class="dec-form" novalidate>
+      <label for="dec-token">代币
+        <select id="dec-token" name="token">
+          <option value="9">LGNS</option>
+          <option value="18">AiLGNS</option>
+          <option value="18">gLGNS</option>
+          <option value="18">DAI</option>
+        </select>
+      </label>
+      <label for="dec-input">钱包里填写的精度
+        <input id="dec-input" name="decimals" type="number" inputmode="numeric" min="0" max="36" step="1" value="18">
+      </label>
+      <button class="btn btn-primary" type="submit">核对精度</button>
+      <output id="dec-output" for="dec-token dec-input" aria-live="polite">例：LGNS 误填 18 位，余额会显示为实际值的十亿分之一。</output>
+    </form>
+
+    <div class="table-scroll" role="region" aria-label="代币合约与精度表，可横向滚动" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">代币</th><th scope="col">网络</th><th scope="col">精度</th><th scope="col">合约地址</th><th scope="col">操作</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">LGNS</th><td>Anubis</td><td><b class="dec dec-9">9 位</b></td><td><code>0x4D1D808a081FdAc440703b3765FC61f8028C06B8</code></td><td><button type="button" class="btn btn-quiet" data-copy="0x4D1D808a081FdAc440703b3765FC61f8028C06B8" aria-label="复制 Anubis LGNS 合约地址">复制</button></td></tr>
+          <tr><th scope="row">LGNS</th><td>Polygon</td><td><b class="dec dec-9">9 位</b></td><td><code>0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01</code></td><td><button type="button" class="btn btn-quiet" data-copy="0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01" aria-label="复制 Polygon LGNS 合约地址">复制</button></td></tr>
+          <tr><th scope="row">AiLGNS</th><td>Anubis</td><td><b class="dec">18 位</b></td><td><code>0x256edb652db43e721ec6a12b6b51b6967d3bb8cb</code></td><td><button type="button" class="btn btn-quiet" data-copy="0x256edb652db43e721ec6a12b6b51b6967d3bb8cb" aria-label="复制 AiLGNS 合约地址">复制</button></td></tr>
+          <tr><th scope="row">gLGNS</th><td>Anubis</td><td><b class="dec">18 位</b></td><td><code>0xf140a92C156e76F5A1d3D6f96284b250330F8F4c</code></td><td><button type="button" class="btn btn-quiet" data-copy="0xf140a92C156e76F5A1d3D6f96284b250330F8F4c" aria-label="复制 gLGNS 合约地址">复制</button></td></tr>
+          <tr><th scope="row">DAI</th><td>Anubis</td><td><b class="dec">18 位</b></td><td><code>0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14</code></td><td><button type="button" class="btn btn-quiet" data-copy="0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14" aria-label="复制 Anubis DAI 合约地址">复制</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">代币名称可以仿冒，请逐位比对合约地址。需要查看地址的链上记录，可用 <a href="https://ailgns.dev/#/scan" target="_blank" rel="noopener">ailgns.dev 的 Anubis 浏览器</a>（独立社区工具，非官方）。</p>
+  </section>
+
+  <section id="cases" class="section wrap" aria-labelledby="cases-title">
+    <div class="section-head">
+      <div>
+        <h2 id="cases-title">常见病例</h2>
+        <p>按你看到的报错或现象查找。</p>
+      </div>
+    </div>
+    <ul class="cases">
+      <li class="lv-orange"><a href="/insufficient-funds-for-gas/"><code>insufficient funds for gas</code><strong>有代币，却发不出交易</strong><span>检查 gasDAI 余额，以及钱包是否连在 Anubis。</span></a></li>
+      <li class="lv-orange"><a href="/insufficient-output-amount/"><code>INSUFFICIENT_OUTPUT_AMOUNT</code><strong>RocketSwap 兑换失败</strong><span>检查报价、单笔数量、滑点和代币税。</span></a></li>
+      <li class="lv-orange"><a href="/transfer-from-failed/"><code>TRANSFER_FROM_FAILED</code><strong>合约无法转走你的代币</strong><span>先查代币余额，再查授权额度。</span></a></li>
+      <li class="lv-yellow"><a href="/anubis-rpc-not-working/"><code>Anubis RPC not working</code><strong>网络连不上或余额不刷新</strong><span>核对 Chain ID，再按顺序更换官方 RPC。</span></a></li>
+      <li class="lv-yellow"><a href="/lgns-burn-failed/"><code>LGNS burn failed</code><strong>LGNS 销毁失败</strong><span>检查网络、500 LGNS 下限和每日 84,000 LGNS 额度。</span></a></li>
+    </ul>
+  </section>
+
+  <section id="faq" class="section wrap" aria-labelledby="faq-title">
+    <div class="section-head"><div><h2 id="faq-title">急诊问答</h2></div></div>
+    <div class="faq">
+      <details open>
+        <summary>交易显示失败，我的代币会丢吗？</summary>
+        <p>如果回执状态为失败（status 0x0），这笔交易内的代币转移会全部回滚，代币仍在原地址，但已消耗的 Gas 不会退回。如果回执显示成功而你没看到代币，请检查代币合约、精度和当前网络。</p>
+      </details>
+      <details>
+        <summary>Anubis 链用什么付 Gas？</summary>
+        <p>Anubis 链的原生 Gas 代币是 DAI，常称 gasDAI。钱包里只有 LGNS 或 AiLGNS 而没有 gasDAI 时，交易无法发出，常见报错是 insufficient funds for gas。</p>
+      </details>
+      <details>
+        <summary>LGNS 余额显示得特别小，是怎么回事？</summary>
+        <p>多半是精度填错。LGNS 的精度是 9 位，如果误填 18 位，显示数量会缩小到十亿分之一。链上余额没有变化，删除该代币后按 9 位重新添加即可。</p>
+      </details>
+      <details>
+        <summary>INSUFFICIENT_OUTPUT_AMOUNT 是什么意思？</summary>
+        <p>它表示兑换能拿到的数量低于你设置的最低接收量，合约因此撤销了交易。常见原因是价格变动、池子深度不足，或滑点没有覆盖代币税，例如 gLGNS 的 2% 卖出税。先刷新报价、减小单笔数量，再考虑小幅调整滑点。</p>
+        <p class="more">如果池子深度始终不够，AiLGNS 和 LGNS 也可以在 <a href="https://ailgns.dev/#/otc" target="_blank" rel="noopener">ailgns.dev 的 OTC 订单簿</a>挂单：挂单方 0%，吃单方 1%，能否成交取决于对手方。</p>
+      </details>
+      <details>
+        <summary>LGNS 销毁失败，先查什么？</summary>
+        <p>先查三项：钱包是否在 Polygon（Chain ID 137）、数量是否不少于 500 LGNS、当日 84,000 LGNS 额度是否已用完。额度在每天 UTC 00:00（北京时间 08:00）重置。</p>
+      </details>
+      <details>
+        <summary>误签了可疑授权，怎么办？</summary>
+        <p>停止在该网站签名，核对被授权的合约，并尽快撤销对应授权。撤销授权只对授权风险有效；如果私钥或助记词已经泄露，应在安全设备上新建钱包并转移剩余资产。</p>
+        <p class="more">可用钱包自带的授权管理，或 <a href="https://ailgns.dev/#/revoke" target="_blank" rel="noopener">ailgns.dev 的授权撤销中心</a>。每次撤销都是一笔链上交易，需要支付 Gas。</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="section wrap english" lang="en" aria-labelledby="en-title">
+    <h2 id="en-title">Anubis transaction failed?</h2>
+    <p>Anubis uses Chain ID 6714 (<code>0x1a3a</code>) and DAI as its gas token. Failed transactions are commonly caused by too little gasDAI, a slippage limit that is too tight, a missing token approval, or the wrong network. Paste a transaction hash or the full error text above for a read-only check. No wallet connection is needed.</p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区诊断工具，不托管资产，也不是 Origin DeFi、AWAKE HELIX 或 Anubis Chain 的官方网站。文中提到的 ailgns.dev 同为独立社区非托管工具，本站与其存在推广关系。</p>
+    <p>诊断结果仅供排查参考，不构成投资建议。任何人向你索要私钥或助记词，都应立即拒绝。</p>
+    <p>规则版本：<time datetime="2026-12-31">2026-12-31</time></p>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

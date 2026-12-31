@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>误签授权、EIP-7702 钱包被盗怎么办？紧急处理步骤 | TxTriage</title>
+<meta name="description" content="误签钱包授权、Gas 一转入就被转走、怀疑 EIP-7702 恶意委托？先停止签名和充值，再区分普通授权、离线签名与私钥泄露。附判断表、撤销步骤和链上检查方法。">
+<link rel="canonical" href="https://txtriage.org/cases/approval-eip7702-emergency/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="误签授权、EIP-7702 钱包被盗怎么办">
+<meta property="og:description" content="先停止签名和充值，再判断是撤销授权，还是必须更换钱包。">
+<meta property="og:url" content="https://txtriage.org/cases/approval-eip7702-emergency/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="误签授权、EIP-7702 钱包被盗怎么办">
+<meta name="twitter:description" content="先停止签名和充值，再判断是撤销授权，还是必须更换钱包。">
+<link rel="stylesheet" href="/styles.css">
+<style>
+body{margin:0;background:#FAF7F0;color:#1C1B19}
+.cs-wrap{box-sizing:border-box;width:100%;max-width:780px;margin:0 auto;padding:16px 18px 48px;font:16px/1.8 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-wrap:anywhere}
+.cs-wrap *{box-sizing:border-box}
+.cs-wrap h1,.cs-wrap h2{font-family:"Source Han Serif SC","Noto Serif SC","Songti SC",serif;line-height:1.4}
+.cs-wrap h1{font-size:clamp(1.55rem,5.5vw,2.2rem);margin:12px 0 16px}
+.cs-wrap h2{font-size:1.3rem;margin:36px 0 12px;padding-top:16px;border-top:1px solid #D8D0C0}
+.cs-wrap h3{font-size:1.05rem;margin:20px 0 6px}
+.cs-wrap a{color:#1F5137;text-underline-offset:3px}
+.cs-wrap a:focus-visible{outline:3px solid #1F5137;outline-offset:2px}
+.cs-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:.92rem}
+.cs-nav a,.cs-links a{display:inline-flex;align-items:center;min-height:44px}
+.cs-tag{display:inline-block;padding:3px 12px;border:1.5px solid #A3211B;border-radius:4px;color:#A3211B;font-size:.88rem;font-weight:700}
+.cs-answer{margin:0 0 16px;padding:18px;background:#FFFDF8;border:1px solid #D8D0C0;border-left:6px solid #A3211B;border-radius:6px;font-size:1.08rem}
+.cs-answer p{margin:0}
+.cs-meta{font-size:.88rem;color:#5C574E}
+.cs-wrap table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.92rem;background:#FFFDF8}
+.cs-wrap th,.cs-wrap td{padding:10px;border:1px solid #D8D0C0;text-align:left;vertical-align:top}
+.cs-wrap th{background:#F1EBDD}
+.cs-wrap code,.cs-wrap pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.cs-wrap pre{margin:12px 0;padding:14px;background:#F1EBDD;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cs-wrap li{margin:6px 0}
+.cs-rx{margin:0 0 16px;padding:18px;background:#FFFDF8;border:1px solid #AFC4B5;border-radius:6px}
+.cs-rx h3{margin-top:0}
+.cs-wrap a.cs-btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;background:#1F5137;color:#fff;border-radius:6px;text-decoration:none;font-weight:700}
+.cs-note{font-size:.88rem;color:#5C574E}
+.cs-links{list-style:none;padding:0}
+.cs-foot{margin-top:40px;padding-top:16px;border-top:1px solid #D8D0C0;font-size:.88rem;color:#5C574E}
+@media print{.cs-nav,.cs-links{display:none}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://txtriage.org/cases/approval-eip7702-emergency/#article",
+      "headline": "误签授权、EIP-7702 钱包被盗怎么办",
+      "description": "区分普通代币授权、离线签名、EIP-7702 委托与私钥泄露，并给出对应的紧急处理步骤。",
+      "url": "https://txtriage.org/cases/approval-eip7702-emergency/",
+      "mainEntityOfPage": "https://txtriage.org/cases/approval-eip7702-emergency/",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-12-31",
+      "dateModified": "2026-12-31",
+      "isAccessibleForFree": true,
+      "about": ["钱包授权撤销", "EIP-7702", "Permit 签名", "钱包安全"],
+      "author": { "@type": "Organization", "name": "TxTriage 链上急诊室", "url": "https://txtriage.org/" },
+      "publisher": { "@type": "Organization", "name": "TxTriage 链上急诊室", "url": "https://txtriage.org/" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "授权与 EIP-7702 急救", "item": "https://txtriage.org/cases/approval-eip7702-emergency/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="cs-wrap">
+<header>
+  <nav class="cs-nav" aria-label="面包屑">
+    <a href="/">TxTriage 链上急诊室</a><span aria-hidden="true">/</span><span aria-current="page">授权与 EIP-7702 急救</span>
+  </nav>
+</header>
+<main>
+<article>
+  <span class="cs-tag">■ 红色分诊：立即停手</span>
+  <h1>误签授权、EIP-7702 钱包被盗怎么办</h1>
+  <section class="cs-answer" aria-label="直接答案">
+    <p>第一步：停止签名，也别往该地址充 Gas。若只是误签授权，应尽快撤销；若助记词泄露或出现陌生 EIP-7702 委托，仅撤销授权不够，要换新钱包。</p>
+  </section>
+  <p class="cs-meta">更新日期：<time datetime="2026-12-31">2026-12-31</time> · 适用范围：Anubis 及其他 EVM 链</p>
+
+  <h2>先分清是哪一种</h2>
+  <table>
+    <thead><tr><th scope="col">发生了什么</th><th scope="col">应对方向</th></tr></thead>
+    <tbody>
+      <tr><td>在陌生网站点了 Approve 或“授权”</td><td>对方可在额度内转走该代币。撤销对应授权</td></tr>
+      <tr><td>签了 Permit 等离线消息，没有付 Gas</td><td>签名可能稍后才被使用。尽快转移相关代币，或使签名失效</td></tr>
+      <tr><td>地址出现陌生的 EIP-7702 委托</td><td>账户可能执行恶意代码。把私钥视为可能泄露，转向新钱包</td></tr>
+      <tr><td>向他人或网站提供过助记词、私钥</td><td>撤销授权无效。必须永久弃用该钱包</td></tr>
+      <tr><td>Gas 一转入就被转走</td><td>高度可疑，常见于私钥泄露或恶意委托。停止充值</td></tr>
+    </tbody>
+  </table>
+  <p><strong>断开网站连接不等于撤销授权。</strong>断开只影响网站能否看到你的钱包，链上额度仍然有效。</p>
+
+  <h2>情况一：只是误签了代币授权</h2>
+  <ol>
+    <li><strong>离开可疑网站，</strong>不要继续签署所谓的“取消”或“验证”请求。</li>
+    <li><strong>找到授权记录。</strong>核对所在链、代币合约和被授权地址（spender）。</li>
+    <li><strong>把额度设为 0。</strong>对 ERC-20 代币，就是对同一被授权地址调用 <code>approve(spender, 0)</code>。这是链上交易，需要该链的 Gas；Anubis 上用 gasDAI。</li>
+    <li><strong>逐链检查。</strong>各链的授权相互独立，在 Anubis 撤销不会影响 Polygon。</li>
+    <li><strong>确认回执成功，</strong>再次读取额度，结果应为 0。</li>
+  </ol>
+  <p>如果代币价值较高，而且私钥没有泄露，也可以先把该代币转到安全地址，再处理授权。</p>
+
+  <h2>情况二：签了离线消息</h2>
+  <p>Permit 类签名在被使用之前，可能不会出现在授权列表里。因此“授权列表是空的”不代表安全。</p>
+  <ul>
+    <li>回看签名内容中的代币、额度、被授权地址和截止时间。</li>
+    <li>优先把涉及的代币转到安全地址。</li>
+    <li>有些合约支持作废 nonce 来使签名失效，具体方法取决于合约，不确定时不要乱签。</li>
+  </ul>
+
+  <h2>情况三：EIP-7702 委托异常</h2>
+  <p>EIP-7702 允许普通钱包地址委托一份合约代码。它本身是正常功能，部分智能钱包也会使用，所以<strong>有委托不等于被盗</strong>，关键在于你是否认识并主动授权了这个委托对象。</p>
+  <h3>怎样检查</h3>
+  <p>对自己的公开地址调用 <code>eth_getCode</code>，并在每条常用链上分别查询：</p>
+  <table>
+    <thead><tr><th scope="col">返回结果</th><th scope="col">含义</th></tr></thead>
+    <tbody>
+      <tr><td><code>0x</code></td><td>该链上当前没有委托代码，但不能排除私钥泄露</td></tr>
+      <tr><td>以 <code>0xef0100</code> 开头</td><td>存在 EIP-7702 委托，其后 20 字节是委托对象地址</td></tr>
+      <tr><td>其他代码</td><td>可能是合约账户，需要另行判断</td></tr>
+    </tbody>
+  </table>
+  <p>说明：各链对 EIP-7702 的支持情况不同，本站未核实 Anubis 当前是否启用，请以实际查询结果为准。</p>
+  <h3>怎样处理</h3>
+  <ol>
+    <li><strong>停止充值。</strong>不要为了“救出代币”反复转入 Gas。</li>
+    <li><strong>用干净的设备创建新钱包。</strong>使用全新的助记词，不要在旧助记词下新增账户。</li>
+    <li><strong>盘点剩余资产。</strong>记录各链上的代币、质押、待释放资产和相关授权。</li>
+    <li><strong>先转移仍可控制的资产。</strong>如果有自动转走 Gas 的程序，普通转账可能被抢先，需要请可信的安全专业人员评估代付 Gas 或打包交易。</li>
+    <li><strong>清除委托。</strong>可以签署指向零地址的新委托来清除。但如果私钥已泄露，攻击者能重新委托，所以清除后也不要继续使用该地址。</li>
+  </ol>
+
+  <h2>处方：按病因选择工具</h2>
+  <section class="cs-rx" aria-label="授权撤销处方">
+    <h3>误签授权，私钥没有泄露</h3>
+    <p><a class="cs-btn" href="https://ailgns.dev/#/revoke" target="_blank" rel="noopener">打开 ailgns.dev 授权撤销中心</a></p>
+    <ul>
+      <li><strong>费用：</strong>每次撤销都是链上交易，需要对应链的 Gas。</li>
+      <li><strong>签名前核对：</strong>代币和被授权地址正确，额度为 0。</li>
+      <li><strong>其他选择：</strong>使用钱包自带的授权管理，或在可信区块浏览器中自行撤销。</li>
+    </ul>
+  </section>
+  <section class="cs-rx" aria-label="EIP-7702 检查处方">
+    <h3>怀疑 EIP-7702 委托异常</h3>
+    <p><a class="cs-btn" href="https://ailgns.dev/#/rescue-check" target="_blank" rel="noopener">打开 ailgns.dev EIP-7702 检查</a></p>
+    <ul>
+      <li><strong>用途：</strong>辅助检查委托风险，不保证追回资产。</li>
+      <li><strong>底线：</strong>检查只需公开地址。任何页面索要助记词或私钥，都应立即关闭。</li>
+      <li><strong>其他选择：</strong>按上文方法，通过 RPC 自行调用 <code>eth_getCode</code>。</li>
+    </ul>
+  </section>
+  <p class="cs-note">ailgns.dev 是独立社区工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网；本站与其存在推广关系。</p>
+
+  <h2>保留证据，防止二次受骗</h2>
+  <ul>
+    <li>保存可疑网址、交易哈希、对方地址、签名截图和聊天记录。</li>
+    <li>如果资产进入中心化交易所，尽快联系该交易所，并向当地警方报案。</li>
+    <li>主动私信你、承诺“包追回”或要求预付费用的人，多半是二次诈骗。</li>
+    <li>公开求助时，只发必要的交易哈希，不要发助记词、私钥或钱包备份文件。</li>
+  </ul>
+
+  <h2>复查：怎样算安全</h2>
+  <ul>
+    <li><strong>仅误签授权：</strong>相关链上的额度已归零，没有新的异常转出。</li>
+    <li><strong>签过离线消息：</strong>相关代币已转移，或签名已确认失效。</li>
+    <li><strong>私钥可能泄露：</strong>资产已转到全新助记词的钱包，旧地址不再收款。</li>
+  </ul>
+
+  <h2>常见追问</h2>
+  <h3>撤销授权能追回已经被转走的代币吗？</h3>
+  <p>不能。撤销只能阻止该授权之后继续被使用，已经确认的转账无法靠撤销退回。</p>
+  <h3>没有 Gas，怎么撤销？</h3>
+  <p>如果确定私钥没有泄露，可以转入少量对应链的 Gas 再撤销。如果 Gas 曾被自动转走，就不要再充值。</p>
+  <h3>换手机或重装钱包有用吗？</h3>
+  <p>如果继续导入旧助记词，风险仍然存在。助记词泄露后，必须改用全新的助记词。</p>
+</article>
+
+<nav aria-label="相关病例">
+  <h2>相关病例</h2>
+  <ul class="cs-links">
+    <li><a href="/">诊断可疑交易或报错原文</a></li>
+    <li><a href="/cases/lgns-balance-not-showing/">LGNS 余额不显示</a></li>
+    <li><a href="/cases/execution-reverted-rocketswap/">RocketSwap 兑换失败</a></li>
+  </ul>
+</nav>
+</main>
+<footer class="cs-foot">
+  <p>TxTriage 是独立社区工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网。本站绝不索取私钥或助记词，也不代管资产。内容仅供故障排查，不构成投资或法律建议。</p>
+</footer>
+</div>
+</body>
+</html>

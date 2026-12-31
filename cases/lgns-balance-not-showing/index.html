@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LGNS 余额不显示或特别小？检查网络、合约与 9 位精度 | TxTriage</title>
+<meta name="description" content="LGNS 余额显示为 0、数量特别小或转账后看不到？先核对 Anubis 与 Polygon 网络、正确的合约地址和 9 位精度。附换算公式、核对表和链上验证方法。">
+<link rel="canonical" href="https://txtriage.org/cases/lgns-balance-not-showing/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="LGNS 余额不显示或特别小怎么办">
+<meta property="og:description" content="先核对网络、合约地址和精度。LGNS 的精度是 9 位，不是 18 位。">
+<meta property="og:url" content="https://txtriage.org/cases/lgns-balance-not-showing/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="LGNS 余额不显示或特别小怎么办">
+<meta name="twitter:description" content="先核对网络、合约地址和精度。LGNS 的精度是 9 位。">
+<link rel="stylesheet" href="/styles.css">
+<style>
+body{margin:0;background:#FAF7F0;color:#1C1B19}
+.cs-wrap{box-sizing:border-box;width:100%;max-width:780px;margin:0 auto;padding:16px 18px 48px;font:16px/1.8 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-wrap:anywhere}
+.cs-wrap *{box-sizing:border-box}
+.cs-wrap h1,.cs-wrap h2{font-family:"Source Han Serif SC","Noto Serif SC","Songti SC",serif;line-height:1.4}
+.cs-wrap h1{font-size:clamp(1.55rem,5.5vw,2.2rem);margin:12px 0 16px}
+.cs-wrap h2{font-size:1.3rem;margin:36px 0 12px;padding-top:16px;border-top:1px solid #D8D0C0}
+.cs-wrap h3{font-size:1.05rem;margin:20px 0 6px}
+.cs-wrap a{color:#1F5137;text-underline-offset:3px}
+.cs-wrap a:focus-visible{outline:3px solid #1F5137;outline-offset:2px}
+.cs-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:.92rem}
+.cs-nav a,.cs-links a{display:inline-flex;align-items:center;min-height:44px}
+.cs-tag{display:inline-block;padding:3px 12px;border:1.5px solid #8A6A00;border-radius:4px;color:#6B5200;font-size:.88rem;font-weight:700}
+.cs-answer{margin:0 0 16px;padding:18px;background:#FFFDF8;border:1px solid #D8D0C0;border-left:6px solid #C49A12;border-radius:6px;font-size:1.08rem}
+.cs-answer p{margin:0}
+.cs-meta{font-size:.88rem;color:#5C574E}
+.cs-wrap table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.92rem;background:#FFFDF8}
+.cs-wrap th,.cs-wrap td{padding:10px;border:1px solid #D8D0C0;text-align:left;vertical-align:top}
+.cs-wrap th{background:#F1EBDD}
+.cs-wrap code,.cs-wrap pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.cs-wrap pre{margin:12px 0;padding:14px;background:#F1EBDD;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cs-wrap li{margin:6px 0}
+.cs-token{margin:12px 0;padding:14px;background:#FFFDF8;border:1px solid #D8D0C0;border-radius:6px}
+.cs-token h3{margin-top:0}
+.cs-token p{margin:4px 0}
+.cs-token code{user-select:all;-webkit-user-select:all}
+.cs-rx{padding:18px;background:#FFFDF8;border:1px solid #AFC4B5;border-radius:6px}
+.cs-rx p:first-child{margin-top:0}
+.cs-wrap a.cs-btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;background:#1F5137;color:#fff;border-radius:6px;text-decoration:none;font-weight:700}
+.cs-note{font-size:.88rem;color:#5C574E}
+.cs-links{list-style:none;padding:0}
+.cs-foot{margin-top:40px;padding-top:16px;border-top:1px solid #D8D0C0;font-size:.88rem;color:#5C574E}
+@media print{.cs-nav,.cs-links{display:none}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://txtriage.org/cases/lgns-balance-not-showing/#article",
+      "headline": "LGNS 余额不显示或特别小怎么办",
+      "description": "从网络、合约地址、精度与交易状态四个方面排查 LGNS 余额不显示，并给出换算公式与链上验证方法。",
+      "url": "https://txtriage.org/cases/lgns-balance-not-showing/",
+      "mainEntityOfPage": "https://txtriage.org/cases/lgns-balance-not-showing/",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-12-31",
+      "dateModified": "2026-12-31",
+      "isAccessibleForFree": true,
+      "about": ["LGNS", "代币精度", "Anubis Chain ID 6714", "Polygon Chain ID 137"],
+      "author": { "@type": "Organization", "name": "TxTriage 链上急诊室", "url": "https://txtriage.org/" },
+      "publisher": { "@type": "Organization", "name": "TxTriage 链上急诊室", "url": "https://txtriage.org/" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "LGNS 余额不显示", "item": "https://txtriage.org/cases/lgns-balance-not-showing/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="cs-wrap">
+<header>
+  <nav class="cs-nav" aria-label="面包屑">
+    <a href="/">TxTriage 链上急诊室</a><span aria-hidden="true">/</span><span aria-current="page">LGNS 余额不显示</span>
+  </nav>
+</header>
+<main>
+<article>
+  <span class="cs-tag">● 黄色分诊：先观察核对</span>
+  <h1>LGNS 余额不显示，或数量特别小怎么办</h1>
+  <section class="cs-answer" aria-label="直接答案">
+    <p>病因：多半是选错网络、合约填错，或把 LGNS 的 9 位精度填成 18 位。第一步：确认代币在 Anubis 还是 Polygon，再核对合约与精度。</p>
+  </section>
+  <p class="cs-meta">更新日期：<time datetime="2026-12-31">2026-12-31</time> · 适用网络：Anubis（6714）、Polygon（137）</p>
+
+  <h2>按症状找病因</h2>
+  <table>
+    <thead><tr><th scope="col">症状</th><th scope="col">优先检查</th></tr></thead>
+    <tbody>
+      <tr><td>列表里没有 LGNS</td><td>当前网络是否正确，代币是否已手动添加</td></tr>
+      <tr><td>有 LGNS，但数量是 0</td><td>是否用了另一条链的合约，是否切换了钱包地址</td></tr>
+      <tr><td>数量极小，如 0.0000015</td><td>精度是否误填为 18 位</td></tr>
+      <tr><td>转账后没有增加</td><td>交易是否成功，收款地址和所在链是否正确</td></tr>
+      <tr><td>余额时有时无</td><td>RPC 是否延迟或连接失败</td></tr>
+    </tbody>
+  </table>
+
+  <h2>正确参数：两条链的合约不同</h2>
+  <section class="cs-token">
+    <h3>Anubis 上的 LGNS</h3>
+    <p>Chain ID：6714（0x1a3a）</p>
+    <p>合约：<code>0x4D1D808a081FdAc440703b3765FC61f8028C06B8</code></p>
+    <p>精度：<strong>9</strong></p>
+  </section>
+  <section class="cs-token">
+    <h3>Polygon 上的 LGNS</h3>
+    <p>Chain ID：137</p>
+    <p>合约：<code>0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01</code></p>
+    <p>精度：<strong>9</strong></p>
+  </section>
+  <p>同一个钱包地址可以在两条链上使用，但余额各自独立。代币名称可以被仿冒，请以合约地址为准。</p>
+  <p>Anubis 上的 AiLGNS 和 gLGNS 是另外两种代币，精度都是 18 位，不能套用 LGNS 的设置。</p>
+
+  <h2>为什么精度错了，余额会变小</h2>
+  <pre>显示数量 = 链上原始余额 ÷ 10^精度</pre>
+  <p>假设链上原始余额为 1,500,000,000,000：</p>
+  <ul>
+    <li>按正确的 9 位计算：显示 <strong>1,500 LGNS</strong>。</li>
+    <li>误按 18 位计算：显示 <strong>0.0000015 LGNS</strong>。</li>
+  </ul>
+  <p>两者相差十亿倍，但链上余额没有变化，变的只是钱包的显示方式。</p>
+
+  <h2>处理步骤</h2>
+  <ol>
+    <li><strong>核对钱包地址。</strong>确认当前账户就是收款账户。</li>
+    <li><strong>确认所在链。</strong>查看转账记录是在 Anubis 还是 Polygon，再切换到对应网络。</li>
+    <li><strong>移除错误的代币条目。</strong>只需在钱包中隐藏或移除显示，不会销毁链上代币。注意不要误删钱包账户。</li>
+    <li><strong>重新添加代币。</strong>粘贴上方对应链的合约，确认精度为 9。</li>
+    <li><strong>刷新或更换 RPC。</strong>Anubis 可先用 <code>https://rpc.anubispace.org</code>，不通时再试 <code>https://rpc4.anubispace.org</code>。</li>
+    <li><strong>仍为 0，就查交易。</strong>核对回执状态、收款地址、代币合约和转账事件。</li>
+  </ol>
+  <p><strong>立即停手：</strong>显示余额不需要输入助记词，也不需要向任何地址“激活转账”。</p>
+
+  <h2>证据：从链上读取精度</h2>
+  <p>下面的只读请求会查询 Anubis 上 LGNS 合约的 <code>decimals()</code>：</p>
+  <pre>curl -s https://rpc.anubispace.org -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"eth_call","params":[{"to":"0x4D1D808a081FdAc440703b3765FC61f8028C06B8","data":"0x313ce567"},"latest"]}'</pre>
+  <p>正常结果是一串十六进制数，末尾为 <code>09</code>，即精度为 9。</p>
+
+  <h2>特殊情况：销毁 LGNS 后看不到 gLGNS</h2>
+  <p>在 Polygon 销毁 LGNS 后，对应的 gLGNS 在 Anubis 按 600 天线性释放，不会一次性全部到账。线性释放意味着第 30 天累计约释放 5%。</p>
+  <p>销毁规则为：单次最低 500 LGNS，每日总额度 84,000 LGNS，UTC 00:00（北京时间 08:00）重置。需要核对销毁与释放时，可参考 <a href="https://ailgns.dev/#/power" target="_blank" rel="noopener">ailgns.dev 的销毁助手</a>（独立社区工具，非官方网站）。</p>
+
+  <h2>处方：核对链上真实余额</h2>
+  <section class="cs-rx" aria-label="处方">
+    <p><strong>适用情况：</strong>钱包显示不可信，或不确定转账去了哪里。用区块浏览器查询公开地址、交易哈希和代币合约。</p>
+    <p><a class="cs-btn" href="https://ailgns.dev/#/scan" target="_blank" rel="noopener">在 ailgns.dev 浏览器中核对</a></p>
+    <ul>
+      <li><strong>费用：</strong>查询链上公开数据不需要发送交易，也就不消耗 Gas。</li>
+      <li><strong>隐私：</strong>查询时会向该网站提交你输入的地址，介意的话可以直接用 RPC 查询。</li>
+      <li><strong>其他选择：</strong>Polygon 上的 LGNS 可用 PolygonScan 查询，也可以自行调用 <code>balanceOf</code>。</li>
+    </ul>
+    <p class="cs-note">ailgns.dev 是独立社区工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网；本站与其存在推广关系。</p>
+  </section>
+
+  <h2>复查：怎样算治好了</h2>
+  <ul>
+    <li>钱包网络、代币合约与上方参数一致。</li>
+    <li>LGNS 精度为 9。</li>
+    <li>钱包显示的数量与链上原始余额除以 10<sup>9</sup> 的结果一致。</li>
+  </ul>
+
+  <h2>常见追问</h2>
+  <h3>移除代币后，LGNS 会消失吗？</h3>
+  <p>不会。钱包移除的只是显示条目，代币余额记录在链上，重新添加即可看到。</p>
+  <h3>链上余额确实是 0 怎么办？</h3>
+  <p>先查转出记录。如果有你没有发起过的转出，不要再往该地址充值，立即看<a href="/cases/approval-eip7702-emergency/">授权与 EIP-7702 急救</a>。</p>
+  <h3>余额显示正常，但转不出去？</h3>
+  <p>检查 Anubis 上是否有原生 gasDAI。详见<a href="/cases/insufficient-funds-gasdai/">gasDAI 不足病例</a>。</p>
+</article>
+
+<nav aria-label="相关病例">
+  <h2>相关病例</h2>
+  <ul class="cs-links">
+    <li><a href="/">检测 RPC 或诊断交易哈希</a></li>
+    <li><a href="/cases/insufficient-funds-gasdai/">有代币却转不出去：gasDAI 不足</a></li>
+    <li><a href="/cases/execution-reverted-rocketswap/">RocketSwap 兑换失败</a></li>
+  </ul>
+</nav>
+</main>
+<footer class="cs-foot">
+  <p>TxTriage 是独立社区工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网。本站绝不索取私钥或助记词，也不代管资产。内容仅供故障排查，不构成投资建议。</p>
+</footer>
+</div>
+</body>
+</html>

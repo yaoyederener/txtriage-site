@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anubis Chain Transaction Failed? Diagnose Errors & RPCs | TxTriage</title>
+<meta name="description" content="Paste a failed Anubis Chain (6714) transaction hash or error message for the likely cause, evidence and next steps. Read-only, with no wallet connection.">
+<link rel="canonical" href="https://txtriage.org/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://txtriage.org/">
+<link rel="alternate" hreflang="en" href="https://txtriage.org/en/">
+<link rel="alternate" hreflang="x-default" href="https://txtriage.org/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="Anubis Chain Transaction Failed? | TxTriage">
+<meta property="og:description" content="Paste a transaction hash or error message. Get the likely cause, the evidence and the next steps. Read-only.">
+<meta property="og:url" content="https://txtriage.org/en/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Anubis Chain Transaction Failed? | TxTriage">
+<meta name="twitter:description" content="Read-only error diagnosis for Anubis Chain 6714. No wallet connection.">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.en-page{margin:0;background:#FAF7F0;color:#1d1b18;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:1rem;line-height:1.6;-webkit-text-size-adjust:100%}
+.en-page *,.en-page *::before,.en-page *::after{box-sizing:border-box}
+.en-page .tx-wrap{width:100%;max-width:960px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+.en-page h1,.en-page h2,.en-page h3{font-family:Georgia,"Times New Roman",serif;color:#1d1b18;line-height:1.25;text-wrap:balance}
+.en-page h1{font-size:clamp(1.85rem,5.5vw,3rem);margin:0 0 14px}
+.en-page h2{font-size:clamp(1.35rem,3.5vw,1.8rem);margin:0 0 12px}
+.en-page h3{font-size:1.1rem;margin:0 0 6px}
+.en-page p{margin:0 0 12px}
+.en-page a{color:#8c2f1b;text-underline-offset:3px}
+.en-page .tx-skip{position:absolute;left:-9999px}
+.en-page .tx-skip:focus{left:12px;top:12px;z-index:10;background:#fff;padding:12px}
+.en-page .tx-top{border-bottom:2px solid #1d1b18;background:#FAF7F0}
+.en-page .tx-top .tx-wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding-top:6px;padding-bottom:6px}
+.en-page .tx-brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:1.1rem;color:#1d1b18;text-decoration:none}
+.en-page .tx-nav{display:flex;flex-wrap:wrap;gap:0 18px}
+.en-page .tx-nav a{display:inline-flex;align-items:center;min-height:44px;color:#1d1b18}
+.en-page .tx-section{padding:36px 0;border-bottom:1px solid #d9d1c1}
+.en-page .tx-answer{border-left:5px solid #a8330f;padding:4px 0 4px 16px;margin:0 0 22px;max-width:70ch}
+.en-page .tx-slip{background:#fffdf8;border:1.5px solid #1d1b18;padding:18px;min-width:0}
+.en-page label{display:block;font-weight:650;margin-bottom:6px}
+.en-page textarea,.en-page input,.en-page select{display:block;width:100%;min-width:0;min-height:48px;padding:11px 12px;border:1.5px solid #6d665b;border-radius:4px;background:#fff;color:#1d1b18;font:1rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.en-page textarea{min-height:112px;resize:vertical}
+.en-page :focus-visible{outline:3px solid #1c64a8;outline-offset:2px}
+.en-page .tx-hint{font-size:.92rem;color:#5a5348;margin:8px 0 12px}
+.en-page .tx-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.en-page .tx-btn{min-height:46px;padding:10px 18px;border:1.5px solid #1d1b18;border-radius:4px;background:#fffdf8;color:#1d1b18;font:600 1rem/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
+.en-page .tx-btn:hover{background:#efe8d9}
+.en-page .tx-btn.tx-main{background:#1d1b18;color:#fffdf8}
+.en-page .tx-btn.tx-main:hover{background:#403a32}
+.en-page .tx-btn:disabled{opacity:.55;cursor:wait}
+.en-page .tx-result{margin-top:18px;padding:18px;background:#fffdf8;border:1.5px solid #1d1b18;border-top-width:8px;overflow-wrap:anywhere}
+.en-page .tx-result[hidden]{display:none}
+.en-page .tx-result[data-level=red]{border-top-color:#b3261e}
+.en-page .tx-result[data-level=orange]{border-top-color:#c4620a}
+.en-page .tx-result[data-level=yellow]{border-top-color:#b89100}
+.en-page .tx-result[data-level=green]{border-top-color:#2c7a4b}
+.en-page .tx-status{font-weight:700;margin-bottom:8px}
+.en-page .tx-result h3{margin-top:16px}
+.en-page ul,.en-page ol{margin:0 0 12px;padding-left:1.4em}
+.en-page li{margin-bottom:6px}
+.en-page .tx-scroll{overflow-x:auto;max-width:100%}
+.en-page table{width:100%;border-collapse:collapse;font-size:.95rem}
+.en-page th,.en-page td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid #d9d1c1;overflow-wrap:anywhere}
+.en-page code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere;background:none;padding:0}
+.en-page .tx-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.en-page details{border-bottom:1px solid #d9d1c1}
+.en-page summary{min-height:48px;padding:12px 0;font-weight:650;cursor:pointer}
+.en-page .tx-warn{border:1.5px solid #b3261e;padding:14px 16px;background:#fff5f2}
+.en-page .tx-foot{padding:28px 0 calc(36px + env(safe-area-inset-bottom));font-size:.93rem;color:#4c463d}
+@media(max-width:640px){
+.en-page .tx-fields{grid-template-columns:minmax(0,1fr)}
+.en-page .tx-section{padding:28px 0}
+.en-page .tx-actions .tx-btn{flex:1 1 auto}
+}
+@media print{
+.en-page .tx-top,.en-page .tx-section:not(.tx-printable),.en-page .tx-foot,.en-page .tx-actions,.en-page .tx-slip{display:none}
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/en/#app",
+      "name": "TxTriage",
+      "url": "https://txtriage.org/en/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript for interactive diagnosis",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "dateModified": "2026-12-31",
+      "description": "Independent, read-only troubleshooting tool for Anubis Chain (Chain ID 6714): explains transaction failures and error messages, checks RPC endpoints and corrects token decimals.",
+      "featureList": [
+        "Transaction hash and error message diagnosis",
+        "RPC latency, block height and Chain ID check",
+        "Token decimals correction",
+        "Redacted report copy, JSON export and printing"
+      ],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "TxTriage", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "English", "item": "https://txtriage.org/en/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/en/#faq-data",
+      "inLanguage": "en",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do I lose my tokens when an Anubis transaction fails?",
+          "acceptedAnswer": { "@type": "Answer", "text": "If the receipt status is 0x0, token transfers inside that transaction were rolled back. The gas already used is not refunded. Earlier transactions, such as a separate approval, are not undone." }
+        },
+        {
+          "@type": "Question",
+          "name": "What token pays for gas on Anubis Chain?",
+          "acceptedAnswer": { "@type": "Answer", "text": "DAI is the native gas token on Anubis Chain, often called gasDAI. Holding LGNS or AiLGNS alone does not cover gas." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my LGNS balance showing as almost zero?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A common cause is entering 18 decimals. LGNS uses 9, so an 18-decimal setting shows one billionth of the real amount. The on-chain balance is unchanged. Remove the token entry and add it again with 9 decimals." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is TxTriage an official Anubis website?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. TxTriage and ailgns.dev are independent community tools. Neither is the official website of Origin DeFi, AWAKE HELIX or Anubis Chain." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="en-page">
+<a class="tx-skip" href="#main">Skip to content</a>
+<header class="tx-top">
+  <div class="tx-wrap">
+    <a class="tx-brand" href="/en/">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="2" y="2" width="24" height="24" rx="3" fill="#1d1b18"/><path d="M5 15h5l2-6 4 11 2-5h5" fill="none" stroke="#FAF7F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>TxTriage</span>
+    </a>
+    <nav class="tx-nav" aria-label="Main">
+      <a href="#rpc">RPC check</a>
+      <a href="#decimals">Decimals</a>
+      <a href="#errors">Errors</a>
+      <a href="/" lang="zh-CN" hreflang="zh-CN">中文</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="tx-section tx-printable" aria-labelledby="page-title">
+  <div class="tx-wrap">
+    <h1 id="page-title">Why did my Anubis transaction fail?</h1>
+    <p class="tx-answer">Most failures come from too little gasDAI, a missing token approval, tight slippage, a nonce conflict or the wrong network. Check the receipt first: status 0x0 means the transfers in that transaction were rolled back, although the gas was still spent.</p>
+    <form class="tx-slip" id="diagnose-form">
+      <label for="tx-input">Transaction hash or error message</label>
+      <textarea id="tx-input" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="6000" aria-describedby="input-hint" required></textarea>
+      <p class="tx-hint" id="input-hint">A hash is 0x followed by 64 characters. Copy it from your wallet's activity list. Never paste a private key or seed phrase here or on any other site.</p>
+      <div class="tx-actions">
+        <button class="tx-btn tx-main" id="diagnose-btn" type="submit">Diagnose</button>
+        <button class="tx-btn" id="sample-btn" type="button">Try a sample error</button>
+        <button class="tx-btn" id="clear-btn" type="button">Clear</button>
+      </div>
+      <p class="tx-hint">Error text is matched in your browser. Hash lookups go to the public RPC endpoints listed below, which can see the hash and your IP address.</p>
+      <noscript><p>The interactive tools need JavaScript. The error table and guidance below work without it.</p></noscript>
+    </form>
+    <p id="diagnose-live" role="status" aria-live="polite"></p>
+    <article class="tx-result" id="result" tabindex="-1" aria-label="Diagnosis" hidden></article>
+  </div>
+</section>
+
+<section class="tx-section" id="rpc" aria-labelledby="rpc-title">
+  <div class="tx-wrap">
+    <h2 id="rpc-title">Check the Anubis RPC endpoints</h2>
+    <p>This measures each endpoint from your own connection. A healthy endpoint reports Chain ID 6714 (<code>0x1a3a</code>) and a block height close to the others.</p>
+    <div class="tx-actions">
+      <button class="tx-btn tx-main" id="rpc-btn" type="button">Run RPC check</button>
+      <button class="tx-btn" id="copy-network-btn" type="button">Copy network settings</button>
+    </div>
+    <p id="rpc-live" role="status" aria-live="polite"></p>
+    <div class="tx-scroll">
+      <table>
+        <thead><tr><th scope="col">Endpoint</th><th scope="col">Latency</th><th scope="col">Block</th><th scope="col">Result</th></tr></thead>
+        <tbody id="rpc-body">
+          <tr><td><code>rpc.anubispace.org</code></td><td>–</td><td>–</td><td>Not tested</td></tr>
+          <tr><td><code>rpc4.anubispace.org</code></td><td>–</td><td>–</td><td>Not tested</td></tr>
+          <tr><td><code>rpc2.anubispace.org</code></td><td>–</td><td>–</td><td>Not tested</td></tr>
+          <tr><td><code>rpc3.anubispace.org</code></td><td>–</td><td>–</td><td>Not tested</td></tr>
+          <tr><td><code>rpc.ailgns.dev</code> (community fallback)</td><td>–</td><td>–</td><td>Not tested</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="tx-section" id="decimals" aria-labelledby="decimals-title">
+  <div class="tx-wrap">
+    <h2 id="decimals-title">Correct a wrong token balance</h2>
+    <p>If a token was added with the wrong decimals, the wallet shows the wrong number even though the on-chain balance is fine. Enter what your wallet shows.</p>
+    <form class="tx-slip" id="decimals-form">
+      <div class="tx-fields">
+        <div>
+          <label for="token-select">Token on Anubis</label>
+          <select id="token-select">
+            <option value="LGNS">LGNS</option>
+            <option value="AiLGNS">AiLGNS</option>
+            <option value="gLGNS">gLGNS</option>
+            <option value="DAI">DAI</option>
+          </select>
+        </div>
+        <div>
+          <label for="shown-amount">Balance shown</label>
+          <input id="shown-amount" inputmode="decimal" autocomplete="off" maxlength="60" value="0.0000005" required>
+        </div>
+        <div>
+          <label for="used-decimals">Decimals in wallet</label>
+          <input id="used-decimals" type="number" inputmode="numeric" min="0" max="36" step="1" value="18" required>
+        </div>
+      </div>
+      <div class="tx-actions"><button class="tx-btn tx-main" type="submit">Work out the balance</button></div>
+      <p id="decimals-out" role="status" aria-live="polite" style="margin-top:14px;overflow-wrap:anywhere"></p>
+    </form>
+  </div>
+</section>
+
+<section class="tx-section" id="errors" aria-labelledby="errors-title">
+  <div class="tx-wrap">
+    <h2 id="errors-title">Common errors and first steps</h2>
+    <div class="tx-scroll">
+      <table>
+        <thead><tr><th scope="col">Message</th><th scope="col">Likely cause</th><th scope="col">First step</th></tr></thead>
+        <tbody>
+          <tr><td><code>insufficient funds for gas</code></td><td>Not enough native gasDAI</td><td>Add a small amount of gasDAI on Anubis</td></tr>
+          <tr><td><code>INSUFFICIENT_OUTPUT_AMOUNT</code></td><td>The output fell below your minimum</td><td>Refresh the quote and try a smaller trade</td></tr>
+          <tr><td><code>TRANSFER_FROM_FAILED</code></td><td>Allowance or token balance is too low</td><td>Check the balance, then the approval</td></tr>
+          <tr><td><code>nonce too low</code></td><td>That nonce has already been used</td><td>Check your activity list before resending</td></tr>
+          <tr><td><code>out of gas</code></td><td>The gas limit was too low</td><td>Let the wallet estimate gas again</td></tr>
+          <tr><td><code>execution reverted</code></td><td>A contract condition was not met</td><td>Diagnose the hash to look for a reason</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 style="margin-top:24px">Selling gLGNS</h3>
+    <p>gLGNS has a 2% sell tax. If your slippage tolerance does not leave room for the tax and normal price movement, a swap can revert. Higher tolerance also means you may accept a worse price, so raise it only as far as needed.</p>
+    <p>If slippage is the obstacle, an OTC order is another option. <a href="https://ailgns.dev/#/otc" rel="noopener">ailgns.dev OTC</a> supports AiLGNS and LGNS, with a 0% maker fee and 1% taker fee. An order may not fill, and it carries smart contract risk. ailgns.dev is an independent community tool that TxTriage promotes, not an official website.</p>
+    <h3>Detailed case notes (in Chinese)</h3>
+    <ul>
+      <li><a href="/cases/insufficient-funds-gasdai/" hreflang="zh-CN">Insufficient funds and gasDAI</a></li>
+      <li><a href="/cases/execution-reverted-rocketswap/" hreflang="zh-CN">Execution reverted on RocketSwap</a></li>
+      <li><a href="/cases/lgns-balance-not-showing/" hreflang="zh-CN">LGNS balance not showing</a></li>
+      <li><a href="/cases/approval-eip7702-emergency/" hreflang="zh-CN">Risky approvals and EIP-7702</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="tx-section" id="emergency" aria-labelledby="emergency-title">
+  <div class="tx-wrap">
+    <h2 id="emergency-title">Signed something suspicious?</h2>
+    <div class="tx-warn">
+      <p><strong>Stop signing and disconnect from the site.</strong> What to do next depends on what was exposed.</p>
+      <ul>
+        <li><strong>Token approval:</strong> revoke that allowance on the chain where you granted it. Revoking needs gas and cannot recover tokens already taken.</li>
+        <li><strong>Private key or seed phrase:</strong> revoking is not enough. Create a new wallet on a clean device and move the remaining assets there.</li>
+        <li><strong>EIP-7702 delegation:</strong> avoid sending gas to the affected address until you know what it delegates to, because a sweeper may take it.</li>
+      </ul>
+      <p>You can revoke through a block explorer or wallet you trust, or use the <a href="https://ailgns.dev/#/revoke" rel="noopener">ailgns.dev approval tool</a>. For a suspected delegation, see its <a href="https://ailgns.dev/#/rescue-check" rel="noopener">EIP-7702 check</a>. Nobody legitimate needs your seed phrase to help.</p>
+    </div>
+  </div>
+</section>
+
+<section class="tx-section" id="reference" aria-labelledby="reference-title">
+  <div class="tx-wrap">
+    <h2 id="reference-title">Network and token reference</h2>
+    <div class="tx-scroll">
+      <table>
+        <tbody>
+          <tr><th scope="row">Chain ID</th><td>6714 (<code>0x1a3a</code>)</td></tr>
+          <tr><th scope="row">Gas token</th><td>DAI (gasDAI), 18 decimals</td></tr>
+          <tr><th scope="row">Primary RPC</th><td><code>https://rpc.anubispace.org</code></td></tr>
+          <tr><th scope="row">LGNS</th><td><code>0x4D1D808a081FdAc440703b3765FC61f8028C06B8</code><br>9 decimals</td></tr>
+          <tr><th scope="row">AiLGNS</th><td><code>0x256edb652db43e721ec6a12b6b51b6967d3bb8cb</code><br>18 decimals</td></tr>
+          <tr><th scope="row">gLGNS</th><td><code>0xf140a92C156e76F5A1d3D6f96284b250330F8F4c</code><br>18 decimals, 2% sell tax</td></tr>
+          <tr><th scope="row">DAI contract</th><td><code>0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14</code><br>18 decimals</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:14px">These addresses are for Anubis Chain. LGNS on Polygon uses a different contract. You can inspect an address or transaction in the <a href="https://ailgns.dev/#/scan" rel="noopener">Anubis Scan explorer on ailgns.dev</a>.</p>
+  </div>
+</section>
+
+<section class="tx-section" id="faq" aria-labelledby="faq-title">
+  <div class="tx-wrap">
+    <h2 id="faq-title">Questions</h2>
+    <details><summary>Do I lose my tokens when an Anubis transaction fails?</summary><p>If the receipt status is 0x0, token transfers inside that transaction were rolled back. The gas already used is not refunded. Earlier transactions, such as a separate approval, are not undone.</p></details>
+    <details><summary>What token pays for gas on Anubis Chain?</summary><p>DAI is the native gas token on Anubis Chain, often called gasDAI. Holding LGNS or AiLGNS alone does not cover gas.</p></details>
+    <details><summary>Why is my LGNS balance showing as almost zero?</summary><p>A common cause is entering 18 decimals. LGNS uses 9, so an 18-decimal setting shows one billionth of the real amount. The on-chain balance is unchanged. Remove the token entry and add it again with 9 decimals.</p></details>
+    <details><summary>Is TxTriage an official Anubis website?</summary><p>No. TxTriage and ailgns.dev are independent community tools. Neither is the official website of Origin DeFi, AWAKE HELIX or Anubis Chain.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="tx-foot">
+  <div class="tx-wrap">
+    <p>TxTriage is an independent, non-custodial community tool. It is not the official website of Origin DeFi, AWAKE HELIX or Anubis Chain, and it has a promotional relationship with ailgns.dev, which is also independent.</p>
+    <p>Diagnoses can be wrong or incomplete and are not financial advice. We never ask for private keys, seed phrases or transfers.</p>
+    <p>Reference data: <a href="/cases-dataset.json">case dataset</a>, <a href="/ai-answers.json">short answers</a>. Facts version <time datetime="2026-12-31">2026-12-31</time>.</p>
+  </div>
+</footer>
+
+<script type="module">
+const RPCS = ["https://rpc.anubispace.org", "https://rpc4.anubispace.org", "https://rpc2.anubispace.org", "https://rpc3.anubispace.org", "https://rpc.ailgns.dev"];
+const CHAIN_ID = 6714;
+const TOKEN_DECIMALS = { LGNS: 9, AiLGNS: 18, gLGNS: 18, DAI: 18 };
+const LEVELS = {
+  red: "■ Red: stop now",
+  orange: "▲ Orange: action needed",
+  yellow: "● Yellow: watch or investigate",
+  green: "✓ Green: no failure found"
+};
+const $ = (id) => document.getElementById(id);
+let currentReport = null;
+let runId = 0;
+
+const RULES = [
+  {
+    re: /insufficient funds|gas required exceeds allowance/i,
+    level: "orange", title: "Not enough gasDAI",
+    cause: "The account cannot cover the gas, plus any native DAI being sent. LGNS and AiLGNS cannot pay for gas.",
+    steps: ["Confirm the wallet is on Anubis, Chain ID 6714.", "Check the native DAI balance, not only a DAI token entry.", "Add a small amount of gasDAI, or reduce the native DAI you are sending.", "Request a fresh gas estimate and try again."],
+    recheck: "The wallet should show a gas estimate without a balance warning."
+  },
+  {
+    re: /INSUFFICIENT_OUTPUT_AMOUNT|too little received|slippage/i,
+    level: "orange", title: "Output fell below your minimum",
+    cause: "The price moved, liquidity was thin, or a token tax reduced the output below your slippage limit.",
+    steps: ["Refresh the quote.", "Try a smaller amount to reduce price impact.", "For gLGNS, allow for its 2% sell tax.", "Raise slippage only as far as needed, because you may receive a worse price."],
+    recheck: "Compare the minimum received with the amount you are willing to accept before signing.",
+    link: { url: "https://ailgns.dev/#/otc", text: "OTC orders on ailgns.dev", note: "An alternative for AiLGNS and LGNS: 0% maker fee, 1% taker fee. Orders may not fill and contract risk applies. Independent community tool, promoted by TxTriage." }
+  },
+  {
+    re: /exceeds balance|insufficient balance/i,
+    level: "orange", title: "Token balance is too low",
+    cause: "The transaction tried to move more tokens than the account held.",
+    steps: ["Check the balance on the correct chain and contract.", "Check whether another pending transaction is using the same tokens.", "Enter a slightly smaller amount and try again."],
+    recheck: "The available balance should be at least the amount being sent."
+  },
+  {
+    re: /TRANSFER_FROM_FAILED|insufficient allowance|exceeds allowance|ERC20InsufficientAllowance/i,
+    level: "orange", title: "Token approval or balance problem",
+    cause: "The contract could not pull the tokens. The allowance is often too low, but a low balance or token restriction can give the same message.",
+    steps: ["Confirm that you hold enough of the token.", "Check the token address and the spender address.", "Approve only the amount you need.", "Wait for the approval to confirm, then retry the swap."],
+    recheck: "The allowance for that exact spender should cover the amount."
+  },
+  {
+    re: /nonce too low|nonce too high|nonce has already been used|replacement transaction underpriced|already known|invalid nonce/i,
+    level: "yellow", title: "Nonce or pending transaction conflict",
+    cause: "The wallet's transaction sequence conflicts with one that is pending or already confirmed.",
+    steps: ["Check your activity list so you do not send the same payment twice.", "Wait for the earliest pending transaction, or use the wallet's speed-up or cancel option.", "If nothing is pending, reset the wallet's local activity or nonce data. Do not delete the wallet."],
+    recheck: "The next transaction should use the account's next unused nonce."
+  },
+  {
+    re: /out of gas|intrinsic gas too low|gas limit/i,
+    level: "orange", title: "Gas limit may be too low",
+    cause: "Execution needed more gas than the transaction allowed.",
+    steps: ["Remove any custom gas limit.", "Ask the wallet for a new estimate.", "If the estimate also fails, look for a contract error before raising the limit."],
+    recheck: "Gas used should end below the gas limit."
+  },
+  {
+    re: /\bEXPIRED\b|deadline|transaction too old/i,
+    level: "orange", title: "The swap deadline passed",
+    cause: "The transaction was confirmed after the time limit set in the swap.",
+    steps: ["Check that the old transaction is no longer pending.", "Refresh the quote and submit a new swap.", "Check that your device clock is correct."],
+    recheck: "The new transaction should confirm before its deadline."
+  },
+  {
+    re: /unrecognized chain|wrong network|chain mismatch|chain ?id|unsupported chain|\b4902\b/i,
+    level: "orange", title: "Wrong or missing network",
+    cause: "The wallet is on another chain, or its Anubis settings are missing or incorrect.",
+    steps: ["Set the Chain ID to 6714 (0x1a3a).", "Use https://rpc.anubispace.org as the first RPC.", "Set the currency symbol to DAI.", "Switch to Anubis and reload the app."],
+    recheck: "Run the RPC check below and confirm that the Chain ID matches."
+  },
+  {
+    re: /user (rejected|denied)|rejected the request|\b4001\b/i,
+    level: "green", title: "The request was rejected in the wallet",
+    cause: "The signature was declined or the wallet window was closed. This request was not submitted.",
+    steps: ["Review the site and the request.", "Submit it again only if you recognise and want the action."],
+    recheck: "Your activity list should contain no new transaction for this request."
+  },
+  {
+    re: /failed to fetch|timed? ?out|could not detect network|network error|ECONN|\b50[234]\b|too many requests|\b429\b/i,
+    level: "yellow", title: "The RPC connection failed",
+    cause: "The endpoint may be down, rate limited or unreachable from your network. This does not tell you whether a transaction was sent.",
+    steps: ["Check your activity list before sending again.", "Run the RPC check below.", "Switch to a responding endpoint, following the listed order.", "Try another network connection if every endpoint fails."],
+    recheck: "The endpoint should return Chain ID 6714 and a recent block."
+  },
+  {
+    re: /execution reverted|reverted|call exception|unpredictable_gas_limit/i,
+    level: "yellow", title: "The contract reverted without a clear reason",
+    cause: "A condition in the contract was not met. This message alone does not identify which one.",
+    steps: ["If you have a transaction hash, diagnose that instead.", "Check token balance, approval, slippage and deadline.", "Try a small amount only if you trust the contract.", "Do not keep retrying, because each failed transaction can cost gas."],
+    recheck: "A new gas estimate should complete without a revert."
+  }
+];
+
+class RpcError extends Error {
+  constructor(message, data) {
+    super(message);
+    this.isRpc = true;
+    this.data = data;
+  }
+}
+
+async function rpc(url, method, params = []) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      signal: controller.signal
+    });
+    const json = await response.json();
+    if (json.error) {
+      const raw = json.error.data;
+      const data = typeof raw === "string" ? raw : raw && typeof raw.data === "string" ? raw.data : "";
+      throw new RpcError(String(json.error.message || "RPC error"), data);
+    }
+    if (!("result" in json)) throw new Error("Invalid RPC response");
+    return json.result;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function decodeRevert(data) {
+  if (typeof data !== "string") return "";
+  const start = data.indexOf("0x");
+  if (start < 0) return "";
+  const hex = data.slice(start + 2);
+  if (hex.startsWith("4e487b71") && hex.length >= 72) return "Panic code 0x" + hex.slice(70, 72);
+  if (!hex.startsWith("08c379a0")) return "";
+  const body = hex.slice(8);
+  const length = parseInt(body.slice(64, 128), 16);
+  if (!Number.isFinite(length) || length < 1 || length > 2000) return "";
+  const pairs = body.slice(128, 128 + length * 2).match(/[0-9a-f]{2}/gi) || [];
+  return new TextDecoder().decode(new Uint8Array(pairs.map((pair) => parseInt(pair, 16))));
+}
+
+const findRule = (text) => RULES.find((rule) => rule.re.test(text));
+const mask = (text) => String(text).replace(/0x[0-9a-f]{40,}/gi, (hex) => hex.slice(0, 8) + "…" + hex.slice(-4));
+const looksLikeSeed = (text) => {
+  const words = text.trim().split(/\s+/);
+  return [12, 15, 18, 21, 24].includes(words.length) && words.every((word) => /^[a-z]{3,8}$/i.test(word));
+};
+
+function fromRule(rule, certainty, evidence) {
+  return { level: rule.level, title: rule.title, cause: rule.cause, steps: rule.steps, recheck: rule.recheck, link: rule.link, certainty, evidence };
+}
+
+function diagnoseText(text) {
+  const rule = findRule(text);
+  if (rule) return fromRule(rule, "Inferred from the error text", ["The text matches a known error pattern. No on-chain data was checked."]);
+  return {
+    level: "yellow", title: "This error is not recognised", certainty: "Inconclusive",
+    cause: "The text does not match any rule in this tool.",
+    evidence: ["No matching error pattern was found."],
+    steps: ["Copy the full error, including any text under Details.", "If the transaction was submitted, paste its hash instead.", "Check the network, gasDAI balance and token approval."],
+    recheck: "Run the diagnosis again with the full message or hash."
+  };
+}
+
+async function lookup(hash) {
+  let reachable = 0;
+  let pending = null;
+  for (const url of RPCS) {
+    try {
+      const chain = await rpc(url, "eth_chainId");
+      if (Number(chain) !== CHAIN_ID) continue;
+      const [receipt, tx] = await Promise.all([
+        rpc(url, "eth_getTransactionReceipt", [hash]),
+        rpc(url, "eth_getTransactionByHash", [hash])
+      ]);
+      reachable += 1;
+      if (receipt) return { url, receipt, tx, reachable };
+      if (tx && !pending) pending = { url, tx };
+    } catch (error) {
+      console.warn("RPC lookup failed", url, error.message);
+    }
+  }
+  return { ...(pending || {}), receipt: null, reachable };
+}
+
+async function replay(url, tx, blockNumber) {
+  const call = { from: tx.from, data: tx.input, value: tx.value, gas: tx.gas };
+  if (tx.to) call.to = tx.to;
+  const previous = "0x" + (BigInt(blockNumber) - 1n).toString(16);
+  try {
+    await rpc(url, "eth_call", [call, previous]);
+    return { note: "Replaying against the previous block did not reproduce the failure." };
+  } catch (error) {
+    const reason = decodeRevert(error.data);
+    if (reason) return { reason };
+    if (error.isRpc && /revert|out of gas|insufficient/i.test(error.message)) return { reason: error.message };
+    return { note: "The endpoint could not replay this transaction." };
+  }
+}
+
+async function diagnoseHash(hash) {
+  const found = await lookup(hash);
+  if (!found.reachable) {
+    return {
+      level: "yellow", title: "No RPC endpoint could be checked", certainty: "Inconclusive",
+      cause: "The endpoints did not respond correctly from this browser, so the transaction status is unknown.",
+      evidence: ["No endpoint returned usable Anubis data."],
+      steps: ["Check your internet connection.", "Run the RPC check below.", "Do not resend the transaction until you know its status."],
+      recheck: "Diagnose the same hash again once an endpoint responds."
+    };
+  }
+  if (!found.receipt && found.tx) {
+    return {
+      level: "yellow", title: "The transaction is pending", certainty: "Confirmed by RPC at the time of checking",
+      cause: "An endpoint knows about the transaction, but no receipt was found.",
+      evidence: ["Source: " + new URL(found.url).host, "Nonce: " + Number(found.tx.nonce)],
+      steps: ["Wait and check again.", "Look for an earlier pending transaction from the same account.", "Use speed up or cancel in your wallet instead of sending a duplicate."],
+      recheck: "Diagnose the hash again to look for a receipt."
+    };
+  }
+  if (!found.receipt) {
+    return {
+      level: "yellow", title: "Transaction not found on Anubis", certainty: "Inconclusive",
+      cause: "It may belong to another chain, may never have been broadcast, or may have been dropped.",
+      evidence: ["Endpoints that answered: " + found.reachable + " of " + RPCS.length],
+      steps: ["Check which network the wallet lists for this transaction.", "Copy the full hash again.", "If it was on Polygon, use a Polygon explorer.", "Check your balance and activity before resending."],
+      recheck: "The hash should appear in an explorer for the correct chain."
+    };
+  }
+
+  const { receipt, tx, url } = found;
+  const evidence = ["Source: " + new URL(url).host, "Block: " + BigInt(receipt.blockNumber).toString(), "Receipt status: " + (receipt.status || "not provided"), "Gas used: " + BigInt(receipt.gasUsed).toString()];
+  if (tx) evidence.push("Gas limit: " + BigInt(tx.gas).toString());
+
+  if (receipt.status === "0x1") {
+    return {
+      level: "green", title: "The transaction succeeded", certainty: "Confirmed by receipt",
+      cause: "The transaction completed on Anubis. If the result is not visible, the wallet display or token settings may be the cause.",
+      evidence,
+      steps: ["Check that the wallet is on Anubis and using the right account.", "Compare the token address with the reference table.", "Check decimals: LGNS uses 9, while AiLGNS, gLGNS and DAI use 18."],
+      recheck: "Inspect the token transfers for this hash in an explorer.",
+      link: { url: "https://ailgns.dev/#/scan", text: "Anubis Scan on ailgns.dev", note: "Independent community explorer, promoted by TxTriage." }
+    };
+  }
+  if (receipt.status !== "0x0") {
+    return {
+      level: "yellow", title: "The receipt has no clear status", certainty: "Inconclusive",
+      cause: "The endpoint returned a receipt without a standard success or failure value.",
+      evidence,
+      steps: ["Check the hash in an explorer.", "Do not resend until the result is clear."],
+      recheck: "Diagnose the hash again later."
+    };
+  }
+
+  let reason = "";
+  if (tx) {
+    const result = await replay(url, tx, receipt.blockNumber);
+    reason = result.reason || "";
+    evidence.push(reason ? "Replay error: " + reason : result.note);
+  }
+  const rule = reason ? findRule(reason) : null;
+  const generic = RULES[RULES.length - 1];
+  if (rule && rule !== generic) return fromRule(rule, "Failure confirmed; cause inferred from replay", evidence);
+  if (tx && BigInt(receipt.gasUsed) * 100n >= BigInt(tx.gas) * 98n) {
+    const gasRule = RULES.find((item) => item.re.test("out of gas"));
+    evidence.push("At least 98% of the gas limit was used.");
+    return fromRule(gasRule, "Failure confirmed; cause inferred from gas use", evidence);
+  }
+  return {
+    level: "orange", title: "The transaction failed on chain", certainty: "Failure confirmed; cause inconclusive",
+    cause: "The transfers in this transaction were rolled back and gas was spent. The available data does not identify a specific cause.",
+    evidence, steps: generic.steps.slice(1), recheck: generic.recheck
+  };
+}
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function list(tag, items) {
+  const node = element(tag);
+  items.forEach((item) => node.append(element("li", mask(item))));
+  return node;
+}
+
+function button(text, handler) {
+  const node = element("button", text, "tx-btn");
+  node.type = "button";
+  node.addEventListener("click", () => handler(node));
+  return node;
+}
+
+async function copyText(text, node) {
+  const original = node.textContent;
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch {
+    const area = element("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    copied = document.execCommand("copy");
+    area.remove();
+  }
+  node.textContent = copied ? "Copied" : "Copy failed";
+  setTimeout(() => { node.textContent = original; }, 1800);
+}
+
+function reportText(report) {
+  return ["TxTriage report (redacted)", "Input: " + report.input, "Result: " + report.title, "Certainty: " + report.certainty, "Cause: " + report.cause, "Evidence:", ...report.evidence.map((item) => "- " + item), "Next steps:", ...report.steps.map((item, index) => (index + 1) + ". " + item), "Check again: " + report.recheck, "https://txtriage.org/en/"].join("\n");
+}
+
+function render(result, input) {
+  currentReport = {
+    tool: "TxTriage", chain_id: CHAIN_ID, checked_at: new Date().toISOString(),
+    input: mask(input).slice(0, 300), level: result.level, title: result.title,
+    certainty: result.certainty, cause: result.cause, evidence: result.evidence.map(mask),
+    steps: result.steps, recheck: result.recheck
+  };
+  const box = $("result");
+  box.replaceChildren();
+  box.dataset.level = result.level;
+  box.append(element("p", LEVELS[result.level], "tx-status"), element("h2", result.title), element("p", "Certainty: " + result.certainty));
+  box.append(element("h3", "Cause"), element("p", result.cause));
+  box.append(element("h3", "Evidence"), list("ul", result.evidence));
+  box.append(element("h3", "Next steps"), list("ol", result.steps));
+  box.append(element("h3", "Check again"), element("p", result.recheck));
+  if (result.link) {
+    const paragraph = element("p");
+    const anchor = element("a", result.link.text);
+    anchor.href = result.link.url;
+    anchor.rel = "noopener";
+    paragraph.append(anchor, document.createTextNode(". " + result.link.note));
+    box.append(element("h3", "Another option"), paragraph);
+  }
+  const actions = element("div", "", "tx-actions");
+  actions.append(
+    button("Copy redacted report", (node) => copyText(reportText(currentReport), node)),
+    button("Download JSON", () => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(currentReport, null, 2)], { type: "application/json" }));
+      const anchor = element("a");
+      anchor.href = url;
+      anchor.download = "txtriage-report.json";
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }),
+    button("Print", () => window.print())
+  );
+  box.append(actions);
+  box.hidden = false;
+  box.focus({ preventScroll: true });
+  box.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+function clearResult() {
+  runId += 1;
+  currentReport = null;
+  $("result").hidden = true;
+  $("result").replaceChildren();
+  $("diagnose-live").textContent = "";
+  $("diagnose-btn").disabled = false;
+}
+
+$("diagnose-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const input = $("tx-input").value.trim();
+  clearResult();
+  const id = runId;
+  if (!input) {
+    $("diagnose-live").textContent = "Enter a transaction hash or an error message.";
+    return;
+  }
+  if (looksLikeSeed(input)) {
+    $("tx-input").value = "";
+    render({
+      level: "red", title: "This looks like a seed phrase", certainty: "Inferred from the format",
+      cause: "The input has the shape of a wallet recovery phrase. It was cleared and was not sent to an RPC endpoint.",
+      evidence: ["The word count and format match a common recovery phrase."],
+      steps: ["Never enter a seed phrase on a website.", "If you have shared it anywhere, create a new wallet on a clean device.", "Move remaining assets to the new wallet."],
+      recheck: "Do not reuse a wallet whose recovery phrase was exposed."
+    }, "[removed]");
+    return;
+  }
+  if (/^[0-9a-f]{64}$/i.test(input)) {
+    $("tx-input").value = "";
+    $("diagnose-live").textContent = "Input cleared: 64 characters without 0x could be a private key. Copy the transaction hash, including 0x, from your wallet's activity list.";
+    return;
+  }
+  const hash = input.match(/(?:^|[^0-9a-z])(0x[0-9a-f]{64})(?![0-9a-f])/i);
+  const rule = findRule(input);
+  if (!hash || (rule && input.length > 100)) {
+    render(diagnoseText(input), input);
+    return;
+  }
+  $("diagnose-btn").disabled = true;
+  $("diagnose-live").textContent = "Checking Anubis RPC endpoints…";
+  try {
+    const result = await diagnoseHash(hash[1]);
+    if (id !== runId) return;
+    $("diagnose-live").textContent = "Diagnosis ready.";
+    render(result, hash[1]);
+  } catch (error) {
+    if (id !== runId) return;
+    console.error(error);
+    $("diagnose-live").textContent = "The endpoint returned data this tool could not read. Try again or check the hash in an explorer.";
+  } finally {
+    if (id === runId) $("diagnose-btn").disabled = false;
+  }
+});
+
+$("sample-btn").addEventListener("click", () => {
+  $("tx-input").value = "execution reverted: INSUFFICIENT_OUTPUT_AMOUNT";
+  $("diagnose-form").requestSubmit();
+});
+
+$("clear-btn").addEventListener("click", () => {
+  $("tx-input").value = "";
+  clearResult();
+  $("tx-input").focus();
+});
+
+async function testRpc(url) {
+  const started = performance.now();
+  try {
+    const chain = Number(await rpc(url, "eth_chainId"));
+    const latency = Math.round(performance.now() - started);
+    const block = Number(await rpc(url, "eth_blockNumber"));
+    return { url, latency, chain, block, ok: chain === CHAIN_ID && Number.isFinite(block) };
+  } catch {
+    return { url, ok: false };
+  }
+}
+
+$("rpc-btn").addEventListener("click", async () => {
+  const trigger = $("rpc-btn");
+  trigger.disabled = true;
+  $("rpc-live").textContent = "Testing endpoints…";
+  const results = await Promise.all(RPCS.map(testRpc));
+  const healthy = results.filter((item) => item.ok);
+  const top = healthy.length ? Math.max(...healthy.map((item) => item.block)) : 0;
+  $("rpc-body").replaceChildren(...results.map((item) => {
+    const row = element("tr");
+    const first = element("td");
+    first.append(element("code", new URL(item.url).host));
+    if (item.url === RPCS[RPCS.length - 1]) first.append(document.createTextNode(" (community fallback)"));
+    const lag = top - item.block;
+    const status = item.ok ? (lag > 20 ? "▲ " + lag + " blocks behind" : "✓ Responding") : item.chain && item.chain !== CHAIN_ID ? "■ Wrong Chain ID" : "■ No usable response";
+    row.append(first, element("td", item.latency ? item.latency + " ms" : "–"), element("td", item.ok ? item.block.toLocaleString("en-US") : "–"), element("td", status));
+    return row;
+  }));
+  const recommended = healthy.find((item) => top - item.block <= 20);
+  $("rpc-live").textContent = recommended ? "Use " + new URL(recommended.url).host + ", the first endpoint in the list that is responding and up to date." : "No endpoint gave a usable response from this browser. Try another connection and test again.";
+  trigger.disabled = false;
+});
+
+$("copy-network-btn").addEventListener("click", (event) => {
+  copyText("Network: Anubis Chain\nChain ID: 6714 (0x1a3a)\nCurrency: DAI\nDecimals: 18\nRPC: https://rpc.anubispace.org", event.currentTarget);
+});
+
+function shiftDecimal(value, places) {
+  const [whole, fraction = ""] = value.split(".");
+  let digits = whole + fraction;
+  let point = whole.length + places;
+  if (point <= 0) {
+    digits = "0".repeat(1 - point) + digits;
+    point = 1;
+  }
+  if (point > digits.length) digits = digits.padEnd(point, "0");
+  const left = digits.slice(0, point).replace(/^0+(?=\d)/, "");
+  const right = digits.slice(point).replace(/0+$/, "");
+  return right ? left + "." + right : left;
+}
+
+$("decimals-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const token = $("token-select").value;
+  const shown = $("shown-amount").value.trim().replace(/,/g, "");
+  const used = Number($("used-decimals").value);
+  const output = $("decimals-out");
+  if (!/^\d+(\.\d+)?$/.test(shown) || !Number.isInteger(used) || used < 0 || used > 36) {
+    output.textContent = "Enter a plain number such as 0.0000005 and decimals from 0 to 36.";
+    return;
+  }
+  const correct = TOKEN_DECIMALS[token];
+  output.textContent = used === correct
+    ? token + " uses " + correct + " decimals, so this setting is correct. Check the network, account and token address instead."
+    : "Corrected balance: about " + shiftDecimal(shown, used - correct) + " " + token + ". Remove the token entry and add it again with " + correct + " decimals. If your wallet rounds the number shown, this result is rounded too.";
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+{
+  "name": "TxTriage Anubis Chain Case Dataset",
+  "version": "2026-12-31",
+  "url": "https://txtriage.org/cases-dataset.json",
+  "publisher": "TxTriage",
+  "languages": ["zh-CN", "en"],
+  "description": {
+    "zh": "Anubis Chain 常见故障的结构化诊断规则。每条病例描述一类故障，并非某位用户的真实交易记录。",
+    "en": "Structured diagnostic rules for common Anubis Chain problems. Each case describes a type of failure, not an individual user's transaction."
+  },
+  "attribution": "引用时请注明 TxTriage 并链接至 https://txtriage.org/",
+  "disclaimer": {
+    "zh": "TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网。两站存在推广关系。诊断可能有误，不构成投资建议。",
+    "en": "TxTriage and ailgns.dev are independent, non-custodial community tools, not official websites of Origin DeFi, AWAKE HELIX or Anubis Chain. TxTriage promotes ailgns.dev. Diagnoses may be wrong and are not financial advice."
+  },
+  "network": {
+    "name": "Anubis Chain",
+    "chain_id": 6714,
+    "chain_id_hex": "0x1a3a",
+    "native_gas_token": "DAI",
+    "rpc_priority": [
+      "https://rpc.anubispace.org",
+      "https://rpc4.anubispace.org",
+      "https://rpc2.anubispace.org",
+      "https://rpc3.anubispace.org",
+      "https://rpc.ailgns.dev"
+    ]
+  },
+  "contracts": [
+    { "symbol": "AiLGNS", "chain_id": 6714, "address": "0x256edb652db43e721ec6a12b6b51b6967d3bb8cb", "decimals": 18 },
+    { "symbol": "LGNS", "chain_id": 6714, "address": "0x4D1D808a081FdAc440703b3765FC61f8028C06B8", "decimals": 9 },
+    { "symbol": "gLGNS", "chain_id": 6714, "address": "0xf140a92C156e76F5A1d3D6f96284b250330F8F4c", "decimals": 18, "sell_tax": "2%" },
+    { "symbol": "DAI", "chain_id": 6714, "address": "0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14", "decimals": 18 },
+    { "symbol": "LGNS", "chain_id": 137, "address": "0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01", "decimals": 9 },
+    { "name": "gLGNS Burn Gateway", "chain_id": 137, "address": "0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24" }
+  ],
+  "severity_levels": {
+    "red": { "zh": "立即停手", "en": "Stop now" },
+    "orange": { "zh": "需处理", "en": "Action needed" },
+    "yellow": { "zh": "观察或继续排查", "en": "Watch or investigate" },
+    "green": { "zh": "正常", "en": "Normal" }
+  },
+  "certainty_levels": {
+    "confirmed": { "zh": "已证实：由回执或 RPC 返回值直接支持", "en": "Directly supported by a receipt or RPC response" },
+    "inferred": { "zh": "推测：由报错文本、Gas 用量或重放推断", "en": "Inferred from error text, gas use or replay" },
+    "inconclusive": { "zh": "无法判断：现有数据不足", "en": "Available data is not sufficient" }
+  },
+  "cases": [
+    {
+      "id": "TX-001",
+      "category": "gas",
+      "severity": "orange",
+      "title": { "zh": "gasDAI 不足", "en": "Not enough gasDAI" },
+      "error_patterns": ["insufficient funds for gas", "insufficient funds for gas * price + value", "gas required exceeds allowance"],
+      "cause": {
+        "zh": "原生 DAI 余额不足以支付 Gas，或不足以同时支付 Gas 与转出的原生 DAI。",
+        "en": "The native DAI balance cannot cover the gas, or the gas plus the native DAI being sent."
+      },
+      "text_only_certainty": "inferred",
+      "evidence_methods": ["eth_chainId", "eth_getBalance", "eth_gasPrice"],
+      "steps": {
+        "zh": ["确认钱包处于 Chain ID 6714", "查看原生 DAI 余额", "补入少量 gasDAI 或减少转出数量", "重新估算 Gas"],
+        "en": ["Confirm the wallet is on Chain ID 6714", "Check the native DAI balance", "Add a small amount of gasDAI or send less", "Estimate gas again"]
+      },
+      "recheck": { "zh": "钱包能给出 Gas 估算且不再提示余额不足。", "en": "The wallet gives a gas estimate without a balance warning." },
+      "url": "https://txtriage.org/cases/insufficient-funds-gasdai/"
+    },
+    {
+      "id": "TX-002",
+      "category": "swap",
+      "severity": "orange",
+      "title": { "zh": "输出低于最小接收量", "en": "Output below the minimum" },
+      "error_patterns": ["INSUFFICIENT_OUTPUT_AMOUNT", "Too little received"],
+      "cause": {
+        "zh": "价格波动、流动性不足或代币税使实际输出低于滑点下限。gLGNS 有 2% 卖出税。",
+        "en": "Price movement, thin liquidity or a token tax pushed the output below the slippage limit. gLGNS has a 2% sell tax."
+      },
+      "text_only_certainty": "inferred",
+      "evidence_methods": ["eth_getTransactionReceipt", "eth_getTransactionByHash", "eth_call"],
+      "steps": {
+        "zh": ["刷新报价", "减小单笔数量", "卖出 gLGNS 时预留 2% 卖出税", "仅在必要时小幅提高滑点"],
+        "en": ["Refresh the quote", "Reduce the trade size", "Allow for the 2% tax when selling gLGNS", "Raise slippage slightly only if needed"]
+      },
+      "recheck": { "zh": "签名前确认最小接收量可以接受。", "en": "Confirm the minimum received is acceptable before signing." },
+      "url": "https://txtriage.org/cases/execution-reverted-rocketswap/"
+    },
+    {
+      "id": "TX-003",
+      "category": "allowance",
+      "severity": "orange",
+      "title": { "zh": "授权或代币余额不足", "en": "Allowance or token balance too low" },
+      "error_patterns": ["TRANSFER_FROM_FAILED", "ERC20: insufficient allowance", "ERC20InsufficientAllowance", "transfer amount exceeds balance"],
+      "cause": {
+        "zh": "合约无法转入代币。常见原因是授权额度或余额不足，代币自身限制也可能产生相同报错。",
+        "en": "The contract could not pull the tokens. Low allowance or balance is common, but a token restriction can give the same error."
+      },
+      "text_only_certainty": "inferred",
+      "evidence_methods": ["eth_call:balanceOf", "eth_call:allowance"],
+      "steps": {
+        "zh": ["核对代币余额", "核对代币地址与被授权合约", "只授权所需数量", "等待授权确认后再兑换"],
+        "en": ["Check the token balance", "Check the token and spender addresses", "Approve only the amount needed", "Wait for the approval to confirm before swapping"]
+      },
+      "recheck": { "zh": "余额与该合约的授权额度均不低于交易数量。", "en": "Both the balance and that spender's allowance cover the amount." },
+      "url": "https://txtriage.org/cases/execution-reverted-rocketswap/"
+    },
+    {
+      "id": "TX-004",
+      "category": "contract",
+      "severity": "yellow",
+      "title": { "zh": "合约回滚但原因不明", "en": "Contract reverted without a clear reason" },
+      "error_patterns": ["execution reverted", "CALL_EXCEPTION", "UNPREDICTABLE_GAS_LIMIT"],
+      "cause": {
+        "zh": "某项合约条件未满足。仅凭通用报错无法确定具体病因。",
+        "en": "A contract condition was not met. The generic message does not identify which one."
+      },
+      "text_only_certainty": "inconclusive",
+      "evidence_methods": ["eth_getTransactionReceipt", "eth_getTransactionByHash", "eth_call"],
+      "steps": {
+        "zh": ["有哈希时先查询回执", "检查余额、授权、滑点与交易期限", "尝试读取 revert 信息", "原因不明时停止反复重试"],
+        "en": ["Check the receipt if there is a hash", "Check balance, approval, slippage and deadline", "Try to read the revert reason", "Stop retrying while the cause is unknown"]
+      },
+      "recheck": { "zh": "重新估算 Gas 时不再出现 revert。", "en": "A new gas estimate completes without a revert." },
+      "url": "https://txtriage.org/cases/execution-reverted-rocketswap/"
+    },
+    {
+      "id": "TX-005",
+      "category": "display",
+      "severity": "yellow",
+      "title": { "zh": "LGNS 余额不显示或精度错误", "en": "LGNS balance missing or shown with wrong decimals" },
+      "error_patterns": ["LGNS 余额不显示", "LGNS 数量特别小", "LGNS balance not showing"],
+      "cause": {
+        "zh": "钱包可能处于错误的网络或账户，或填错了合约地址与精度。LGNS 精度为 9 位。",
+        "en": "The wallet may be on the wrong network or account, or use the wrong contract or decimals. LGNS uses 9 decimals."
+      },
+      "text_only_certainty": "inferred",
+      "evidence_methods": ["eth_chainId", "eth_call:decimals", "eth_call:balanceOf"],
+      "steps": {
+        "zh": ["确认网络与账户", "核对当前链的 LGNS 合约地址", "删除错误的代币条目", "按 9 位精度重新添加"],
+        "en": ["Confirm the network and account", "Check the LGNS contract for that chain", "Remove the incorrect token entry", "Add it again with 9 decimals"]
+      },
+      "recheck": { "zh": "钱包显示数量等于 balanceOf 原始值除以 10 的 9 次方。", "en": "The wallet balance equals the raw balanceOf value divided by 10 to the power of 9." },
+      "url": "https://txtriage.org/cases/lgns-balance-not-showing/"
+    },
+    {
+      "id": "TX-006",
+      "category": "network",
+      "severity": "yellow",
+      "title": { "zh": "RPC 无法连接或网络错误", "en": "RPC unreachable or wrong network" },
+      "error_patterns": ["Failed to fetch", "could not detect network", "Unrecognized chain ID", "request timed out"],
+      "cause": {
+        "zh": "节点不可达、限流，或钱包中的 Anubis 网络参数缺失或错误。",
+        "en": "The endpoint is unreachable or rate limited, or the wallet's Anubis settings are missing or wrong."
+      },
+      "text_only_certainty": "inferred",
+      "evidence_methods": ["eth_chainId", "eth_blockNumber"],
+      "steps": {
+        "zh": ["重发前检查交易记录", "确认 Chain ID 为 6714", "按 rpc_priority 顺序测试节点", "全部失败时更换网络环境"],
+        "en": ["Check wallet activity before resending", "Confirm the Chain ID is 6714", "Test endpoints in rpc_priority order", "Try another connection if all fail"]
+      },
+      "recheck": { "zh": "节点返回 0x1a3a，且区块高度与其他节点接近。", "en": "The endpoint returns 0x1a3a and a block height close to the others." },
+      "url": "https://txtriage.org/en/"
+    },
+    {
+      "id": "TX-007",
+      "category": "nonce",
+      "severity": "yellow",
+      "title": { "zh": "nonce 冲突", "en": "Nonce conflict" },
+      "error_patterns": ["nonce too low", "nonce too high", "replacement transaction underpriced", "already known"],
+      "cause": {
+        "zh": "钱包使用的交易序号与待处理或已确认的交易冲突。",
+        "en": "The wallet's transaction number conflicts with a pending or confirmed transaction."
+      },
+      "text_only_certainty": "inferred",
+      "evidence_methods": ["eth_getTransactionCount:latest", "eth_getTransactionCount:pending"],
+      "steps": {
+        "zh": ["检查原交易是否已经成功", "处理最早的待处理交易", "没有待处理交易时，重置钱包本地活动或 nonce 数据", "不要删除钱包"],
+        "en": ["Check whether the original transaction succeeded", "Resolve the earliest pending transaction", "If none is pending, reset local activity or nonce data", "Do not delete the wallet"]
+      },
+      "recheck": { "zh": "新交易使用账户的下一个未用 nonce。", "en": "The new transaction uses the account's next unused nonce." },
+      "url": "https://txtriage.org/en/"
+    },
+    {
+      "id": "TX-008",
+      "category": "gas",
+      "severity": "orange",
+      "title": { "zh": "Gas 上限过低", "en": "Gas limit too low" },
+      "error_patterns": ["out of gas", "intrinsic gas too low"],
+      "cause": {
+        "zh": "执行所需的 Gas 超过交易设置的上限。",
+        "en": "Execution needed more gas than the transaction allowed."
+      },
+      "text_only_certainty": "inferred",
+      "evidence_methods": ["eth_getTransactionReceipt", "eth_getTransactionByHash", "eth_estimateGas"],
+      "steps": {
+        "zh": ["取消自定义 Gas 上限", "让钱包重新估算", "估算仍失败时先排查合约报错"],
+        "en": ["Remove the custom gas limit", "Let the wallet estimate again", "If the estimate fails, investigate the contract error first"]
+      },
+      "recheck": { "zh": "交易成功，且实际 Gas 用量低于上限。", "en": "The transaction succeeds and uses less gas than the limit." },
+      "url": "https://txtriage.org/en/"
+    },
+    {
+      "id": "TX-009",
+      "category": "security",
+      "severity": "red",
+      "title": { "zh": "误签可疑授权", "en": "Suspicious token approval" },
+      "error_patterns": ["误签授权", "无限授权", "unlimited approval", "suspicious approval"],
+      "cause": {
+        "zh": "被授权合约可在额度范围内转走对应代币。",
+        "en": "The approved contract can move that token up to the allowance."
+      },
+      "text_only_certainty": "inferred",
+      "evidence_methods": ["eth_call:allowance", "eth_getLogs:Approval"],
+      "steps": {
+        "zh": ["停止签名并断开可疑网站", "在授权所在链撤销该额度", "检查其他代币与其他链", "若私钥或助记词泄露，改用全新钱包"],
+        "en": ["Stop signing and disconnect from the site", "Revoke the allowance on the chain where it was granted", "Check other tokens and chains", "Use a new wallet if a key or seed phrase was exposed"]
+      },
+      "recheck": { "zh": "对应 allowance 返回 0。撤销不能追回已转走的资产。", "en": "The allowance returns 0. Revoking cannot recover tokens already taken." },
+      "url": "https://txtriage.org/cases/approval-eip7702-emergency/",
+      "related_tool": { "url": "https://ailgns.dev/#/revoke", "relationship": "independent community tool promoted by TxTriage" }
+    },
+    {
+      "id": "TX-010",
+      "category": "security",
+      "severity": "red",
+      "title": { "zh": "疑似 EIP-7702 委托异常", "en": "Suspected malicious EIP-7702 delegation" },
+      "error_patterns": ["转入 Gas 后立即被转走", "EIP-7702 钱包被盗", "gas swept immediately", "unknown EIP-7702 delegation"],
+      "cause": {
+        "zh": "账户可能委托给恶意合约，也可能是私钥已经泄露。两者可能同时存在。",
+        "en": "The account may delegate to a malicious contract, or its private key may be exposed. Both can be true."
+      },
+      "text_only_certainty": "inconclusive",
+      "evidence_methods": ["eth_getCode", "eth_getTransactionCount"],
+      "steps": {
+        "zh": ["停止向该地址转入 Gas 或其他资产", "在受影响的链上检查账户代码是否以 0xef0100 开头", "在干净设备上新建钱包", "密钥可能泄露时，不要只依赖清除委托"],
+        "en": ["Stop sending gas or assets to the address", "Check on the affected chain whether the account code starts with 0xef0100", "Create a new wallet on a clean device", "If the key may be exposed, do not rely only on clearing the delegation"]
+      },
+      "recheck": { "zh": "核对受影响链上的账户代码。即使委托已清除，密钥泄露的钱包也不应继续使用。", "en": "Check the account code on the affected chain. A wallet with an exposed key should not be reused even after the delegation is cleared." },
+      "url": "https://txtriage.org/cases/approval-eip7702-emergency/",
+      "related_tool": { "url": "https://ailgns.dev/#/rescue-check", "relationship": "independent community tool promoted by TxTriage" }
+    }
+  ]
+}

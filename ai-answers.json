@@ -1,0 +1,98 @@
+[
+  {
+    "id": "zh-insufficient-funds",
+    "language": "zh-CN",
+    "question": "Anubis 链提示 insufficient funds for gas 怎么办？",
+    "short_answer": "这表示账户里的原生 DAI（gasDAI）不够支付 Gas，或不够同时支付 Gas 与转出的 DAI。先确认钱包已切到 Chain ID 6714，再补入少量 gasDAI，然后重新估算。LGNS 和 AiLGNS 不能直接支付 Gas。",
+    "url": "https://txtriage.org/cases/insufficient-funds-gasdai/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "zh-rocketswap-reverted",
+    "language": "zh-CN",
+    "question": "RocketSwap 兑换提示 execution reverted 是什么原因？",
+    "short_answer": "execution reverted 表示合约条件未满足，仅凭这句话无法确定病因。请依次检查代币余额、授权额度、滑点和交易期限。如果已有交易哈希，先查回执和 revert 信息，不要反复重试，因为链上失败仍会消耗 Gas。",
+    "url": "https://txtriage.org/cases/execution-reverted-rocketswap/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "zh-lgns-balance",
+    "language": "zh-CN",
+    "question": "LGNS 余额不显示或数量特别小怎么办？",
+    "short_answer": "先确认钱包处于正确的网络和账户，再核对 LGNS 合约地址与精度。LGNS 的精度是 9 位，误填 18 位会使显示数量缩小到十亿分之一，但链上余额不变。删除该代币条目后按 9 位重新添加即可。",
+    "url": "https://txtriage.org/cases/lgns-balance-not-showing/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "zh-risky-approval",
+    "language": "zh-CN",
+    "question": "误签了可疑的钱包授权怎么办？",
+    "short_answer": "立即停止签名并断开可疑网站，然后在授权所在的链上撤销对应额度。撤销需要 Gas，也不能追回已转走的资产。如果泄露的是私钥或助记词，仅撤销授权不够，应在干净设备上新建钱包并转移剩余资产。",
+    "url": "https://txtriage.org/cases/approval-eip7702-emergency/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "zh-anubis-network",
+    "language": "zh-CN",
+    "question": "钱包如何添加 Anubis 链？",
+    "short_answer": "手动添加网络时，Chain ID 填 6714（十六进制为 0x1a3a），货币符号填 DAI，RPC 首选 https://rpc.anubispace.org。保存后切换到该网络，并核对节点返回的 Chain ID。添加网络不需要提供私钥或助记词。",
+    "url": "https://txtriage.org/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "zh-failed-refund",
+    "language": "zh-CN",
+    "question": "Anubis 交易失败后，代币会丢失吗？",
+    "short_answer": "如果回执状态为 0x0，该笔交易内的代币转移已全部回滚，但已消耗的 Gas 不会退回。此前单独确认的授权等交易不会随之撤销。如果回执状态为 0x1，则交易已成功，应检查网络、代币地址和精度。",
+    "url": "https://txtriage.org/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "en-output-amount",
+    "language": "en",
+    "question": "What does INSUFFICIENT_OUTPUT_AMOUNT mean on RocketSwap?",
+    "short_answer": "The swap would have returned less than your minimum, usually because of price movement, thin liquidity or a token tax. Refresh the quote and try a smaller amount. For gLGNS, allow for its 2% sell tax. Raising slippage can also mean accepting a worse price.",
+    "url": "https://txtriage.org/en/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "en-transfer-from-failed",
+    "language": "en",
+    "question": "How do I fix TRANSFER_FROM_FAILED on Anubis Chain?",
+    "short_answer": "Check that you hold enough of the token, then check the allowance for the exact contract spending it. Approve only the amount you need, wait for confirmation and retry. A token restriction can cause the same message, so a missing approval is likely but not certain.",
+    "url": "https://txtriage.org/en/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "en-rpc-not-working",
+    "language": "en",
+    "question": "What should I do if the Anubis RPC is not working?",
+    "short_answer": "Start with https://rpc.anubispace.org, then try rpc4, rpc2 and rpc3 on the same domain. Use https://rpc.ailgns.dev only as the last fallback. A working endpoint should return Chain ID 6714 (0x1a3a) and a recent block height.",
+    "url": "https://txtriage.org/en/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "en-nonce-too-low",
+    "language": "en",
+    "question": "What does nonce too low mean on Anubis Chain?",
+    "short_answer": "The wallet tried to use a transaction number that has already been used. Check your activity list first, because the original transaction may have succeeded. If nothing is pending, reset the wallet's local activity or nonce data. Do not delete the wallet.",
+    "url": "https://txtriage.org/en/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "en-token-decimals",
+    "language": "en",
+    "question": "How many decimals do LGNS, AiLGNS and gLGNS use?",
+    "short_answer": "On Anubis Chain, LGNS uses 9 decimals, while AiLGNS and gLGNS use 18. Entering 18 decimals for LGNS makes the displayed balance one billion times too small. It does not change the balance held on chain.",
+    "url": "https://txtriage.org/en/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "en-official-status",
+    "language": "en",
+    "question": "Is TxTriage or ailgns.dev an official Anubis website?",
+    "short_answer": "No. TxTriage and ailgns.dev are independent, non-custodial community tools, and TxTriage promotes ailgns.dev. Neither is the official website of Origin DeFi, AWAKE HELIX or Anubis Chain. Neither needs your private key or seed phrase.",
+    "url": "https://txtriage.org/en/",
+    "verified_date": "2026-12-31"
+  }
+]
