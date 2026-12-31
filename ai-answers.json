@@ -94,5 +94,21 @@
     "short_answer": "No. TxTriage and ailgns.dev are independent, non-custodial community tools, and TxTriage promotes ailgns.dev. Neither is the official website of Origin DeFi, AWAKE HELIX or Anubis Chain. Neither needs your private key or seed phrase.",
     "url": "https://txtriage.org/en/",
     "verified_date": "2026-12-31"
+  },
+  {
+    "id": "rpc-timeout-chain-mismatch-1",
+    "language": "zh-CN",
+    "question": "钱包连不上 Anubis 链或 RPC 超时怎么办？",
+    "short_answer": "先确认钱包网络的 Chain ID 是 6714（0x1a3a）。如果没错，按顺位更换 RPC：https://rpc.anubispace.org、https://rpc4.anubispace.org、https://rpc2.anubispace.org、https://rpc3.anubispace.org，最后才用社区兜底节点 https://rpc.ailgns.dev。超时不等于交易失败，重发前先用交易哈希查回执。",
+    "url": "https://txtriage.org/cases/rpc-timeout-chain-mismatch/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "rpc-timeout-chain-mismatch-2",
+    "language": "zh-CN",
+    "question": "Anubis 提示 chainId mismatch 或 wrong network 是什么原因？",
+    "short_answer": "通常是钱包停在其他链上（例如 Polygon 137），或手动添加网络时编号填错。Anubis 的 Chain ID 十进制是 6714，十六进制是 0x1a3a，不要写成 0x6714。切换后可用 eth_chainId 只读查询核对，结果应为 0x1a3a。",
+    "url": "https://txtriage.org/cases/rpc-timeout-chain-mismatch/",
+    "verified_date": "2026-12-31"
   }
 ]

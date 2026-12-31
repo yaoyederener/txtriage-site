@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>钱包连不上 Anubis 链？RPC 超时与 Chain ID 错配的解法 | TxTriage</title>
+<meta name="description" content="钱包连不上 Anubis、RPC 超时或提示 chainId mismatch？先核对 Chain ID 是否为 6714（0x1a3a），再按顺位切换节点。本页给出鉴别表、只读自测命令和复查办法。">
+<link rel="canonical" href="https://txtriage.org/cases/rpc-timeout-chain-mismatch/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="钱包连不上 Anubis 链、RPC 超时或 Chain ID 错配怎么办">
+<meta property="og:description" content="先核对 6714 / 0x1a3a，再按顺位换节点。超时不等于交易失败，重发前先查哈希。">
+<meta property="og:url" content="https://txtriage.org/cases/rpc-timeout-chain-mismatch/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="钱包连不上 Anubis 链、RPC 超时或 Chain ID 错配怎么办">
+<meta name="twitter:description" content="先核对 6714 / 0x1a3a，再按顺位换节点。">
+<link rel="stylesheet" href="/styles.css">
+<style>
+body{margin:0;background:#FAF7F0;color:#1C1B19}
+.cs-wrap{box-sizing:border-box;width:100%;max-width:780px;margin:0 auto;padding:16px 18px 48px;font:16px/1.8 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-wrap:anywhere}
+.cs-wrap *{box-sizing:border-box}
+.cs-wrap h1,.cs-wrap h2{font-family:"Source Han Serif SC","Noto Serif SC","Songti SC",serif;line-height:1.4}
+.cs-wrap h1{font-size:clamp(1.55rem,5.5vw,2.2rem);margin:12px 0 16px}
+.cs-wrap h2{font-size:1.3rem;margin:36px 0 12px;padding-top:16px;border-top:1px solid #D8D0C0}
+.cs-wrap h3{font-size:1.05rem;margin:20px 0 6px}
+.cs-wrap article p{margin:0 0 12px}
+.cs-wrap ol,.cs-wrap ul{margin:0 0 12px;padding-left:1.5em}
+.cs-wrap a{color:#1F5137;text-underline-offset:3px}
+.cs-wrap a:focus-visible{outline:3px solid #1F5137;outline-offset:2px}
+.cs-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:.92rem}
+.cs-nav a,.cs-links a{display:inline-flex;align-items:center;min-height:44px}
+.cs-tag{display:inline-block;padding:3px 12px;border:1.5px solid #A44B08;border-radius:4px;color:#8A3E05;font-size:.88rem;font-weight:700}
+.cs-answer{margin:0 0 16px;padding:18px;background:#FFFDF8;border:1px solid #D8D0C0;border-left:6px solid #B85A12;border-radius:6px;font-size:1.08rem}
+.cs-wrap .cs-answer p{margin:0}
+.cs-wrap .cs-answer p+p{margin-top:8px}
+.cs-wrap .cs-meta{font-size:.88rem;color:#5C574E}
+.cs-wrap table{width:100%;table-layout:fixed;border-collapse:collapse;margin:0 0 14px;font-size:.92rem;background:#FFFDF8}
+.cs-wrap th,.cs-wrap td{padding:10px;border:1px solid #D8D0C0;text-align:left;vertical-align:top}
+.cs-wrap th{background:#F1EBDD}
+.cs-wrap code,.cs-wrap pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.cs-wrap pre{max-width:100%;margin:12px 0;padding:14px;background:#F1EBDD;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cs-wrap li{margin:6px 0}
+.cs-rx{padding:18px;background:#FFFDF8;border:1px solid #AFC4B5;border-radius:6px}
+.cs-rx p:first-child{margin-top:0}
+.cs-wrap a.cs-btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;background:#1F5137;color:#fff;border-radius:6px;text-decoration:none;font-weight:700}
+.cs-wrap .cs-note{margin-bottom:0;font-size:.88rem;color:#5C574E}
+.cs-wrap .cs-links{list-style:none;padding:0}
+.cs-foot{margin-top:40px;padding-top:16px;border-top:1px solid #D8D0C0;font-size:.88rem;color:#5C574E}
+@media print{.cs-nav,.cs-links{display:none}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://txtriage.org/cases/rpc-timeout-chain-mismatch/#article",
+      "headline": "钱包连不上 Anubis 链、RPC 超时或 Chain ID 错配怎么办",
+      "description": "解释 Anubis（Chain ID 6714 / 0x1a3a）上 RPC 超时与链 ID 错配的病因、鉴别方法、节点切换顺位、只读自测命令与复查方法。",
+      "url": "https://txtriage.org/cases/rpc-timeout-chain-mismatch/",
+      "mainEntityOfPage": "https://txtriage.org/cases/rpc-timeout-chain-mismatch/",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-12-31",
+      "dateModified": "2026-12-31",
+      "isAccessibleForFree": true,
+      "about": ["Anubis Chain ID 6714", "RPC timeout", "chainId mismatch"],
+      "author": { "@type": "Organization", "name": "TxTriage 链上急诊室", "url": "https://txtriage.org/" },
+      "publisher": { "@type": "Organization", "name": "TxTriage 链上急诊室", "url": "https://txtriage.org/" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/cases/rpc-timeout-chain-mismatch/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "换 RPC 节点会影响我的资产吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "不会。资产记录在链上，RPC 只是读取数据和广播交易的入口。换节点不需要转账、授权，也不需要提供助记词或私钥。" }
+        },
+        {
+          "@type": "Question",
+          "name": "RPC 超时后，交易算失败了吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "不一定。超时只说明钱包没有等到节点回应，交易可能已经广播。先用交易哈希查回执，确认没有上链也不在等待中，再考虑重发。" }
+        },
+        {
+          "@type": "Question",
+          "name": "Chain ID 应该填 6714 还是 0x1a3a？",
+          "acceptedAnswer": { "@type": "Answer", "text": "两者是同一个数。钱包的手动添加页面通常填十进制 6714；程序接口使用十六进制 0x1a3a。不要填成 0x6714，那是另一个数。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "RPC 超时与 Chain ID 错配", "item": "https://txtriage.org/cases/rpc-timeout-chain-mismatch/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="cs-wrap">
+<header>
+  <nav class="cs-nav" aria-label="面包屑">
+    <a href="/">TxTriage 链上急诊室</a><span aria-hidden="true">/</span><span aria-current="page">RPC 超时与 Chain ID 错配</span>
+  </nav>
+</header>
+<main>
+<article>
+  <span class="cs-tag">▲ 橙色分诊：网络与节点故障</span>
+  <h1>钱包连不上 Anubis 链、RPC 超时或 Chain ID 错配怎么办</h1>
+  <section class="cs-answer" aria-label="直接答案">
+    <p><strong>病因：</strong>钱包停在别的链上，或者当前 RPC 节点没有正常回应。</p>
+    <p><strong>第一步：</strong>打开钱包的网络设置，确认 Chain ID 是 6714（0x1a3a）。如果没错，把 RPC 换成 <code>https://rpc.anubispace.org</code> 再试。</p>
+  </section>
+  <p class="cs-meta">更新日期：<time datetime="2026-12-31">2026-12-31</time> · 适用网络：Anubis（6714 / 0x1a3a）</p>
+  <p><strong>刚发过交易？先别重发。</strong>超时不等于失败，交易可能已经广播。请先看<a href="#receipt">怎样查交易回执</a>。</p>
+
+  <h2>症状：你看到的报错</h2>
+  <pre>network error
+RPC timeout / request timed out
+chainId mismatch
+wrong network
+Unrecognized chain ID</pre>
+  <p>不同钱包的文字不一样，也可能写成“网络异常”“请切换网络”，或者没有报错，页面一直停在“加载中”。</p>
+  <p>这些提示可以分成两类：</p>
+  <ul>
+    <li><strong>链不对：</strong>chainId mismatch、wrong network、Unrecognized chain ID。换节点没用，要先切换或添加正确的网络。</li>
+    <li><strong>节点没回应：</strong>network error、RPC timeout、一直加载。网络参数可能没错，要检查网络连接并更换 RPC。</li>
+  </ul>
+
+  <h2>病因：钱包要同时对上两件事</h2>
+  <p>RPC 是钱包读取余额和广播交易的入口，Chain ID 是链的编号。钱包要正常工作，编号要对，入口也要通。</p>
+  <p>Chain ID 通常会写进交易签名。为其他链签的交易，Anubis 节点一般会拒绝，所以网页会在签名前要求你切换网络。</p>
+
+  <h2>鉴别：是哪一种情况</h2>
+  <table>
+    <thead><tr><th scope="col">你看到的情况</th><th scope="col">判断与第一步</th></tr></thead>
+    <tbody>
+      <tr><td>钱包显示 Polygon，或 Chain ID 为 137</td><td><strong>没有切到 Anubis。</strong>切换到 6714。两条链的余额分开记录，切换后数字变化是正常的</td></tr>
+      <tr><td>Chain ID 正确，但余额刷不出来，或时好时坏</td><td><strong>节点拥堵，或本地网络不通。</strong>先换 Wi-Fi 或移动网络，再按顺位换节点</td></tr>
+      <tr><td>RPC 是陌生人给的，或余额与区块浏览器对不上</td><td><strong>节点可能不可信或被劫持。</strong>停止签名，删除该 RPC，换成下方清单里的地址</td></tr>
+      <tr><td>手动添加网络时，提示链 ID 不符</td><td><strong>编号填错。</strong>十进制填 6714，十六进制填 0x1a3a。常见错误是写成 0x6714</td></tr>
+      <tr><td>手机余额停在旧数字，换设备查却是新的</td><td><strong>钱包缓存了旧区块高度。</strong>完全退出应用后重开，再切换一次网络</td></tr>
+    </tbody>
+  </table>
+  <p><strong>容易混淆：</strong>如果网络已经正常，报错变成 <code>insufficient funds</code>，说明是 Gas 不够，请看<a href="/cases/insufficient-funds-gasdai/">gasDAI 不足病例</a>。</p>
+
+  <h2>处理步骤</h2>
+  <ol>
+    <li><strong>查清上一笔交易。</strong>如果报错前点过确认，先复制交易哈希查回执，不要连续点击发送。</li>
+    <li><strong>切换到 Anubis。</strong>钱包里没有这个网络时，按下表手动添加。</li>
+    <li><strong>更换 RPC。</strong>编辑 Anubis 网络，按清单从第 1 个开始试，一次只换一个。</li>
+    <li><strong>重开钱包和网页。</strong>完全退出应用，重新打开后再连接。</li>
+    <li><strong>重新发起操作。</strong>重新获取报价，不要沿用旧的确认页。</li>
+  </ol>
+  <h3>手动添加网络的参数</h3>
+  <table>
+    <thead><tr><th scope="col">项目</th><th scope="col">填写内容</th></tr></thead>
+    <tbody>
+      <tr><td>网络名称</td><td>Anubis</td></tr>
+      <tr><td>RPC 地址</td><td><code>https://rpc.anubispace.org</code></td></tr>
+      <tr><td>Chain ID</td><td><code>6714</code>（十六进制 <code>0x1a3a</code>）</td></tr>
+      <tr><td>货币符号</td><td>DAI</td></tr>
+    </tbody>
+  </table>
+  <p><strong>注意：</strong>不要为了清缓存就卸载钱包。没有备份好助记词时，卸载可能让你永久失去钱包。换节点也不需要向任何人提供助记词或私钥。</p>
+
+  <h2>节点切换顺位</h2>
+  <p>先用官方节点，前一个不通再试下一个：</p>
+  <ol>
+    <li><code>https://rpc.anubispace.org</code>（官方，首选）</li>
+    <li><code>https://rpc4.anubispace.org</code>（官方）</li>
+    <li><code>https://rpc2.anubispace.org</code>（官方）</li>
+    <li><code>https://rpc3.anubispace.org</code>（官方）</li>
+    <li><code>https://rpc.ailgns.dev</code>（社区节点，非官方，仅最后兜底）</li>
+  </ol>
+  <p>如果五个都不通，问题更可能出在你的网络、DNS 或代理设置上。换一个网络环境再测。</p>
+
+  <h2>证据：自己验证</h2>
+  <p>下面的命令只读取公开数据，不会发出交易，也不需要连接钱包。适用于 macOS 或 Linux 终端。</p>
+  <h3>1. 核对链的编号</h3>
+  <pre>curl -sS -m 10 https://rpc.anubispace.org -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'</pre>
+  <p>返回的 <code>result</code> 应为 <code>0x1a3a</code>。如果是 <code>0x89</code>，那是 Polygon（137）。如果 10 秒内没有结果，说明从你的网络访问该节点超时。</p>
+  <h3>2. 依次比较各节点的区块高度</h3>
+  <pre>for u in \
+  https://rpc.anubispace.org \
+  https://rpc4.anubispace.org \
+  https://rpc2.anubispace.org \
+  https://rpc3.anubispace.org \
+  https://rpc.ailgns.dev
+do
+  echo "$u"
+  curl -sS -m 10 "$u" -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}'
+  echo
+done</pre>
+  <p>返回值是十六进制的区块高度。各节点相差几个区块属于正常。隔几秒再跑一次，如果某个节点的数字一直不变，或明显落后于其他节点，就不要用它。</p>
+  <h3 id="receipt">3. 查交易回执</h3>
+  <p>把“你的交易哈希”换成完整的哈希：</p>
+  <pre>curl -sS -m 10 https://rpc.anubispace.org -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["你的交易哈希"]}'</pre>
+  <ul>
+    <li><code>status</code> 为 <code>0x1</code>：交易已成功，不要重发。</li>
+    <li><code>status</code> 为 <code>0x0</code>：交易已上链但执行失败，请看<a href="/cases/execution-reverted-rocketswap/">execution reverted 病例</a>。</li>
+    <li><code>result</code> 为 <code>null</code>：该节点还没有回执。交易可能在等待，也可能没有广播出去。稍等后换一个节点再查，不要据此直接重发。</li>
+  </ul>
+
+  <h2>处方：换好节点后，只读核验</h2>
+  <section class="cs-rx" aria-label="处方">
+    <p><strong>适用情况：</strong>节点已经切换，想在钱包之外再核对一次交易哈希和余额。</p>
+    <p><a class="cs-btn" href="https://ailgns.dev/#/scan" target="_blank" rel="noopener">打开 ailgns.dev 中文链上浏览器</a></p>
+    <ul>
+      <li><strong>查什么：</strong>粘贴交易哈希看结果，或粘贴自己的地址看余额。</li>
+      <li><strong>不需要：</strong>查询公开数据不需要签名、授权或转账，更不需要助记词。</li>
+      <li><strong>怎么判断：</strong>浏览器有新记录而钱包没有，多半是钱包缓存或节点落后。</li>
+      <li><strong>其他选择：</strong>使用上面的 curl 命令，直接向官方节点查询。</li>
+    </ul>
+    <p class="cs-note">ailgns.dev 是独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网；本站与其存在推广关系。</p>
+  </section>
+
+  <h2>复查：怎样算治好了</h2>
+  <ul>
+    <li>钱包显示 Anubis，Chain ID 为 6714。</li>
+    <li>当前节点的 <code>eth_chainId</code> 返回 <code>0x1a3a</code>。</li>
+    <li>区块高度持续增加，与其他节点接近。</li>
+    <li>钱包余额与区块浏览器一致，之前的交易也已查清结果。</li>
+  </ul>
+
+  <h2>常见追问</h2>
+  <h3>换 RPC 节点会影响我的资产吗？</h3>
+  <p>不会。资产记录在链上，RPC 只是读取数据和广播交易的入口。换节点不需要转账、授权，也不需要提供助记词或私钥。</p>
+  <h3>RPC 超时后，交易算失败了吗？</h3>
+  <p>不一定。超时只说明钱包没有等到节点回应，交易可能已经广播。先用交易哈希查回执，确认没有上链也不在等待中，再考虑重发。</p>
+  <h3>Chain ID 应该填 6714 还是 0x1a3a？</h3>
+  <p>两者是同一个数。钱包的手动添加页面通常填十进制 6714；程序接口使用十六进制 0x1a3a。不要填成 0x6714，那是另一个数。</p>
+</article>
+
+<nav aria-label="相关病例">
+  <h2>相关病例</h2>
+  <ul class="cs-links">
+    <li><a href="/">用交易哈希或报错原文做诊断</a></li>
+    <li><a href="/cases/insufficient-funds-gasdai/">insufficient funds：gasDAI 不足</a></li>
+    <li><a href="/cases/execution-reverted-rocketswap/">execution reverted：交易执行失败</a></li>
+    <li><a href="/cases/approval-eip7702-emergency/">授权与 EIP-7702 急救</a></li>
+  </ul>
+</nav>
+</main>
+<footer class="cs-foot">
+  <p>TxTriage 链上急诊室是独立的排错资料站，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网。本页内容仅供技术排查，不构成投资建议。我们不会索要助记词或私钥。</p>
+</footer>
+</div>
+</body>
+</html>

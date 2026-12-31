@@ -313,11 +313,11 @@ Icons:    #i-red #i-orange #i-yellow #i-green
       </div>
     </div>
     <ul class="cases">
-      <li class="lv-orange"><a href="/insufficient-funds-for-gas/"><code>insufficient funds for gas</code><strong>有代币，却发不出交易</strong><span>检查 gasDAI 余额，以及钱包是否连在 Anubis。</span></a></li>
-      <li class="lv-orange"><a href="/insufficient-output-amount/"><code>INSUFFICIENT_OUTPUT_AMOUNT</code><strong>RocketSwap 兑换失败</strong><span>检查报价、单笔数量、滑点和代币税。</span></a></li>
-      <li class="lv-orange"><a href="/transfer-from-failed/"><code>TRANSFER_FROM_FAILED</code><strong>合约无法转走你的代币</strong><span>先查代币余额，再查授权额度。</span></a></li>
-      <li class="lv-yellow"><a href="/anubis-rpc-not-working/"><code>Anubis RPC not working</code><strong>网络连不上或余额不刷新</strong><span>核对 Chain ID，再按顺序更换官方 RPC。</span></a></li>
-      <li class="lv-yellow"><a href="/lgns-burn-failed/"><code>LGNS burn failed</code><strong>LGNS 销毁失败</strong><span>检查网络、500 LGNS 下限和每日 84,000 LGNS 额度。</span></a></li>
+      <li class="lv-orange"><a href="/cases/insufficient-funds-gasdai/"><code>insufficient funds for gas</code><strong>有代币，却发不出交易</strong><span>检查 gasDAI 余额，以及钱包是否连在 Anubis。</span></a></li>
+      <li class="lv-orange"><a href="/cases/execution-reverted-rocketswap/"><code>INSUFFICIENT_OUTPUT_AMOUNT</code><strong>RocketSwap 兑换失败</strong><span>检查报价、单笔数量、滑点和代币税。</span></a></li>
+      <li class="lv-orange"><a href="/cases/lgns-balance-not-showing/"><code>LGNS 余额不显示</code><strong>精度 9 位与合约核对</strong><span>先核对网络与合约，再按 9 位精度重新添加。</span></a></li>
+      <li class="lv-orange"><a href="/cases/rpc-timeout-chain-mismatch/"><code>RPC timeout / chainId mismatch</code><strong>网络连不上或 Chain ID 错配</strong><span>核对 6714 / 0x1a3a，按官方优先顺位切换 RPC 节点。</span></a></li>
+      <li class="lv-red"><a href="/cases/approval-eip7702-emergency/"><code>Approval / EIP-7702</code><strong>误签授权与委托异常急救</strong><span>区分授权风险、密钥泄露与 EIP-7702 异常委托。</span></a></li>
     </ul>
   </section>
 

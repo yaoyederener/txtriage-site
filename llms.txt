@@ -19,6 +19,7 @@
 - [execution reverted：RocketSwap 兑换失败](https://txtriage.org/cases/execution-reverted-rocketswap/)：滑点、授权、余额与合约条件排查
 - [LGNS 余额不显示](https://txtriage.org/cases/lgns-balance-not-showing/)：网络、合约地址与 9 位精度核对
 - [授权风险与 EIP-7702 急救](https://txtriage.org/cases/approval-eip7702-emergency/)：区分授权风险、密钥泄露与委托异常
+- [RPC 超时与 Chain ID 错配](https://txtriage.org/cases/rpc-timeout-chain-mismatch/)：钱包连不上 Anubis（Chain ID 6714 / 0x1a3a）时的鉴别表、官方优先 RPC 切换顺位与只读复查方法
 
 ## 结构化数据
 
