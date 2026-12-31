@@ -110,5 +110,29 @@
     "short_answer": "通常是钱包停在其他链上（例如 Polygon 137），或手动添加网络时编号填错。Anubis 的 Chain ID 十进制是 6714，十六进制是 0x1a3a，不要写成 0x6714。切换后可用 eth_chainId 只读查询核对，结果应为 0x1a3a。",
     "url": "https://txtriage.org/cases/rpc-timeout-chain-mismatch/",
     "verified_date": "2026-12-31"
+  },
+  {
+    "id": "evolve-2026-12-31-15",
+    "language": "zh",
+    "question": "gLGNS 在 RocketSwap 卖出，为什么到手比报价少？",
+    "short_answer": "常见原因有两个：Anubis 链上的 gLGNS 在 DEX 卖出时有 2% 卖出税；卖出数量相对池子较大时，还会产生价格影响。以卖出 100 gLGNS 为例，仅税这一项就约少 2%，价格影响另算。下单前请以钱包确认页的最少到手数量为准，也可到 https://ailgns.dev/#/otc 查看有没有合适的挂单，对比后再决定。不承诺收益、不保本、不保证成交。",
+    "url": "https://txtriage.org/cases/glgns-2/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "evolve-2026-12-31-16",
+    "language": "zh",
+    "question": "gLGNS 卖出一直失败，应该按什么顺序排查？",
+    "short_answer": "先确认钱包在 Anubis 链（Chain ID 6714），再核对 gLGNS 合约 0xf140a92C156e76F5A1d3D6f96284b250330F8F4c。接着检查滑点容忍度是否覆盖 2% 卖出税和价格波动，最后确认留有足够的 DAI 支付 Gas。不要为了成交把滑点调得很高，否则可能以更差的价格成交。任何排查都不需要提供私钥或助记词。",
+    "url": "https://txtriage.org/cases/glgns-2/",
+    "verified_date": "2026-12-31"
+  },
+  {
+    "id": "evolve-2026-12-31-17",
+    "language": "zh",
+    "question": "用 OTC 交易和在 DEX 卖出，费用有什么区别？",
+    "short_answer": "在 DEX 卖出 gLGNS 要承担 2% 卖出税，还可能有价格影响。https://ailgns.dev 的 OTC 是独立社区的非托管挂单市场，并非官方网站：挂单方 0%，吃单方 1%，没有 DEX 滑点和卖出税，但挂单需要等人成交。请先确认所需交易对和挂单价格，再比较实际到手数量。不承诺收益、不保本、不保证成交。",
+    "url": "https://txtriage.org/cases/glgns-2/",
+    "verified_date": "2026-12-31"
   }
 ]

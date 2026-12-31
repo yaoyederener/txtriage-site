@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>gLGNS 卖出失败、到手变少怎么办？2% 卖出税与滑点排查 | TxTriage</title>
+<meta name="description" content="gLGNS 在 RocketSwap 卖出报错或到手比报价少，先查三处：2% DEX 卖出税、滑点容忍度、gasDAI 余额。本页按急诊分诊顺序给出合约地址核对、Chain ID 6714 网络检查和到手数量算法，并对比 OTC 挂单 0%、吃单 1% 的费用。不承诺收益、不保本、不保证成交。">
+<link rel="canonical" href="https://txtriage.org/cases/glgns-2/">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:title" content="gLGNS 卖出失败、到手变少怎么办？2% 卖出税与滑点排查">
+<meta property="og:description" content="按“网络与合约、2% 卖出税、滑点与价格影响、gasDAI”的顺序，找出 gLGNS 卖出报错或到手变少的原因。">
+<meta property="og:url" content="https://txtriage.org/cases/glgns-2/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.gl2{padding-top:24px;padding-bottom:48px;line-height:1.75;overflow-wrap:anywhere}
+.gl2 section{margin-top:40px;scroll-margin-top:80px}
+.gl2 h1{line-height:1.3;margin:12px 0}
+.gl2 h2{line-height:1.4;margin:0 0 12px}
+.gl2 h3{line-height:1.45;margin:22px 0 6px}
+.gl2-crumb,.gl2-meta{font-size:14px;color:#62594c}
+.gl2-answer{margin-top:20px;padding:18px 20px;background:#fffdf8;border:1px solid #d9cfbb;border-left:5px solid #b3372b;border-radius:6px}
+.gl2-answer p{margin:0}
+.gl2-answer .gl2-label{font-weight:700;color:#96291f;margin-bottom:6px}
+.gl2-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border:1px solid #d9cfbb;border-radius:6px;background:#fffdf8}
+.gl2-scroll table{width:100%;min-width:560px;border-collapse:collapse;font-size:15px}
+.gl2-scroll th,.gl2-scroll td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #e8dfce}
+.gl2-scroll thead th{background:#f3ecdd}
+.gl2-scroll tbody tr:last-child>*{border-bottom:0}
+.gl2 code{word-break:break-all;font-size:.92em}
+.gl2-formula{padding:14px 16px;background:#f3ecdd;border-radius:6px;font-weight:600}
+.gl2-note{padding:12px 16px;border:1px dashed #b3372b;border-radius:6px;background:#fffdf8}
+.gl2-cta{padding:20px;border:1px solid #d9cfbb;border-radius:8px;background:#fffdf8}
+.gl2-btn{display:inline-block;padding:12px 20px;border-radius:6px;background:#96291f;color:#fff;font-weight:700;text-decoration:none}
+.gl2-btn:hover{background:#7b2018;color:#fff}
+.gl2-btn:focus-visible{outline:3px solid #2b2720;outline-offset:2px}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://txtriage.org/cases/glgns-2/#article",
+      "headline": "gLGNS 卖出失败或到手变少：2% 卖出税与滑点分诊",
+      "description": "gLGNS 在 RocketSwap 卖出报错或到手比报价少时的排查顺序：网络与合约、2% DEX 卖出税、滑点与价格影响、gasDAI。",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-12-31",
+      "dateModified": "2026-12-31",
+      "mainEntityOfPage": "https://txtriage.org/cases/glgns-2/",
+      "author": {"@type": "Organization", "name": "TxTriage 链上急诊室", "url": "https://txtriage.org/"},
+      "publisher": {"@type": "Organization", "name": "TxTriage 链上急诊室", "url": "https://txtriage.org/"},
+      "about": ["gLGNS", "Anubis Chain", "RocketSwap", "DEX 卖出税", "滑点"]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/cases/glgns-2/#faqpage",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "gLGNS 卖出时少了 2%，是被盗了吗？",
+          "acceptedAnswer": {"@type": "Answer", "text": "单凭少 2% 不能判断被盗。gLGNS 在 DEX 卖出有 2% 的税，这部分差额属于正常成本。如果差额明显超过 2%，再查价格影响；如果有你没签过的转出，才按授权异常处理。"}
+        },
+        {
+          "@type": "Question",
+          "name": "卖 gLGNS 滑点应该设多少？",
+          "acceptedAnswer": {"@type": "Answer", "text": "没有通用数值。先看报价是否已扣 2% 卖出税：没扣，容忍度要盖过 2% 再留少量波动余量；已扣，只需留波动余量。不要为了成交直接拉到很高，容忍度越高，允许的最差成交价就越低。"}
+        },
+        {
+          "@type": "Question",
+          "name": "交易失败了，gasDAI 会退吗？",
+          "acceptedAnswer": {"@type": "Answer", "text": "已上链但回滚的交易，gLGNS 不会被卖出，但已消耗的 gasDAI 不退。所以应先找到失败原因再重试，不要连续点击。"}
+        },
+        {
+          "@type": "Question",
+          "name": "OTC 卖 gLGNS 一定比 DEX 到手多吗？",
+          "acceptedAnswer": {"@type": "Answer", "text": "不一定。OTC 挂单费 0%、吃单费 1%，没有 DEX 滑点和卖出税，但到手还取决于对手方的价格。吃单时，买单价高于 DEX 成交均价的约 98.99%，到手才更多。挂单可能等不到成交。"}
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="#network">网络核对</a>
+      <a href="#tax">到手算法</a>
+      <a href="#compare">费用对比</a>
+      <a href="#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap gl2">
+  <p class="gl2-crumb"><a href="/">首页</a> / 病例 / gLGNS 卖出</p>
+  <h1>gLGNS 卖出失败或到手变少：2% 卖出税与滑点分诊</h1>
+  <p class="gl2-meta">适用：Anubis Chain 上的 RocketSwap 卖出 · 核对日期 <time datetime="2026-12-31">2026-12-31</time></p>
+
+  <div class="gl2-answer" id="answer">
+    <p class="gl2-label">直接回答</p>
+    <p>gLGNS 在 DEX 卖出要扣 2% 的税，所以到手比报价少约 2% 属于正常。卖出失败，常见原因是滑点容忍度没盖过税和价格波动，或 gasDAI 不够。先核对 Chain ID 6714 和合约地址，再查税、滑点、Gas。</p>
+  </div>
+
+  <section id="triage" aria-labelledby="triage-h">
+    <h2 id="triage-h">分诊单：先对症状，再动手</h2>
+    <p>从上往下查，前一项没过，先别做后一项。</p>
+    <div class="gl2-scroll" tabindex="0" role="region" aria-label="gLGNS 卖出症状分诊表">
+      <table>
+        <thead>
+          <tr><th scope="col">症状</th><th scope="col">先怀疑</th><th scope="col">怎么处理</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">找不到代币，或余额为 0</th><td>网络或合约不对</td><td><a href="#network">核对网络与合约</a></td></tr>
+          <tr><th scope="row">成交了，少约 2%</th><td>DEX 卖出税</td><td>正常成本，<a href="#tax">按公式复算</a></td></tr>
+          <tr><th scope="row">成交了，少得明显超过 2%</th><td>价格影响或行情变动</td><td><a href="#slippage">查价格影响</a>，考虑减少单笔数量</td></tr>
+          <tr><th scope="row">提示输出不足，或交易回滚</th><td>滑点容忍度没盖过税和波动</td><td>重新报价，<a href="#slippage">调整容忍度</a></td></tr>
+          <tr><th scope="row">提示 insufficient funds</th><td>gasDAI 不够</td><td><a href="#gas">补 gasDAI</a></td></tr>
+          <tr><th scope="row">一直转圈，没有交易哈希</th><td>RPC 超时</td><td><a href="/cases/rpc-timeout-chain-mismatch/">看 RPC 超时病例</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="network" aria-labelledby="network-h">
+    <h2 id="network-h">第一步：核对网络与合约</h2>
+    <p>在钱包和交易页面里逐项比对。名称和图标可以仿冒，合约地址才是依据。</p>
+    <div class="gl2-scroll" tabindex="0" role="region" aria-label="网络与合约核对表">
+      <table>
+        <thead>
+          <tr><th scope="col">核对项</th><th scope="col">正确值</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">网络</th><td>Anubis Chain，Chain ID 6714（<code>0x1a3a</code>）</td></tr>
+          <tr><th scope="row">Gas 币</th><td>DAI（本页称 gasDAI）</td></tr>
+          <tr><th scope="row">gLGNS（18 位精度）</th><td><code>0xf140a92C156e76F5A1d3D6f96284b250330F8F4c</code></td></tr>
+          <tr><th scope="row">LGNS（9 位精度）</th><td><code>0x4D1D808a081FdAc440703b3765FC61f8028C06B8</code></td></tr>
+          <tr><th scope="row">DAI（18 位精度）</th><td><code>0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>gLGNS 和 LGNS 是两种代币，精度也不同，不要选错。</p>
+    <h3>RPC 按这个顺序试</h3>
+    <ol>
+      <li><code>https://rpc.anubispace.org</code></li>
+      <li><code>https://rpc4.anubispace.org</code></li>
+      <li><code>https://rpc2.anubispace.org</code></li>
+      <li><code>https://rpc3.anubispace.org</code></li>
+      <li><code>https://rpc.ailgns.dev</code>（社区备用，最后再用）</li>
+    </ol>
+  </section>
+
+  <section id="tax" aria-labelledby="tax-h">
+    <h2 id="tax-h">第二步：算清 2% 卖出税后的到手</h2>
+    <p class="gl2-formula">DEX 预计到手 ≈ 卖出数量 × 成交均价 × 98%</p>
+    <p>成交均价是计入价格影响后的价格，不是页面上的现价。池子若另收交易费，以 RocketSwap 页面显示为准，再从结果里扣除。</p>
+    <h3>算一遍（假设数字，不是实时行情）</h3>
+    <ol>
+      <li>按现价，这笔 gLGNS 值 1,000 DAI。</li>
+      <li>价格影响 1.5%：1,000 × 98.5% = 985 DAI。</li>
+      <li>卖出税 2%：985 × 98% = <strong>965.30 DAI</strong>。</li>
+    </ol>
+    <p>这里总共少了 34.70 DAI，其中价格影响 15 DAI，卖出税 19.70 DAI。如果实际到手和算出来的接近，就不是故障。</p>
+    <p class="gl2-note">先确认页面报价有没有扣过税。已经扣过的，不要再乘一次 98%。</p>
+  </section>
+
+  <section id="slippage" aria-labelledby="slippage-h">
+    <h2 id="slippage-h">第三步：分清滑点容忍度与价格影响</h2>
+    <ul>
+      <li><strong>价格影响</strong>：你这笔单子自己把池子价格压低了多少。数量越大、池子越浅，影响越大。</li>
+      <li><strong>滑点容忍度</strong>：你能接受实际到手比报价最多少多少。超过这条线，交易就会回滚。</li>
+    </ul>
+    <h3>卖出回滚时这样调</h3>
+    <ol>
+      <li>刷新报价，不要用几分钟前的旧报价。</li>
+      <li>看“最少收到”。报价没扣税时，低于 2% 的容忍度很可能直接失败。</li>
+      <li>容忍度盖过 2% 的税，再留少量波动余量即可。</li>
+      <li>价格影响偏大，就减少单笔数量。提高容忍度不会让价格变好。</li>
+      <li>先用小额试一笔，成功后再决定剩下的怎么卖。</li>
+    </ol>
+    <p class="gl2-note">不要把容忍度拉到很高来硬闯。它等于允许更差的成交价，也更容易被抢跑交易利用。</p>
+    <p>调整后仍然回滚，请看 <a href="/cases/execution-reverted-rocketswap/">RocketSwap execution reverted 病例</a>。</p>
+  </section>
+
+  <section id="gas" aria-labelledby="gas-h">
+    <h2 id="gas-h">第四步：检查 gasDAI 和授权</h2>
+    <ul>
+      <li><strong>留够 gasDAI：</strong>授权和卖出是两笔交易，都要付 Gas。余额不够时，看 <a href="/cases/insufficient-funds-gasdai/">gasDAI 不足病例</a>。</li>
+      <li><strong>授权只给需要的数量：</strong>签名前核对代币、数量和被授权的合约。</li>
+      <li><strong>出现没签过的转出：</strong>停止操作，去看 <a href="/cases/approval-eip7702-emergency/">异常授权与 EIP-7702 急救</a>。</li>
+    </ul>
+    <p>交易成功但钱包没显示到账时，先在区块浏览器查交易哈希，再看 <a href="/cases/lgns-balance-not-showing/">余额不显示病例</a>。</p>
+  </section>
+
+  <section id="compare" aria-labelledby="compare-h">
+    <h2 id="compare-h">DEX 和 OTC，费用差在哪里</h2>
+    <div class="gl2-scroll" tabindex="0" role="region" aria-label="gLGNS 卖出方式费用对比表">
+      <table>
+        <thead>
+          <tr><th scope="col">对比项</th><th scope="col">RocketSwap 卖出</th><th scope="col">OTC 吃单</th><th scope="col">OTC 挂单</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">卖出税</th><td>2%</td><td>无 DEX 卖出税</td><td>无 DEX 卖出税</td></tr>
+          <tr><th scope="row">平台费</th><td>以页面显示为准</td><td>1%</td><td>0%</td></tr>
+          <tr><th scope="row">DEX 滑点</th><td>有</td><td>无</td><td>无</td></tr>
+          <tr><th scope="row">价格由谁定</th><td>池子</td><td>现有买单</td><td>你自己</td></tr>
+          <tr><th scope="row">主要风险</th><td>价格影响、回滚</td><td>买单价可能偏低</td><td>可能一直没人成交</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>一条线判断哪边到手多</h3>
+    <p>只算 2% 卖出税和 1% 吃单费：OTC 买单价高于 DEX 成交均价的约 <strong>98.99%</strong>（0.98 ÷ 0.99），吃单到手才更多。沿用上面的例子，OTC 买单总额要超过约 975.05 DAI，才能胜过 DEX 的 965.30 DAI。Gas 和池子交易费需另算。</p>
+    <div class="gl2-cta">
+      <p><strong>先算出 DEX 实际到手，再去看 OTC 的价格。</strong></p>
+      <p>ailgns.dev 是独立社区的非托管工具，不是官方网站，与本站存在推广关系。可用市场和买单以页面当前显示为准。</p>
+      <p><a class="gl2-btn" href="https://ailgns.dev/#/otc" rel="noopener">查看 OTC 当前挂单</a></p>
+      <p>不承诺收益、不保本、不保证成交。</p>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">常见问答</h2>
+    <h3>gLGNS 卖出时少了 2%，是被盗了吗？</h3>
+    <p>单凭少 2% 不能判断被盗。gLGNS 在 DEX 卖出有 2% 的税，这部分差额属于正常成本。如果差额明显超过 2%，再查价格影响；如果有你没签过的转出，才按授权异常处理。</p>
+    <h3>卖 gLGNS 滑点应该设多少？</h3>
+    <p>没有通用数值。先看报价是否已扣 2% 卖出税：没扣，容忍度要盖过 2% 再留少量波动余量；已扣，只需留波动余量。不要为了成交直接拉到很高，容忍度越高，允许的最差成交价就越低。</p>
+    <h3>交易失败了，gasDAI 会退吗？</h3>
+    <p>已上链但回滚的交易，gLGNS 不会被卖出，但已消耗的 gasDAI 不退。所以应先找到失败原因再重试，不要连续点击。</p>
+    <h3>OTC 卖 gLGNS 一定比 DEX 到手多吗？</h3>
+    <p>不一定。OTC 挂单费 0%、吃单费 1%，没有 DEX 滑点和卖出税，但到手还取决于对手方的价格。吃单时，买单价高于 DEX 成交均价的约 98.99%，到手才更多。挂单可能等不到成交。</p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区诊断工具，不托管资产，也不是 Origin DeFi、AWAKE HELIX 或 Anubis Chain 的官方网站。文中提到的 ailgns.dev 同为独立社区非托管工具，本站与其存在推广关系。</p>
+    <p>诊断结果仅供排查参考，不构成投资建议。任何人向你索要私钥或助记词，都应立即拒绝。</p>
+    <p>规则版本：<time datetime="2026-12-31">2026-12-31</time></p>
+  </div>
+</footer>
+</body>
+</html>

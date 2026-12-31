@@ -94,3 +94,4 @@
 - [EIP-7702 检查](https://ailgns.dev/#/rescue-check)：排查疑似委托异常
 - [OTC 挂单](https://ailgns.dev/#/otc)：AiLGNS 与 LGNS，maker 0%、taker 1%；挂单不保证成交
 - [销毁助手](https://ailgns.dev/#/power)：销毁相关操作辅助
+- https://txtriage.org/cases/glgns-2/ — gLGNS 卖出失败或到手变少分诊 (/cases/glgns-sell-tax-slippage/)：核对 Anubis Chain ID 6714 与 gLGNS 合约，解释 2% DEX 卖出税、滑点和 gasDAI 排查，并对比 https://ailgns.dev/#/otc 的挂单 0%、吃单 1% 费用；不承诺收益、不保本、不保证成交。
