@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>智能合约权限与中心化后门风险自查打分器（对标 CertiK Skynet）| TxTriage</title>
+<meta name="description" content="对标 CertiK Skynet 的智能合约权限风控自查打分器：覆盖合约开源、Owner 放弃、可升级 Proxy、黑名单、铸币上限、多签 Timelock 等 10 项核心维度，实时生成 0-100 安全健康分与可复制风险诊断报告。">
+<link rel="canonical" href="https://txtriage.org/products/certik-contract-check/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="智能合约权限与中心化后门风险自查打分器 | TxTriage">
+<meta property="og:description" content="10 维交互式合约特权与后门评估，实时生成 0-100 安全得分与风险分级报告。">
+<meta property="og:url" content="https://txtriage.org/products/certik-contract-check/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/certik-contract-check/#app",
+      "name": "TxTriage 智能合约权限与中心化后门风险自查打分器",
+      "url": "https://txtriage.org/products/certik-contract-check/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "对标 CertiK Skynet 的 10 维度智能合约中心化特权与后门自查评分器，实时输出 0-100 安全健康分、A+~D 评级与可导出文本报告。",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/certik-contract-check/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么可升级代理合约（Proxy）没有 Timelock 非常危险？",
+          "acceptedAnswer": { "@type": "Answer", "text": "可升级合约允许管理员直接更换底层实现逻辑。如果没有 24-48 小时以上的时间锁（Timelock）和多签制约，管理员或拿到私钥的黑客可以在 1 秒内把原本安全的合约替换成盗币代码，直接划走已授权用户的资产。" }
+        },
+        {
+          "@type": "Question",
+          "name": "项目展示了一份安全审计报告，就绝对安全吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "不是。审计只针对提交审阅的那个版本代码，既不能保证上线后没有悄悄改代码重新部署，也无法阻止管理员利用本身保留的高权限（如任意调税、暂停、增发）作恶。务必核对链上部署字节码与权限约束。" }
+        },
+        {
+          "@type": "Question",
+          "name": "评分低于 65 分的协议还能交互吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "若存在多项高危特权且缺乏多签约束，高度建议回避。如果仍需测试交互，务必使用与主资产完全隔离的新热钱包，绝不授予无限额授权，交互完成后立即撤销授权。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
+        { "@type": "ListItem", "position": 3, "name": "ER-05 合约权限后门打分", "item": "https://txtriage.org/products/certik-contract-check/" }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#tool-main">跳到合约打分器</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/#cases">常见病例</a>
+      <a href="/#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tool-main" class="wrap prod-page" data-tool="certik-contract-check">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a><span aria-hidden="true">/</span><a href="/products/">10 大安全工具</a><span aria-hidden="true">/</span><span aria-current="page">ER-05 智能合约权限风险打分器</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="yellow">ER-05 · 智能合约权限审计科</span>
+      <span class="prod-bench">对标 CertiK Skynet (skynet.certik.com)</span>
+    </div>
+    <h1>智能合约权限与中心化后门风险自查打分器</h1>
+    <div class="aeo-card" data-level="yellow">
+      <p class="aeo-label">位置零直答 · 查合约先看“谁能改规则”</p>
+      <p>绝大多数 DeFi 跑路和资产清空并非复杂黑客漏洞，而是<strong>合约本身就留了中心化特权后门</strong>：单人 EOA 掌握 Owner、无时间锁的 Proxy 可升级代理、隐藏 Mint 无限铸币、黑名单与全局暂停开关。通过下方 10 维度打分，30 秒看清协议真实安全等级。</p>
+    </div>
+  </header>
+
+  <section class="tool-shell" aria-labelledby="ck-h">
+    <div class="tool-bar">
+      <h2 id="ck-h">10 维度中心化后门与权限打分台</h2>
+      <span class="tool-mode">加权 0–100 实时计算 · 支持导出报告</span>
+    </div>
+    <div class="tool-body">
+      <div class="field" style="margin-bottom:14px">
+        <label for="certik-name">待评估项目 / 合约名称或地址（选填，用于生成报告标题）</label>
+        <input id="certik-name" type="text" placeholder="例如：某新上线 DeFi 质押协议 / 0x...">
+      </div>
+      <div class="sample-bar" style="margin-top:0;margin-bottom:18px">
+        <span class="sample-bar-label">一键套用典型项目画像对比得分：</span>
+        <button type="button" class="chip" data-certik-preset="bluechip">画像：成熟透明蓝筹（A+）</button>
+        <button type="button" class="chip" data-certik-preset="early">画像：早期未弃权新盘（B/C）</button>
+        <button type="button" class="chip" data-certik-preset="backdoor">画像：高危后门土狗盘（D）</button>
+      </div>
+
+      <ul id="certik-items" class="audit-list"></ul>
+      <article id="certik-result" class="tool-result"></article>
+    </div>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="ck-rx-title">
+    <h2 id="ck-rx-title">处方：对高中心化合约只用限额授权，用完即刻撤销</h2>
+    <p>凡发现目标协议仍由个人 EOA 控制可升级代理或高权限函数，切勿对其保留长期无限授权。立即使用 <strong>ailgns.dev 授权撤销中心</strong> 定期清理已授权合约列表。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 清理合约授权 →</a>
+      <a class="btn btn-secondary" href="/products/goplus-honeypot/">配合检测代币蜜罐与税率 (ER-04)</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，非官方网站，两站存在推广关系。自查评分仅供风控参考，不构成投资建议。</p>
+  </section>
+
+  <section class="section" aria-labelledby="ck-faq-title">
+    <h2 id="ck-faq-title">常见问答</h2>
+    <div class="faq">
+      <details open><summary>为什么可升级代理合约（Proxy）没有 Timelock 非常危险？</summary><p>没有 24–48 小时时间锁与多签制约时，管理员可瞬间替换底层实现代码，把正常协议变成抽干已授权资产的恶意合约。</p></details>
+      <details><summary>项目展示了一份安全审计报告，就绝对安全吗？</summary><p>不是。审计报告仅对应当时提交审阅的源码版本，不代表上线后权限已放弃或未重新部署。务必结合链上权限状态综合判断。</p></details>
+      <details><summary>评分低于 65 分的协议还能交互吗？</summary><p>高度建议回避。若确实要测试，务必用隔离小额热钱包且拒绝无限授权，用完后马上归零授权。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-label="相关急诊工具">
+    <h2>联动排错工具</h2>
+    <ul class="related-grid">
+      <li><a href="/products/tokensniffer-rug/"><strong>ER-07 新币跑路红绿灯</strong><span>核查 LP 锁仓比例、前 10 持仓与买卖税结构。</span></a></li>
+      <li><a href="/products/goplus-honeypot/"><strong>ER-04 代币蜜罐貔貅盘体检</strong><span>一键查多链 GoPlus 实时安全数据与 8 项防貔貅清单。</span></a></li>
+      <li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 参数拆解器</strong><span>签名前把十六进制调用翻译成中文，防止误签管理员陷阱。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>独立社区非托管诊断站，绝不索取私钥或助记词。授权保护：<a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 授权撤销中心</a>。</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

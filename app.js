@@ -92,27 +92,27 @@ const RX = {
   scan: {
     text: "想查看这笔交易或核对合约地址，可以使用中文链上浏览器，查询时无需提供私钥或助记词。",
     label: "打开链上浏览器",
-    href: "https://ailgns.dev/#/scan"
+    href: "https://ailgns.dev/?from=txtriage#/scan"
   },
   otc: {
     text: "如果问题反复出在池子滑点或 gLGNS 的 2% 卖出税，AiLGNS / LGNS 可以考虑非托管 OTC 挂单：maker 0%，taker 1%，没有 DEX 滑点，但挂单不保证成交。你也可以继续使用 RocketSwap，减小单笔数量后重试。",
     label: "了解 OTC 挂单",
-    href: "https://ailgns.dev/#/otc"
+    href: "https://ailgns.dev/?from=txtriage#/otc"
   },
   power: {
     text: "可以用销毁助手核对规则与操作步骤。销毁不可撤回，提交前请自行确认网络、数量和合约地址；你也可以直接在 Polygon 上操作。",
     label: "打开销毁助手",
-    href: "https://ailgns.dev/#/power"
+    href: "https://ailgns.dev/?from=txtriage#/power"
   },
   revoke: {
     text: "可以用授权撤销中心检查并撤销授权。每次撤销都是一笔链上交易，需要支付 Gas；你也可以使用钱包自带的授权管理功能。",
     label: "检查并撤销授权",
-    href: "https://ailgns.dev/#/revoke"
+    href: "https://ailgns.dev/?from=txtriage#/revoke"
   },
   rescue: {
     text: "可以检查地址是否存在 EIP-7702 委托。检查不能追回已经转出的资产；任何要求你输入私钥或助记词的“救援”都不要相信。",
     label: "检查 EIP-7702 委托",
-    href: "https://ailgns.dev/#/rescue-check"
+    href: "https://ailgns.dev/?from=txtriage#/rescue-check"
   }
 };
 
@@ -574,7 +574,7 @@ async function rpc(url, method, params = [], timeout = 7000) {
       body: JSON.stringify({ jsonrpc: "2.0", id: ++rpcId, method, params }),
       credentials: "omit",
       cache: "no-store",
-      referrerPolicy: "no-referrer",
+      referrerPolicy: "strict-origin-when-cross-origin",
       signal: controller.signal
     });
     let payload = null;

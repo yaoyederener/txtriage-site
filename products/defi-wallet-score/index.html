@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>钱包综合安全健康体检打分器（EIP-7702 探测 · 对标 De.Fi Scanner）| TxTriage</title>
+<meta name="description" content="对标 De.Fi Scanner 的钱包综合安全体检打分器：输入 0x 公开地址，通过 Anubis 官方优先 RPC 只读探测 eth_getCode（检测 0xef0100 EIP-7702 委托代码）、gasDAI 余额与活跃 Nonce，结合 8 项安全习惯生成 S–D 安全等级单。">
+<link rel="canonical" href="https://txtriage.org/products/defi-wallet-score/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="钱包综合安全健康体检打分器 | TxTriage">
+<meta property="og:description" content="只读探测 Anubis 链上 EIP-7702（0xef0100）委托状态，生成 0-100 钱包安全健康等级单。">
+<meta property="og:url" content="https://txtriage.org/products/defi-wallet-score/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/defi-wallet-score/#app",
+      "name": "TxTriage 钱包综合安全健康体检打分器",
+      "url": "https://txtriage.org/products/defi-wallet-score/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "对标 De.Fi Scanner 的纯浏览器只读钱包安全体检工具：通过 Anubis 官方优先 RPC 检测 0xef0100 EIP-7702 委托状态、gasDAI 余额与 Nonce，并结合 8 项安全习惯打分。",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/defi-wallet-score/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "eth_getCode 返回 0xef0100 开头代表什么？",
+          "acceptedAnswer": { "@type": "Answer", "text": "以 0xef0100 开头代表该普通钱包（EOA）当前设置了 EIP-7702 账户委托，后面紧跟的 20 字节就是受托合约地址。如果是正规智能钱包主动开启则需核对官方地址；如果完全陌生且伴随 Gas 秒被转走，极可能已被恶意 Sweeper 劫持。" }
+        },
+        {
+          "@type": "Question",
+          "name": "只输入公开的 0x 地址做钱包体检安全吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "安全。0x 公开地址就像银行卡账号，仅用于向官方 RPC 节点发起只读查询（eth_getCode / eth_getBalance / eth_getTransactionCount），不需要连接钱包签名，也绝不会索要助记词或私钥。" }
+        },
+        {
+          "@type": "Question",
+          "name": "多久应该给常用交互钱包做一次全面体检？",
+          "acceptedAnswer": { "@type": "Answer", "text": "建议至少每 30 天或在参与任何新链空投、陌生 DApp 交互后，复查一次 EIP-7702 委托状态并清理闲置的无限额代币授权，大额资产始终存放在与日常交互隔离的冷钱包中。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
+        { "@type": "ListItem", "position": 3, "name": "ER-09 钱包综合安全体检", "item": "https://txtriage.org/products/defi-wallet-score/" }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#tool-main">跳到钱包安全体检台</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/#cases">常见病例</a>
+      <a href="/#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tool-main" class="wrap prod-page" data-tool="defi-wallet-score">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a><span aria-hidden="true">/</span><a href="/products/">10 大安全工具</a><span aria-hidden="true">/</span><span aria-current="page">ER-09 钱包综合安全体检</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="green">ER-09 · 钱包全科健康体检中心</span>
+      <span class="prod-bench">对标 De.Fi Scanner (de.fi/scanner)</span>
+    </div>
+    <h1>钱包综合安全健康体检打分器</h1>
+    <div class="aeo-card" data-level="green">
+      <p class="aeo-label">位置零直答 · 两层体检守护链上资产</p>
+      <p>一份完整的钱包安全体检包含两层：<strong>① 链上只读探针</strong>（通过 Anubis 官方优先 RPC 检测地址代码是否出现 <code>0xef0100</code> EIP-7702 异常委托、核对 gasDAI 与交易 Nonce）；<strong>② 安全操作习惯</strong>（冷热隔离、助记词离线备份与定期撤销授权）。输入公开地址，30 秒生成 S–D 安全等级单。</p>
+    </div>
+  </header>
+
+  <section class="tool-shell" aria-labelledby="ws-h">
+    <div class="tool-bar">
+      <h2 id="ws-h">第一步：Anubis 链上 EIP-7702（0xef0100）只读探测</h2>
+      <span class="tool-mode">官方 RPC 优先 · 0 签名只读</span>
+    </div>
+    <div class="tool-body">
+      <form id="ws-form" novalidate>
+        <div class="field-grid">
+          <div class="field span-2">
+            <label for="ws-addr">输入公开钱包地址（0x 开头 42 位，仅作只读查询）</label>
+            <input id="ws-addr" type="text" spellcheck="false" autocomplete="off" placeholder="0x...">
+          </div>
+        </div>
+        <div class="sample-bar">
+          <span class="sample-bar-label">快速体验：</span>
+          <button type="button" class="chip" data-ws-sample="7702">演练：检出 0xef0100 委托异常（红警）</button>
+          <button type="button" class="chip" data-ws-sample="clean">实时链上探测正常地址样本</button>
+        </div>
+        <div class="tool-actions">
+          <button type="submit" class="btn btn-primary">探测 Anubis 链上状态</button>
+        </div>
+        <p id="ws-status" class="status" role="status" aria-live="polite">可先直接勾选下方 8 项安全习惯，或输入公开地址执行实时 EIP-7702 探针。</p>
+      </form>
+
+      <div style="margin-top:22px">
+        <h3 style="margin-bottom:10px">第二步：8 项钱包安全习惯自检表（取消勾选未做到的项）</h3>
+        <div id="ws-hygiene" class="audit-list"></div>
+      </div>
+
+      <article id="ws-result" class="tool-result"></article>
+    </div>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="ws-rx-title">
+    <h2 id="ws-rx-title">处方：按月清理旧授权，确保钱包长期处于 S/A 安全等级</h2>
+    <p>链上探针通过后，定期前往 <strong>ailgns.dev 授权撤销中心</strong> 扫清闲置的无限授权；若检测到陌生 <code>0xef0100</code> 委托，立即前往 EIP-7702 检查台进一步核验。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 授权撤销中心 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">打开 EIP-7702 专项检查</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，非官方网站，两站存在推广关系。绝不索取私钥或助记词。</p>
+  </section>
+
+  <section class="section" aria-labelledby="ws-faq-title">
+    <h2 id="ws-faq-title">常见问答</h2>
+    <div class="faq">
+      <details open><summary>eth_getCode 返回 0xef0100 开头代表什么？</summary><p>代表该 EOA 地址当前配置了 EIP-7702 合约委托，后接 20 字节受托合约地址。若非你本人主动开启智能钱包，须按高危风险立即停止充值。</p></details>
+      <details><summary>只输入公开的 0x 地址做钱包体检安全吗？</summary><p>安全。公开地址仅用于向官方 RPC 发起只读查询，不会触发签名，也不需要私钥或助记词。</p></details>
+      <details><summary>多久应该给常用交互钱包做一次全面体检？</summary><p>建议每 30 天或在参与新链、空投交互后复查一次，并确保大额资产存放在独立冷钱包中。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-label="相关急诊工具">
+    <h2>联动排错工具</h2>
+    <ul class="related-grid">
+      <li><a href="/products/revoke-audit/"><strong>ER-01 多链高危授权体检</strong><span>针对具体代币与 Spender 查 allowance 无限授权额度。</span></a></li>
+      <li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗 10 分钟救援路线图</strong><span>如已发现 7702 异常或资金被盗，立即获取止损步骤。</span></a></li>
+      <li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名识别器</strong><span>签名前把 EIP-712 / 7702 报文贴进来扫雷。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>独立社区非托管诊断站，绝不索取私钥或助记词。授权保护：<a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 授权撤销中心</a>。</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

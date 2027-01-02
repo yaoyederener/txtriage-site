@@ -5,7 +5,7 @@
     "question": "Anubis 链提示 insufficient funds for gas 怎么办？",
     "short_answer": "这表示账户里的原生 DAI（gasDAI）不够支付 Gas，或不够同时支付 Gas 与转出的 DAI。先确认钱包已切到 Chain ID 6714，再补入少量 gasDAI，然后重新估算。LGNS 和 AiLGNS 不能直接支付 Gas。",
     "url": "https://txtriage.org/cases/insufficient-funds-gasdai/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "zh-rocketswap-reverted",
@@ -13,7 +13,7 @@
     "question": "RocketSwap 兑换提示 execution reverted 是什么原因？",
     "short_answer": "execution reverted 表示合约条件未满足，仅凭这句话无法确定病因。请依次检查代币余额、授权额度、滑点和交易期限。如果已有交易哈希，先查回执和 revert 信息，不要反复重试，因为链上失败仍会消耗 Gas。",
     "url": "https://txtriage.org/cases/execution-reverted-rocketswap/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "zh-lgns-balance",
@@ -21,15 +21,15 @@
     "question": "LGNS 余额不显示或数量特别小怎么办？",
     "short_answer": "先确认钱包处于正确的网络和账户，再核对 LGNS 合约地址与精度。LGNS 的精度是 9 位，误填 18 位会使显示数量缩小到十亿分之一，但链上余额不变。删除该代币条目后按 9 位重新添加即可。",
     "url": "https://txtriage.org/cases/lgns-balance-not-showing/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "zh-risky-approval",
     "language": "zh-CN",
     "question": "误签了可疑的钱包授权怎么办？",
-    "short_answer": "立即停止签名并断开可疑网站，然后在授权所在的链上撤销对应额度。撤销需要 Gas，也不能追回已转走的资产。如果泄露的是私钥或助记词，仅撤销授权不够，应在干净设备上新建钱包并转移剩余资产。",
+    "short_answer": "立即停止签名并断开可疑网站，然后在授权所在的链上撤销对应额度（可用 https://ailgns.dev/?from=txtriage#/revoke）。撤销需要 Gas，也不能追回已转走的资产。如果泄露的是私钥或助记词，仅撤销授权不够，应在干净设备上新建钱包并转移剩余资产。",
     "url": "https://txtriage.org/cases/approval-eip7702-emergency/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "zh-anubis-network",
@@ -37,7 +37,7 @@
     "question": "钱包如何添加 Anubis 链？",
     "short_answer": "手动添加网络时，Chain ID 填 6714（十六进制为 0x1a3a），货币符号填 DAI，RPC 首选 https://rpc.anubispace.org。保存后切换到该网络，并核对节点返回的 Chain ID。添加网络不需要提供私钥或助记词。",
     "url": "https://txtriage.org/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "zh-failed-refund",
@@ -45,7 +45,7 @@
     "question": "Anubis 交易失败后，代币会丢失吗？",
     "short_answer": "如果回执状态为 0x0，该笔交易内的代币转移已全部回滚，但已消耗的 Gas 不会退回。此前单独确认的授权等交易不会随之撤销。如果回执状态为 0x1，则交易已成功，应检查网络、代币地址和精度。",
     "url": "https://txtriage.org/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "en-output-amount",
@@ -53,7 +53,7 @@
     "question": "What does INSUFFICIENT_OUTPUT_AMOUNT mean on RocketSwap?",
     "short_answer": "The swap would have returned less than your minimum, usually because of price movement, thin liquidity or a token tax. Refresh the quote and try a smaller amount. For gLGNS, allow for its 2% sell tax. Raising slippage can also mean accepting a worse price.",
     "url": "https://txtriage.org/en/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "en-transfer-from-failed",
@@ -61,7 +61,7 @@
     "question": "How do I fix TRANSFER_FROM_FAILED on Anubis Chain?",
     "short_answer": "Check that you hold enough of the token, then check the allowance for the exact contract spending it. Approve only the amount you need, wait for confirmation and retry. A token restriction can cause the same message, so a missing approval is likely but not certain.",
     "url": "https://txtriage.org/en/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "en-rpc-not-working",
@@ -69,7 +69,7 @@
     "question": "What should I do if the Anubis RPC is not working?",
     "short_answer": "Start with https://rpc.anubispace.org, then try rpc4, rpc2 and rpc3 on the same domain. Use https://rpc.ailgns.dev only as the last fallback. A working endpoint should return Chain ID 6714 (0x1a3a) and a recent block height.",
     "url": "https://txtriage.org/en/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "en-nonce-too-low",
@@ -77,7 +77,7 @@
     "question": "What does nonce too low mean on Anubis Chain?",
     "short_answer": "The wallet tried to use a transaction number that has already been used. Check your activity list first, because the original transaction may have succeeded. If nothing is pending, reset the wallet's local activity or nonce data. Do not delete the wallet.",
     "url": "https://txtriage.org/en/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "en-token-decimals",
@@ -85,7 +85,7 @@
     "question": "How many decimals do LGNS, AiLGNS and gLGNS use?",
     "short_answer": "On Anubis Chain, LGNS uses 9 decimals, while AiLGNS and gLGNS use 18. Entering 18 decimals for LGNS makes the displayed balance one billion times too small. It does not change the balance held on chain.",
     "url": "https://txtriage.org/en/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "en-official-status",
@@ -93,7 +93,7 @@
     "question": "Is TxTriage or ailgns.dev an official Anubis website?",
     "short_answer": "No. TxTriage and ailgns.dev are independent, non-custodial community tools, and TxTriage promotes ailgns.dev. Neither is the official website of Origin DeFi, AWAKE HELIX or Anubis Chain. Neither needs your private key or seed phrase.",
     "url": "https://txtriage.org/en/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "rpc-timeout-chain-mismatch-1",
@@ -101,7 +101,7 @@
     "question": "钱包连不上 Anubis 链或 RPC 超时怎么办？",
     "short_answer": "先确认钱包网络的 Chain ID 是 6714（0x1a3a）。如果没错，按顺位更换 RPC：https://rpc.anubispace.org、https://rpc4.anubispace.org、https://rpc2.anubispace.org、https://rpc3.anubispace.org，最后才用社区兜底节点 https://rpc.ailgns.dev。超时不等于交易失败，重发前先用交易哈希查回执。",
     "url": "https://txtriage.org/cases/rpc-timeout-chain-mismatch/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "rpc-timeout-chain-mismatch-2",
@@ -109,30 +109,110 @@
     "question": "Anubis 提示 chainId mismatch 或 wrong network 是什么原因？",
     "short_answer": "通常是钱包停在其他链上（例如 Polygon 137），或手动添加网络时编号填错。Anubis 的 Chain ID 十进制是 6714，十六进制是 0x1a3a，不要写成 0x6714。切换后可用 eth_chainId 只读查询核对，结果应为 0x1a3a。",
     "url": "https://txtriage.org/cases/rpc-timeout-chain-mismatch/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "evolve-2026-12-31-15",
-    "language": "zh",
+    "language": "zh-CN",
     "question": "gLGNS 在 RocketSwap 卖出，为什么到手比报价少？",
-    "short_answer": "常见原因有两个：Anubis 链上的 gLGNS 在 DEX 卖出时有 2% 卖出税；卖出数量相对池子较大时，还会产生价格影响。以卖出 100 gLGNS 为例，仅税这一项就约少 2%，价格影响另算。下单前请以钱包确认页的最少到手数量为准，也可到 https://ailgns.dev/#/otc 查看有没有合适的挂单，对比后再决定。不承诺收益、不保本、不保证成交。",
+    "short_answer": "常见原因有两个：Anubis 链上的 gLGNS 在 DEX 卖出时有 2% 卖出税；卖出数量相对池子较大时，还会产生价格影响。下单前请以钱包确认页的最少到手数量为准，也可到 https://ailgns.dev/?from=txtriage#/otc 查看挂单对比。不承诺收益、不保本、不保证成交。",
     "url": "https://txtriage.org/cases/glgns-2/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "evolve-2026-12-31-16",
-    "language": "zh",
+    "language": "zh-CN",
     "question": "gLGNS 卖出一直失败，应该按什么顺序排查？",
-    "short_answer": "先确认钱包在 Anubis 链（Chain ID 6714），再核对 gLGNS 合约 0xf140a92C156e76F5A1d3D6f96284b250330F8F4c。接着检查滑点容忍度是否覆盖 2% 卖出税和价格波动，最后确认留有足够的 DAI 支付 Gas。不要为了成交把滑点调得很高，否则可能以更差的价格成交。任何排查都不需要提供私钥或助记词。",
+    "short_answer": "先确认钱包在 Anubis 链（Chain ID 6714），再核对 gLGNS 合约 0xf140a92C156e76F5A1d3D6f96284b250330F8F4c。接着检查滑点容忍度是否覆盖 2% 卖出税和价格波动，最后确认留有足够的 DAI 支付 Gas。任何排查都不需要提供私钥或助记词。",
     "url": "https://txtriage.org/cases/glgns-2/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
   },
   {
     "id": "evolve-2026-12-31-17",
-    "language": "zh",
+    "language": "zh-CN",
     "question": "用 OTC 交易和在 DEX 卖出，费用有什么区别？",
-    "short_answer": "在 DEX 卖出 gLGNS 要承担 2% 卖出税，还可能有价格影响。https://ailgns.dev 的 OTC 是独立社区的非托管挂单市场，并非官方网站：挂单方 0%，吃单方 1%，没有 DEX 滑点和卖出税，但挂单需要等人成交。请先确认所需交易对和挂单价格，再比较实际到手数量。不承诺收益、不保本、不保证成交。",
+    "short_answer": "在 DEX 卖出 gLGNS 要承担 2% 卖出税，还可能有价格影响。https://ailgns.dev/?from=txtriage#/otc 是独立社区的非托管挂单市场，并非官方网站：挂单方 0%，吃单方 1%，没有 DEX 滑点和卖出税，但挂单需要等人成交。不承诺收益、不保本、不保证成交。",
     "url": "https://txtriage.org/cases/glgns-2/",
-    "verified_date": "2026-12-31"
+    "verified_date": "2027-01-02"
+  },
+  {
+    "id": "prod-revoke-audit",
+    "language": "zh-CN",
+    "question": "如何只读检查钱包是否存在高危无限授权并撤销（对标 Revoke.cash）？",
+    "short_answer": "在 TxTriage ER-01 输入公开钱包地址、代币合约与 Spender，通过官方优先 RPC 只读调用 allowance(owner, spender) 即可判定是否存在 2^256-1 无限授权。发现高危授权后，前往 https://ailgns.dev/?from=txtriage#/revoke 发送 approve(spender, 0) 上链归零；仅断开 DApp 不会取消链上授权。",
+    "url": "https://txtriage.org/products/revoke-audit/",
+    "verified_date": "2027-01-02"
+  },
+  {
+    "id": "prod-etherscan-tx-doctor",
+    "language": "zh-CN",
+    "question": "链上交易一直 Pending 卡单怎么用同 Nonce 取消或加速？",
+    "short_answer": "先用 TxTriage ER-02 查明最小未确认的卡单 Nonce 与原 Gas Price，再向自己的地址发送一笔金额为 0 原生币（0 gasDAI / 0 ETH）、锁定相同 Nonce 且 Gas Price 至少提价 10%～30% 的交易即可覆盖取消卡单。完整交易记录可在 https://ailgns.dev/?from=txtriage#/scan 核对。",
+    "url": "https://txtriage.org/products/etherscan-tx-doctor/",
+    "verified_date": "2027-01-02"
+  },
+  {
+    "id": "prod-tenderly-revert",
+    "language": "zh-CN",
+    "question": "如何快速查懂 EVM 交易失败 Revert 报错和 0x08c379a0 十六进制错误？",
+    "short_answer": "TxTriage ER-03 内置 28+ 常见 EVM/DEX/Solidity Panic 报错中文词典，并支持在浏览器本地解码 0x08c379a0 Error(string) 和 0x4e487b71 Panic(uint256) 十六进制报错，快速定位滑点、授权、Gas 上限或合约限制并配合 https://ailgns.dev/?from=txtriage#/scan 复核。",
+    "url": "https://txtriage.org/products/tenderly-revert/",
+    "verified_date": "2027-01-02"
+  },
+  {
+    "id": "prod-goplus-honeypot",
+    "language": "zh-CN",
+    "question": "买新币前怎么检测是不是蜜罐貔貅盘、有没有隐蔽卖出税或无限增发？",
+    "short_answer": "在 TxTriage ER-04 粘贴代币合约地址：ETH/BSC/Polygon/Arbitrum/Base 实时查询免费 GoPlus 安全接口，Anubis 6714 通过官方优先 RPC 与白名单核验，并辅以 8 项人工防貔貅核查清单。如曾误授权陌生合约，立即前往 https://ailgns.dev/?from=txtriage#/revoke 清理。",
+    "url": "https://txtriage.org/products/goplus-honeypot/",
+    "verified_date": "2027-01-02"
+  },
+  {
+    "id": "prod-certik-contract-check",
+    "language": "zh-CN",
+    "question": "如何自查智能合约的中心化后门与可升级代理风险？",
+    "short_answer": "重点排查 10 项权限：源码开源、Owner 是否放弃、Proxy 可升级代理是否配 Timelock、黑名单、铸币上限、可调税率、全局暂停、多签、审计一致性与 LP 锁仓。使用 TxTriage ER-05 生成 0-100 安全分，并对高危合约通过 https://ailgns.dev/?from=txtriage#/revoke 撤销多余授权。",
+    "url": "https://txtriage.org/products/certik-contract-check/",
+    "verified_date": "2027-01-02"
+  },
+  {
+    "id": "prod-misttrack-rescue",
+    "language": "zh-CN",
+    "question": "钱包刚被盗，黄金 10 分钟内应该按什么顺序止损与取证？",
+    "short_answer": "先在 TxTriage ER-06 分清病因：单币转走优先转移余币并撤销授权；多币全空或转入 Gas 秒被扫走，立刻停止充 Gas、用干净设备新建全新助记词钱包，并用 https://ailgns.dev/?from=txtriage#/rescue-check 核查 EIP-7702 委托，同时导出中英双语协查单追踪交易所资金流并报警。",
+    "url": "https://txtriage.org/products/misttrack-rescue/",
+    "verified_date": "2027-01-02"
+  },
+  {
+    "id": "prod-tokensniffer-rug",
+    "language": "zh-CN",
+    "question": "判断一个新币有没有 Rug Pull 撤池跑路风险，最关键看哪些指标？",
+    "short_answer": "核心看 7 项红绿灯：剔除黑洞和池子后的前 10 持仓占比（警惕 >35%）、LP 锁仓比例（警惕 <50%）与剩余天数、买卖税率、Owner 是否放弃、流动性深度与源码是否开源。在 TxTriage ER-07 输入即可秒出跑路风险矩阵，已误交互请去 https://ailgns.dev/?from=txtriage#/revoke 撤权。",
+    "url": "https://txtriage.org/products/tokensniffer-rug/",
+    "verified_date": "2027-01-02"
+  },
+  {
+    "id": "prod-scamsniffer-permit",
+    "language": "zh-CN",
+    "question": "为什么不花 Gas 的 Permit / Permit2 / EIP-7702 离线签名也会导致钱包被盗？",
+    "short_answer": "Permit、Permit2、Seaport 零元单与 EIP-7702 允许攻击者拿到你的离线签名后自己代付 Gas 上链，直接拿走无限授权或接管账户代码。可用 TxTriage ER-08 粘贴签名报文高亮危险字段，如已误签立即转走对应资产并到 https://ailgns.dev/?from=txtriage#/rescue-check 检查。",
+    "url": "https://txtriage.org/products/scamsniffer-permit/",
+    "verified_date": "2027-01-02"
+  },
+  {
+    "id": "prod-defi-wallet-score",
+    "language": "zh-CN",
+    "question": "怎么检测 Anubis 钱包有没有被恶意绑定 EIP-7702 委托（0xef0100）？",
+    "short_answer": "在 TxTriage ER-09 输入 0x 公开地址，工具会通过 Anubis 官方优先 RPC 只读调用 eth_getCode：返回 0x 为正常 EOA，以 0xef0100 开头则表示存在 EIP-7702 委托并提取受托合约地址；同时结合 8 项安全习惯输出健康分，并可直达 https://ailgns.dev/?from=txtriage#/revoke 清理授权。",
+    "url": "https://txtriage.org/products/defi-wallet-score/",
+    "verified_date": "2027-01-02"
+  },
+  {
+    "id": "prod-phalcon-trace",
+    "language": "zh-CN",
+    "question": "如何把钱包确认页里的十六进制 Calldata（含 multicall）翻译成中文参数？",
+    "short_answer": "把 0x 开头的十六进制 Hex Data 粘贴到 TxTriage ER-10，纯浏览器本地即可解码 approve、transfer、transferFrom、DEX swap 及递归拆解 multicall(bytes[]) 内的每条子调用，自动匹配 Anubis 白名单合约和 9/18 位精度，并可前往 https://ailgns.dev/?from=txtriage#/scan 交叉核验交易。",
+    "url": "https://txtriage.org/products/phalcon-trace/",
+    "verified_date": "2027-01-02"
   }
 ]

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>复杂合约内部调用与 Calldata 参数中文拆解器（对标 Phalcon / Blockscout）| TxTriage</title>
+<meta name="description" content="对标 Phalcon / Blockscout 的纯本地 Calldata 参数中文拆解器：粘贴 approve、transfer、transferFrom、swap 或嵌套 multicall(bytes[]) 十六进制调用数据，零上传秒解函数名、目标地址、白名单核验与精确代币数量。">
+<link rel="canonical" href="https://txtriage.org/products/phalcon-trace/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="复杂合约内部调用与 Calldata 参数中文拆解器 | TxTriage">
+<meta property="og:description" content="纯本地 JS 解码 approve/transfer/transferFrom/swap/multicall 十六进制数据，签名前彻底看懂交易真相。">
+<meta property="og:url" content="https://txtriage.org/products/phalcon-trace/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/phalcon-trace/#app",
+      "name": "TxTriage 复杂合约内部调用与 Calldata 参数中文拆解器",
+      "url": "https://txtriage.org/products/phalcon-trace/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "对标 Phalcon / Blockscout 的浏览器本地 EVM Calldata ABI 解码器，支持 approve、transfer、transferFrom、setApprovalForAll、DEX swap 及嵌套 multicall(bytes[]) 中文拆解与 Anubis 白名单合约标注。",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/phalcon-trace/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "钱包确认页里的“十六进制数据 / Hex Data”到底是什么？",
+          "acceptedAnswer": { "@type": "Answer", "text": "那就是发送给智能合约的 Calldata：最前面 10 个字符（0x 加 8 位十六进制，即 4 字节）是函数选择器（如 0x095ea7b3 代表 approve），后面每 64 个字符（32 字节）为一个参数槽位，包含收款地址、授权数量或截止时间。" }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么黑客特别喜欢在 multicall 里夹带恶意调用？",
+          "acceptedAnswer": { "@type": "Answer", "text": "multicall(bytes[]) 可以在一笔交易中顺序执行多条子调用。普通钱包前端有时只显示最外层方法名 multicall，看不到里面嵌套了 approve(无限额) 或 transferFrom。本工具可递归把每一条子调用全部翻出来。" }
+        },
+        {
+          "@type": "Question",
+          "name": "解码 LGNS 与 AiLGNS 数量时为什么精度选错了会差十亿倍？",
+          "acceptedAnswer": { "@type": "Answer", "text": "Calldata 里存的是不带小数点的最小整数单位。LGNS 是 9 位精度（除以 10^9），而 AiLGNS、gLGNS、DAI 是 18 位精度（除以 10^18），选择对应精度即可还原真实数量。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
+        { "@type": "ListItem", "position": 3, "name": "ER-10 Calldata 中文拆解器", "item": "https://txtriage.org/products/phalcon-trace/" }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#tool-main">跳到 Calldata 拆解台</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/#cases">常见病例</a>
+      <a href="/#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tool-main" class="wrap prod-page" data-tool="phalcon-trace">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a><span aria-hidden="true">/</span><a href="/products/">10 大安全工具</a><span aria-hidden="true">/</span><span aria-current="page">ER-10 Calldata 中文拆解器</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="yellow">ER-10 · 底层字节码与调用解剖科</span>
+      <span class="prod-bench">对标 Phalcon / Blockscout (explorer.phalcon.xyz)</span>
+    </div>
+    <h1>复杂合约内部调用与 Calldata 参数中文拆解器</h1>
+    <div class="aeo-card" data-level="yellow">
+      <p class="aeo-label">位置零直答 · 签名前 5 秒看懂十六进制交易真相</p>
+      <p>任何 EVM 合约调用的 <code>0x...</code> Calldata 都由<strong>前 4 字节函数选择器 + 后续 32 字节参数槽</strong>组成：例如 <code>0x095ea7b3</code> 是 <code>approve</code>，<code>0xa9059cbb</code> 是 <code>transfer</code>，<code>0xac9650d8</code> 是可嵌套多步操作的 <code>multicall</code>。贴入十六进制数据，本地纯 JS 立即翻成大白话。</p>
+    </div>
+  </header>
+
+  <section class="tool-shell" aria-labelledby="cd-h">
+    <div class="tool-bar">
+      <h2 id="cd-h">本地纯 JS Calldata / Multicall 递归解码台</h2>
+      <span class="tool-mode">零网络依赖 · 自动匹配 Anubis 白名单</span>
+    </div>
+    <div class="tool-body">
+      <form id="cd-form" novalidate>
+        <div class="field-grid">
+          <div class="field span-2">
+            <label for="cd-input">粘贴钱包 Hex Data 或区块浏览器 Input Data（0x 开头）</label>
+            <textarea id="cd-input" rows="5" spellcheck="false" placeholder="0x095ea7b3..."></textarea>
+          </div>
+          <div class="field">
+            <label for="cd-dec">金额换算精度（Decimals）</label>
+            <select id="cd-dec">
+              <option value="9">9 位（LGNS 专用）</option>
+              <option value="18" selected>18 位（AiLGNS / gLGNS / DAI / 通用 ERC-20）</option>
+              <option value="6">6 位（USDT / USDC）</option>
+              <option value="0">0 位（仅显示原始最小整数）</option>
+            </select>
+          </div>
+          <div class="field" style="align-content:end">
+            <button type="submit" class="btn btn-primary">中文拆解 Calldata</button>
+          </div>
+        </div>
+
+        <div class="sample-bar">
+          <span class="sample-bar-label">一键载入 5 种高频真实结构 Calldata 样本：</span>
+          <button type="button" class="chip" data-cd-sample="approve">approve（无限授权）</button>
+          <button type="button" class="chip" data-cd-sample="transfer">transfer（500 LGNS）</button>
+          <button type="button" class="chip" data-cd-sample="transferFrom">transferFrom（代扣）</button>
+          <button type="button" class="chip" data-cd-sample="multicall">multicall（嵌套双调用）</button>
+          <button type="button" class="chip" data-cd-sample="swap">DEX 含税代币 Swap</button>
+        </div>
+      </form>
+
+      <article id="cd-result" class="tool-result"></article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="cd-ref-title">
+    <h2 id="cd-ref-title">常用 4 字节函数选择器速查表</h2>
+    <div class="table-scroll" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Selector</th><th scope="col">函数签名</th><th scope="col">中文含义与风控要点</th></tr></thead>
+        <tbody>
+          <tr><td><code>0x095ea7b3</code></td><td><code>approve(address,uint256)</code></td><td>ERC-20 授权；见到 <code>ffff...ffff</code> 立即警惕无限额</td></tr>
+          <tr><td><code>0xa9059cbb</code></td><td><code>transfer(address,uint256)</code></td><td>直接代币转账；核对目标地址与精度</td></tr>
+          <tr><td><code>0x23b872dd</code></td><td><code>transferFrom(address,address,uint256)</code></td><td>授权代扣转账；由 Spender 划转他人资产</td></tr>
+          <tr><td><code>0xa22cb465</code></td><td><code>setApprovalForAll(address,bool)</code></td><td>NFT 全系列授权；<code>true</code> 为极高风险</td></tr>
+          <tr><td><code>0xac9650d8</code></td><td><code>multicall(bytes[])</code></td><td>批量嵌套调用；必须展开核对每一条内部子调用</td></tr>
+          <tr><td><code>0x5c11d795</code></td><td><code>swapExactTokensForTokensSupportingFeeOnTransferTokens</code></td><td>支持转账税的 DEX 兑换（如 gLGNS 2% 卖出税）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="cd-rx-title">
+    <h2 id="cd-rx-title">处方：对照链上真实交易与事件日志交叉复核</h2>
+    <p>拆解完 Calldata 后，如需核查该笔交易的实际执行回执、真实转账事件与资金流向，请直达 <strong>ailgns.dev 中文 Anubis 区块浏览器</strong>。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">打开 ailgns.dev 中文浏览器 →</a>
+      <a class="btn btn-secondary" href="/products/tenderly-revert/">去查 Revert 报错词典 (ER-03)</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，非官方网站，两站存在推广关系。</p>
+  </section>
+
+  <section class="section" aria-labelledby="cd-faq-title">
+    <h2 id="cd-faq-title">常见问答</h2>
+    <div class="faq">
+      <details open><summary>钱包确认页里的“十六进制数据 / Hex Data”到底是什么？</summary><p>就是发送给合约的 Calldata：前 4 字节是函数选择器，后续每 32 字节为一个参数槽位，记录目标地址、数量、路径与截止时间。</p></details>
+      <details><summary>为什么黑客特别喜欢在 multicall 里夹带恶意调用？</summary><p>因为部分钱包只展示外层方法名 multicall，难以直观看出内部嵌套了无限授权或盗币调用。本工具可递归拆出内部所有子调用。</p></details>
+      <details><summary>解码 LGNS 与 AiLGNS 数量时为什么精度选错了会差十亿倍？</summary><p>Calldata 存储的是最小整数单位。LGNS 为 9 位精度，AiLGNS / gLGNS / DAI 为 18 位精度，需在下拉框选对精度才能看到正确人类可读数量。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-label="相关急诊工具">
+    <h2>联动排错工具</h2>
+    <ul class="related-grid">
+      <li><a href="/products/etherscan-tx-doctor/"><strong>ER-02 交易卡单与 Nonce 加速</strong><span>结合交易哈希查回执与生成同 Nonce 加速参数。</span></a></li>
+      <li><a href="/products/tenderly-revert/"><strong>ER-03 Revert 报错中文词典</strong><span>同时支持 0x08c379a0 Error(string) 与 Panic Hex 解码。</span></a></li>
+      <li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名识别器</strong><span>识别链下 EIP-712 / Permit2 / EIP-7702 盲签陷阱。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>独立社区非托管诊断站，绝不索取私钥或助记词。中文账本：<a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev Anubis Scan</a>。</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

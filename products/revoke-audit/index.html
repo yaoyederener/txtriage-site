@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>多链高危授权体检与撤销急诊台（对标 Revoke.cash）| TxTriage</title>
+<meta name="description" content="对标 Revoke.cash 的纯浏览器只读 ERC-20 授权体检急诊台：输入钱包地址、代币合约与 Spender，通过 Anubis 官方优先 RPC 只读查询 allowance 额度与 EIP-7702 状态，识别无限授权并生成 approve(spender, 0) 撤销处方。">
+<link rel="canonical" href="https://txtriage.org/products/revoke-audit/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="多链高危授权体检与撤销急诊台 | TxTriage">
+<meta property="og:description" content="只读查询 ERC-20 allowance 与无限授权风险，附多链撤销步骤与 approve(spender,0) Calldata。">
+<meta property="og:url" content="https://txtriage.org/products/revoke-audit/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/revoke-audit/#app",
+      "name": "TxTriage 多链高危授权体检与撤销急诊台",
+      "url": "https://txtriage.org/products/revoke-audit/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "对标 Revoke.cash 的只读 ERC-20 授权额度体检工具，支持 Anubis (6714)、Polygon、Ethereum、BSC，通过官方优先 RPC 检测 allowance 无限授权风险并输出标准撤销处方。",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/revoke-audit/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么断开 DApp 连接后，代币还是可能被转走？",
+          "acceptedAnswer": { "@type": "Answer", "text": "在钱包里点击“断开连接”只是切断网页读取地址的权限，链上已经写进合约的 allowance 授权额度依然有效。只有发送一笔 approve(spender, 0) 上链交易把额度归零，才能真正撤销代扣权限。" }
+        },
+        {
+          "@type": "Question",
+          "name": "什么是无限授权（Unlimited Approval），风险有多大？",
+          "acceptedAnswer": { "@type": "Answer", "text": "无限授权指把 allowance 设为 2^256 - 1（或极大值）。一旦被授权的 Spender 合约是钓鱼合约，或未来出现漏洞被黑客接管，攻击者可以把你钱包内当前及未来转入的该代币全部转走，无需你再次确认。" }
+        },
+        {
+          "@type": "Question",
+          "name": "在 Anubis 链撤销授权需要消耗什么代币？",
+          "acceptedAnswer": { "@type": "Answer", "text": "撤销授权是一笔标准的链上状态写入交易，需要消耗 Anubis 原生 Gas 代币 gasDAI（DAI）。每条链的授权相互独立，Anubis 与 Polygon 必须分别检查和撤销。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
+        { "@type": "ListItem", "position": 3, "name": "ER-01 多链高危授权体检", "item": "https://txtriage.org/products/revoke-audit/" }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#tool-main">跳到授权体检台</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/#cases">常见病例</a>
+      <a href="/#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tool-main" class="wrap prod-page" data-tool="revoke-audit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a><span aria-hidden="true">/</span><a href="/products/">10 大安全工具</a><span aria-hidden="true">/</span><span aria-current="page">ER-01 多链高危授权体检</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-01 · 红警高危授权科室</span>
+      <span class="prod-bench">对标 Revoke.cash (revoke.cash)</span>
+    </div>
+    <h1>多链高危授权体检与撤销急诊台</h1>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 无限授权排查核心</p>
+      <p>想确认钱包有没有对陌生合约授予无限额代扣权，只需用公开地址向代币合约只读调用 <code>allowance(owner, spender)</code>。一旦返回值接近 <code>2^256 - 1</code> 或大于当前持仓，就必须通过发送 <code>approve(spender, 0)</code> 上链归零。<strong>切记：断开网页连接不会撤销授权</strong>，且任何检查都无需提供助记词或私钥。</p>
+    </div>
+  </header>
+
+  <section class="tool-shell" aria-labelledby="rv-title">
+    <div class="tool-bar">
+      <h2 id="rv-title">只读 Allowance 额度与 7702 联动体检台</h2>
+      <span class="tool-mode">官方 RPC 优先 · 0 签名只读</span>
+    </div>
+    <div class="tool-body">
+      <form id="revoke-form" novalidate>
+        <div class="field-grid">
+          <div class="field">
+            <label for="rv-chain">所在网络</label>
+            <select id="rv-chain">
+              <option value="6714" selected>Anubis Chain（Chain ID 6714 · 官方优先 RPC）</option>
+              <option value="137">Polygon（Chain ID 137）</option>
+              <option value="1">Ethereum（Chain ID 1）</option>
+              <option value="56">BNB Smart Chain（Chain ID 56）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rv-token-preset">快速选择常用代币合约</label>
+            <select id="rv-token-preset">
+              <option value="">— 手动输入或选择白名单代币 —</option>
+              <option value="0x4D1D808a081FdAc440703b3765FC61f8028C06B8">Anubis LGNS（9 位精度）</option>
+              <option value="0x256edb652db43e721ec6a12b6b51b6967d3bb8cb">Anubis AiLGNS（18 位精度）</option>
+              <option value="0xf140a92C156e76F5A1d3D6f96284b250330F8F4c">Anubis gLGNS（18 位精度）</option>
+              <option value="0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14">Anubis DAI（18 位精度）</option>
+              <option value="0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01">Polygon LGNS（9 位精度）</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label for="rv-owner">你的公开钱包地址（Owner，0x 开头 42 位）</label>
+            <input id="rv-owner" type="text" spellcheck="false" autocomplete="off" placeholder="0x...">
+          </div>
+          <div class="field">
+            <label for="rv-token">代币合约地址（Token Contract）</label>
+            <input id="rv-token" type="text" spellcheck="false" autocomplete="off" value="0x4D1D808a081FdAc440703b3765FC61f8028C06B8" placeholder="0x...">
+          </div>
+          <div class="field">
+            <label for="rv-spender">被授权合约地址（Spender / 路由 / 陌生合约）</label>
+            <input id="rv-spender" type="text" spellcheck="false" autocomplete="off" placeholder="0x...">
+          </div>
+        </div>
+
+        <div class="sample-bar">
+          <span class="sample-bar-label">没有现成地址？点下面样例体验高危与安全判定：</span>
+          <button type="button" class="chip" data-rv-preset="unlimited">样例：高危无限授权（红警）</button>
+          <button type="button" class="chip" data-rv-preset="limited">样例：残留限额授权（黄标）</button>
+          <button type="button" class="chip" data-rv-preset="clean">实时链上查 0 授权样本</button>
+        </div>
+
+        <div class="tool-actions">
+          <button type="submit" class="btn btn-primary">实时只读体检 Allowance</button>
+        </div>
+        <p id="revoke-status" class="status" role="status" aria-live="polite">输入公开地址后点击体检，或先点击上方演示样例。绝不索取私钥或助记词。</p>
+      </form>
+
+      <article id="revoke-result" class="tool-result" hidden></article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rv-steps-title">
+    <h2 id="rv-steps-title">多链高危授权排查标准流程</h2>
+    <div class="table-scroll" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">风险场景</th><th scope="col">危害程度</th><th scope="col">正确止损动作</th></tr></thead>
+        <tbody>
+          <tr><td>无限授权（<code>2^256 - 1</code>）给陌生网站</td><td>极高（红）</td><td>立刻停止签名，用可信工具发送 <code>approve(spender, 0)</code> 归零</td></tr>
+          <tr><td>NFT <code>setApprovalForAll = true</code></td><td>极高（红）</td><td>调用 <code>setApprovalForAll(operator, false)</code> 撤销该系列权限</td></tr>
+          <tr><td>离线签了 Permit / Permit2 授权</td><td>极高（红）</td><td>链上暂未上链时列表查不到，最快方法是立刻转移对应代币至新钱包</td></tr>
+          <tr><td>历史旧版 DEX 路由残留大额授权</td><td>中等（橙）</td><td>协议升级或长期不用后，逐链清理并归零冗余授权</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rv-rx-title">
+    <h2 id="rv-rx-title">处方：前往 ailgns.dev 授权撤销中心一键归零</h2>
+    <p>如果体检发现高危无限授权或残留 Spender 额度，请使用独立非托管的 <strong>ailgns.dev 授权撤销中心</strong> 扫描并提交链上 <code>approve(spender, 0)</code> 撤销交易。每次撤销需消耗少量对应链 Gas（Anubis 为 gasDAI）。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">打开 ailgns.dev 授权撤销中心 →</a>
+      <a class="btn btn-secondary" href="/products/scamsniffer-permit/">检查钓鱼 Permit 签名 (ER-08)</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网，两站存在推广关系。撤销授权无法追回已被转出的代币；若私钥已泄露必须直接更换新助记词钱包。</p>
+  </section>
+
+  <section class="section" aria-labelledby="rv-faq-title">
+    <h2 id="rv-faq-title">常见问答</h2>
+    <div class="faq">
+      <details open><summary>为什么断开 DApp 连接后，代币还是可能被转走？</summary><p>在钱包里点击“断开连接”只是切断网页读取地址的权限，链上已经写进合约的 allowance 授权额度依然有效。只有发送一笔 <code>approve(spender, 0)</code> 上链交易把额度归零，才能真正撤销代扣权限。</p></details>
+      <details><summary>什么是无限授权（Unlimited Approval），风险有多大？</summary><p>无限授权指把 allowance 设为 <code>2^256 - 1</code>（或极大值）。一旦被授权的 Spender 合约是钓鱼合约，或未来出现漏洞被黑客接管，攻击者可以把你钱包内当前及未来转入的该代币全部转走。</p></details>
+      <details><summary>在 Anubis 链撤销授权需要消耗什么代币？</summary><p>撤销授权是一笔标准的链上交易，需要消耗 Anubis 原生 Gas 代币 gasDAI（DAI）。每条链的授权相互独立，Anubis 与 Polygon 必须分别检查和撤销。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-label="相关急诊工具">
+    <h2>联动排错工具</h2>
+    <ul class="related-grid">
+      <li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名识别器</strong><span>排查 Permit / Permit2 / SetApprovalForAll 离线签名陷阱。</span></a></li>
+      <li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗 10 分钟救援路线图</strong><span>已发生资产异常转出？立刻分诊止血并生成报案取证单。</span></a></li>
+      <li><a href="/products/defi-wallet-score/"><strong>ER-09 钱包综合安全体检</strong><span>一键只读探测 Anubis 链上 EIP-7702 委托代码状态。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>独立社区非托管诊断站，绝不索取私钥或助记词。前往执行：<a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 授权撤销中心</a>。</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

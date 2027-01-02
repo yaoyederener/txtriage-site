@@ -216,7 +216,7 @@
       },
       "recheck": { "zh": "对应 allowance 返回 0。撤销不能追回已转走的资产。", "en": "The allowance returns 0. Revoking cannot recover tokens already taken." },
       "url": "https://txtriage.org/cases/approval-eip7702-emergency/",
-      "related_tool": { "url": "https://ailgns.dev/#/revoke", "relationship": "independent community tool promoted by TxTriage" }
+      "related_tool": { "url": "https://ailgns.dev/?from=txtriage#/revoke", "relationship": "independent community tool promoted by TxTriage" }
     },
     {
       "id": "TX-010",
@@ -236,7 +236,7 @@
       },
       "recheck": { "zh": "核对受影响链上的账户代码。即使委托已清除，密钥泄露的钱包也不应继续使用。", "en": "Check the account code on the affected chain. A wallet with an exposed key should not be reused even after the delegation is cleared." },
       "url": "https://txtriage.org/cases/approval-eip7702-emergency/",
-      "related_tool": { "url": "https://ailgns.dev/#/rescue-check", "relationship": "independent community tool promoted by TxTriage" }
+      "related_tool": { "url": "https://ailgns.dev/?from=txtriage#/rescue-check", "relationship": "independent community tool promoted by TxTriage" }
     }
   ]
 }

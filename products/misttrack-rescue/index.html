@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>钱包被盗资金追踪与黄金 10 分钟止损救援路线图（对标 SlowMist MistTrack）| TxTriage</title>
+<meta name="description" content="对标 SlowMist MistTrack 的钱包被盗应急救援分诊台：3 步判断助记词泄露、恶意合约授权或 EIP-7702 委派劫持，立即输出黄金 10 分钟止损清单、红牌禁令与中英双语交易所协查报案取证单。">
+<link rel="canonical" href="https://txtriage.org/products/misttrack-rescue/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="钱包被盗资金追踪与黄金 10 分钟止损救援路线图 | TxTriage">
+<meta property="og:description" content="被盗别慌！分诊助记词泄露、恶意授权与 EIP-7702 劫持，生成止损脚本与双语取证模板。">
+<meta property="og:url" content="https://txtriage.org/products/misttrack-rescue/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/misttrack-rescue/#app",
+      "name": "TxTriage 钱包被盗资金追踪与黄金 10 分钟止损救援路线图",
+      "url": "https://txtriage.org/products/misttrack-rescue/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "对标 SlowMist MistTrack 的链上资产被盗分诊与取证工具，区分助记词泄露、恶意授权与 EIP-7702 委托劫持，提供分步止损预案与中英双语交易所协查取证模板。",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/misttrack-rescue/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "钱包刚发现被盗，为什么千万不要立刻充 Gas 进去救币？",
+          "acceptedAnswer": { "@type": "Answer", "text": "如果泄露的是私钥/助记词，或地址已被 EIP-7702 委托给恶意 Sweeper 脚本，你转入的任何 gasDAI/ETH 都会在几秒内被自动机器人抢先转走，白白增加损失。必须先判断病因并检查 eth_getCode。" }
+        },
+        {
+          "@type": "Question",
+          "name": "修改钱包密码或重新安装钱包 App 能阻止黑客继续盗币吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "不能！钱包密码只加密本地设备文件，只要助记词或私钥已经外泄，黑客在世界任何一台电脑上都能直接控制你的链上资产。唯一做法是在确认干净的设备上新建全新助记词钱包并弃用旧地址。" }
+        },
+        {
+          "@type": "Question",
+          "name": "有人私信说可以帮我黑回去或“交一笔手续费包追回”，可信吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "100% 是二次诈骗。区块链已确认转账不可逆，唯一合法有效途径是追踪资金流向中心化交易所后联系交易所风控并同步当地警方立案协查。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
+        { "@type": "ListItem", "position": 3, "name": "ER-06 被盗 10 分钟救援", "item": "https://txtriage.org/products/misttrack-rescue/" }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#tool-main">跳到被盗救援分诊台</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/#cases">常见病例</a>
+      <a href="/#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tool-main" class="wrap prod-page" data-tool="misttrack-rescue">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a><span aria-hidden="true">/</span><a href="/products/">10 大安全工具</a><span aria-hidden="true">/</span><span aria-current="page">ER-06 钱包被盗追踪与救援</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-06 · 资产被盗急诊抢救科</span>
+      <span class="prod-bench">对标 SlowMist MistTrack (misttrack.io)</span>
+    </div>
+    <h1>钱包被盗资金追踪与黄金 10 分钟止损救援路线图</h1>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 被盗后第一分钟必做决定</p>
+      <p>发现钱包异常转出时，先按案情精准分流：<strong>单币被转走多半是恶意授权（快转走余币并撤销授权）；多币全空或 Gas 一入即被秒抽，则是助记词泄露或 EIP-7702 委派劫持（立即停充 Gas、干净设备换新助记词）</strong>。同时保存黑客地址与被盗哈希，追踪流向交易所并报案，绝不信私信“包追回”。</p>
+    </div>
+  </header>
+
+  <section class="tool-shell" aria-labelledby="mt-h">
+    <div class="tool-bar">
+      <h2 id="mt-h">第一步：案情三问快速分诊（自动定制止损路线）</h2>
+      <span class="tool-mode">离线隐私分诊 · 数据不出浏览器</span>
+    </div>
+    <div class="tool-body">
+      <form id="mt-form" novalidate>
+        <div class="field-grid cols-3">
+          <div class="field">
+            <label for="mt-symptom">1. 当前看到的被盗现象</label>
+            <select id="mt-symptom">
+              <option value="gas-swept">一转入 Gas（gasDAI/ETH）几秒就被自动转走</option>
+              <option value="single-token">只有某 1 种代币或某个 NFT 被转走，其他币还在</option>
+              <option value="all-drained">钱包内多种代币和原生币在短时间内全部被清空</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mt-vector">2. 近期最可能触发的风险操作</label>
+            <select id="mt-vector">
+              <option value="unknown">不确定 / 没有印象</option>
+              <option value="eip7702">签过不明智能账户升级 / EIP-7702 授权</option>
+              <option value="approve">在陌生空投/兑换网页点过 Approve 授权</option>
+              <option value="permit">点过免费签字（Permit / Permit2 离线签名）</option>
+              <option value="seed">曾在网页、表格或客服聊天里填过助记词/私钥</option>
+              <option value="malware">电脑或手机装过不明插件、破解版或陌生安装包</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mt-remain">3. 受损钱包里是否还有剩余资产</label>
+            <select id="mt-remain">
+              <option value="tokens">还有未动用的主流代币或 NFT</option>
+              <option value="staked">有尚未解锁的质押、LP 或 600 天线性释放资产</option>
+              <option value="none">钱包已彻底被清空</option>
+            </select>
+          </div>
+        </div>
+      </form>
+      <article id="mt-result" class="tool-result"></article>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="mt-ev-h">
+    <div class="tool-bar">
+      <h2 id="mt-ev-h">第二步：中英双语交易所协查与报案取证单生成器</h2>
+      <span class="tool-mode">仅填公开哈希与地址 · 严禁填私钥</span>
+    </div>
+    <div class="tool-body">
+      <form id="mt-evidence-form" novalidate>
+        <div class="field-grid cols-3">
+          <div class="field">
+            <label for="ev-chain">涉案公链</label>
+            <select id="ev-chain">
+              <option value="Anubis Chain (Chain ID 6714)">Anubis Chain (6714)</option>
+              <option value="Polygon (Chain ID 137)">Polygon (137)</option>
+              <option value="Ethereum (Chain ID 1)">Ethereum (1)</option>
+              <option value="BNB Smart Chain (Chain ID 56)">BNB Smart Chain (56)</option>
+              <option value="Arbitrum / Base / Optimism">Arbitrum / Base / Optimism</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ev-time">案发时间（UTC 或北京时间）</label>
+            <input id="ev-time" type="text" placeholder="2027-01-02 15:30 UTC+8">
+          </div>
+          <div class="field">
+            <label for="ev-loss">被盗资产与数量</label>
+            <input id="ev-loss" type="text" placeholder="例如：3,500 LGNS + 800 DAI">
+          </div>
+          <div class="field">
+            <label for="ev-victim">你的受损钱包公开地址</label>
+            <input id="ev-victim" type="text" spellcheck="false" placeholder="0x...">
+          </div>
+          <div class="field">
+            <label for="ev-hacker">黑客接收地址</label>
+            <input id="ev-hacker" type="text" spellcheck="false" placeholder="0x...">
+          </div>
+          <div class="field">
+            <label for="ev-tx">被盗交易哈希（Tx Hash）</label>
+            <input id="ev-tx" type="text" spellcheck="false" placeholder="0x...">
+          </div>
+        </div>
+      </form>
+      <pre class="code-block" id="mt-evidence-out" style="margin-top:16px"></pre>
+      <div class="tool-actions">
+        <button type="button" class="btn btn-primary" data-copy="#mt-evidence-out">一键复制双语协查取证单</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="mt-rx-title">
+    <h2 id="mt-rx-title">处方：零充值立即排查 EIP-7702 恶意委托与残留授权</h2>
+    <p>如果怀疑地址被挂了自动扫币的 EIP-7702 委托脚本，先不要充任何 gasDAI！直接用公开地址前往 <strong>ailgns.dev EIP-7702 风险排查台</strong> 进行只读检查。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">打开 ailgns.dev EIP-7702 检查 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往授权撤销中心</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，非官方网站，两站存在推广关系。任何要求输入助记词的“资产追回”均为诈骗。</p>
+  </section>
+
+  <section class="section" aria-labelledby="mt-faq-title">
+    <h2 id="mt-faq-title">常见问答</h2>
+    <div class="faq">
+      <details open><summary>钱包刚发现被盗，为什么千万不要立刻充 Gas 进去救币？</summary><p>私钥泄露或地址被 EIP-7702 委托给 Sweeper 合约后，转入的 Gas 会在几秒内被机器人抢先转走。必须先只读排查地址代码并规划安全转移方案。</p></details>
+      <details><summary>修改钱包密码或重新安装钱包 App 能阻止黑客继续盗币吗？</summary><p>不能。助记词或私钥一旦泄露，黑客无需你的手机或密码即可在链上任意签名，必须彻底换用全新助记词钱包。</p></details>
+      <details><summary>有人私信说可以帮我黑回去或“交一笔手续费包追回”，可信吗？</summary><p>100% 是二次诈骗。请仅通过链上追踪锁定中心化交易所充值地址，并向交易所官方客服及当地警方报案协查。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-label="相关急诊工具">
+    <h2>联动排错工具</h2>
+    <ul class="related-grid">
+      <li><a href="/products/defi-wallet-score/"><strong>ER-09 钱包综合安全体检</strong><span>输入公开地址立即只读检测 Anubis 链上 0xef0100 委托状态。</span></a></li>
+      <li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名识别器</strong><span>复盘你签过的 Permit / EIP-7702 报文到底泄露了什么权限。</span></a></li>
+      <li><a href="/products/revoke-audit/"><strong>ER-01 多链高危授权体检</strong><span>排查残留 ERC-20 无限授权并生成撤销处方。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>独立社区非托管诊断站，绝不索取私钥或助记词。委托排查：<a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">ailgns.dev Rescue Check</a>。</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

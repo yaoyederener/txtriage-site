@@ -126,6 +126,7 @@ Icons:    #i-red #i-orange #i-yellow #i-green
       <span class="brand-en" lang="en">TxTriage</span>
     </a>
     <nav class="site-nav" aria-label="主导航">
+      <a href="/products/">10 大安全工具</a>
       <a href="#rpc">连接体检</a>
       <a href="#decimals">精度核对</a>
       <a href="#cases">常见病例</a>
@@ -199,7 +200,7 @@ Icons:    #i-red #i-orange #i-yellow #i-green
             <ol id="chart-steps" class="steps"></ol>
             <aside id="chart-rx" class="rx" hidden>
               <p id="chart-rx-text"></p>
-              <a id="chart-rx-link" class="btn btn-secondary" href="https://ailgns.dev" target="_blank" rel="noopener">查看对应工具</a>
+              <a id="chart-rx-link" class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage" target="_blank" rel="noopener">查看对应工具</a>
               <p class="disclosure">ailgns.dev 是独立社区工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官网；本站与其存在推广关系。</p>
             </aside>
           </dd></div>
@@ -216,6 +217,80 @@ Icons:    #i-red #i-orange #i-yellow #i-green
         <p id="chart-status" class="status" role="status" aria-live="polite"></p>
       </div>
     </article>
+  </section>
+
+  <section id="products" class="section wrap" aria-labelledby="products-title">
+    <div class="section-head">
+      <div>
+        <span class="prod-kicker">🩺 专科急诊工具矩阵 · 10 款全网热门工具</span>
+        <h2 id="products-title" style="margin-top:10px">10 大链上安全与排错急诊工具</h2>
+        <p>对标 Revoke.cash、Etherscan、Tenderly、GoPlus、CertiK、MistTrack、TokenSniffer、ScamSniffer、De.Fi 与 Phalcon。全站纯浏览器只读诊断，不连钱包、不索取私钥。</p>
+      </div>
+      <a class="btn btn-primary" href="/products/">进入工具中心 →</a>
+    </div>
+
+    <ul class="prod-grid">
+      <li><a class="prod-card" data-level="red" href="/products/revoke-audit/">
+        <div class="prod-card-top"><span class="prod-code">ER-01</span><span class="prod-bench">对标 Revoke.cash</span></div>
+        <h3>多链高危授权体检与撤销急诊台</h3>
+        <p>只读查询 ERC-20 allowance 额度，识别无限授权高危项并生成多链撤销处方。</p>
+        <div class="prod-card-foot"><span class="prod-tag">实时 RPC 探针</span><span class="prod-go">立即体检 →</span></div>
+      </a></li>
+      <li><a class="prod-card" data-level="orange" href="/products/etherscan-tx-doctor/">
+        <div class="prod-card-top"><span class="prod-code">ER-02</span><span class="prod-bench">对标 Etherscan</span></div>
+        <h3>交易卡单解码与 Nonce 替换加速急救器</h3>
+        <p>实时查交易回执与 Pending 堵塞，一键生成 0 DAI 同 Nonce 取消/加速参数。</p>
+        <div class="prod-card-foot"><span class="prod-tag">实时 RPC + 加速计算</span><span class="prod-go">开始排错 →</span></div>
+      </a></li>
+      <li><a class="prod-card" data-level="orange" href="/products/tenderly-revert/">
+        <div class="prod-card-top"><span class="prod-code">ER-03</span><span class="prod-bench">对标 Tenderly</span></div>
+        <h3>交易失败 Revert 报错中文急诊词典</h3>
+        <p>收录 28+ EVM/DEX 报错与 ABI Hex 解码，粘贴报错秒出病因与修复步骤。</p>
+        <div class="prod-card-foot"><span class="prod-tag">28+ 词典 + Hex 解码</span><span class="prod-go">查询报错 →</span></div>
+      </a></li>
+      <li><a class="prod-card" data-level="red" href="/products/goplus-honeypot/">
+        <div class="prod-card-top"><span class="prod-code">ER-04</span><span class="prod-bench">对标 GoPlus Security</span></div>
+        <h3>代币蜜罐貔貅盘、增发与买卖税体检</h3>
+        <p>接入 GoPlus 免费公开接口与 Anubis 只读验证，附人工 8 项防貔貅核查表。</p>
+        <div class="prod-card-foot"><span class="prod-tag">GoPlus API + 离线样本</span><span class="prod-go">检测合约 →</span></div>
+      </a></li>
+      <li><a class="prod-card" data-level="yellow" href="/products/certik-contract-check/">
+        <div class="prod-card-top"><span class="prod-code">ER-05</span><span class="prod-bench">对标 CertiK Skynet</span></div>
+        <h3>智能合约权限与中心化后门自查打分器</h3>
+        <p>10 维度排查开源、Owner、可升级 Proxy、黑名单与多签 Timelock，出 0-100 报告。</p>
+        <div class="prod-card-foot"><span class="prod-tag">10 维风控评分</span><span class="prod-go">开始打分 →</span></div>
+      </a></li>
+      <li><a class="prod-card" data-level="red" href="/products/misttrack-rescue/">
+        <div class="prod-card-top"><span class="prod-code">ER-06</span><span class="prod-bench">对标 SlowMist MistTrack</span></div>
+        <h3>钱包被盗资金追踪与黄金 10 分钟救援图</h3>
+        <p>分诊助记词泄露、恶意授权与 EIP-7702 劫持，生成分步止损单与报案取证模板。</p>
+        <div class="prod-card-foot"><span class="prod-tag">急诊分诊 + 取证单</span><span class="prod-go">应急救援 →</span></div>
+      </a></li>
+      <li><a class="prod-card" data-level="orange" href="/products/tokensniffer-rug/">
+        <div class="prod-card-top"><span class="prod-code">ER-07</span><span class="prod-bench">对标 TokenSniffer</span></div>
+        <h3>新币 Rug Pull 跑路信号红绿灯检查器</h3>
+        <p>输入前 10 持仓、LP 锁仓比例与买卖税，实时生成跑路风险红绿灯矩阵。</p>
+        <div class="prod-card-foot"><span class="prod-tag">7 维红绿灯矩阵</span><span class="prod-go">评估跑路 →</span></div>
+      </a></li>
+      <li><a class="prod-card" data-level="red" href="/products/scamsniffer-permit/">
+        <div class="prod-card-top"><span class="prod-code">ER-08</span><span class="prod-bench">对标 ScamSniffer</span></div>
+        <h3>钓鱼签名 Permit / 7702 危险字段识别器</h3>
+        <p>粘贴 EIP-712 / Permit2 / SetApprovalForAll 原文，自动高亮无限额度与委托陷阱。</p>
+        <div class="prod-card-foot"><span class="prod-tag">危险字段高亮</span><span class="prod-go">识别签名 →</span></div>
+      </a></li>
+      <li><a class="prod-card" data-level="green" href="/products/defi-wallet-score/">
+        <div class="prod-card-top"><span class="prod-code">ER-09</span><span class="prod-bench">对标 De.Fi Scanner</span></div>
+        <h3>钱包综合安全健康体检打分器</h3>
+        <p>只读探测 Anubis 链上 EIP-7702（0xef0100）委托状态，结合习惯表出安全等级单。</p>
+        <div class="prod-card-foot"><span class="prod-tag">7702 探测 + 健康分</span><span class="prod-go">综合体检 →</span></div>
+      </a></li>
+      <li><a class="prod-card" data-level="yellow" href="/products/phalcon-trace/">
+        <div class="prod-card-top"><span class="prod-code">ER-10</span><span class="prod-bench">对标 Phalcon / Blockscout</span></div>
+        <h3>合约调用与 Calldata 参数中文拆解器</h3>
+        <p>本地纯 JS 解码 approve/transfer/transferFrom/multicall/swap 十六进制参数。</p>
+        <div class="prod-card-foot"><span class="prod-tag">本地 ABI 解码</span><span class="prod-go">拆解数据 →</span></div>
+      </a></li>
+    </ul>
   </section>
 
   <section id="rpc" class="section wrap" aria-labelledby="rpc-title">
@@ -302,7 +377,7 @@ Icons:    #i-red #i-orange #i-yellow #i-green
         </tbody>
       </table>
     </div>
-    <p class="hint">代币名称可以仿冒，请逐位比对合约地址。需要查看地址的链上记录，可用 <a href="https://ailgns.dev/#/scan" target="_blank" rel="noopener">ailgns.dev 的 Anubis 浏览器</a>（独立社区工具，非官方）。</p>
+    <p class="hint">代币名称可以仿冒，请逐位比对合约地址。需要查看地址的链上记录，可用 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev 的 Anubis 浏览器</a>（独立社区工具，非官方）。</p>
   </section>
 
   <section id="cases" class="section wrap" aria-labelledby="cases-title">
@@ -339,7 +414,7 @@ Icons:    #i-red #i-orange #i-yellow #i-green
       <details>
         <summary>INSUFFICIENT_OUTPUT_AMOUNT 是什么意思？</summary>
         <p>它表示兑换能拿到的数量低于你设置的最低接收量，合约因此撤销了交易。常见原因是价格变动、池子深度不足，或滑点没有覆盖代币税，例如 gLGNS 的 2% 卖出税。先刷新报价、减小单笔数量，再考虑小幅调整滑点。</p>
-        <p class="more">如果池子深度始终不够，AiLGNS 和 LGNS 也可以在 <a href="https://ailgns.dev/#/otc" target="_blank" rel="noopener">ailgns.dev 的 OTC 订单簿</a>挂单：挂单方 0%，吃单方 1%，能否成交取决于对手方。</p>
+        <p class="more">如果池子深度始终不够，AiLGNS 和 LGNS 也可以在 <a href="https://ailgns.dev/?from=txtriage#/otc" target="_blank" rel="noopener">ailgns.dev 的 OTC 订单簿</a>挂单：挂单方 0%，吃单方 1%，能否成交取决于对手方。</p>
       </details>
       <details>
         <summary>LGNS 销毁失败，先查什么？</summary>
@@ -348,7 +423,7 @@ Icons:    #i-red #i-orange #i-yellow #i-green
       <details>
         <summary>误签了可疑授权，怎么办？</summary>
         <p>停止在该网站签名，核对被授权的合约，并尽快撤销对应授权。撤销授权只对授权风险有效；如果私钥或助记词已经泄露，应在安全设备上新建钱包并转移剩余资产。</p>
-        <p class="more">可用钱包自带的授权管理，或 <a href="https://ailgns.dev/#/revoke" target="_blank" rel="noopener">ailgns.dev 的授权撤销中心</a>。每次撤销都是一笔链上交易，需要支付 Gas。</p>
+        <p class="more">可用钱包自带的授权管理，或 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 的授权撤销中心</a>。每次撤销都是一笔链上交易，需要支付 Gas。</p>
       </details>
     </div>
   </section>

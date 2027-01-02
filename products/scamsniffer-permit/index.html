@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>钓鱼签名（Permit / Permit2 / SetApprovalForAll / EIP-7702）危险字段识别器（对标 ScamSniffer）| TxTriage</title>
+<meta name="description" content="对标 ScamSniffer 的钓鱼签名安全识别器：粘贴可疑 EIP-712 TypedData JSON、Permit、Permit2、Seaport 零元购或 EIP-7702 授权报文，自动高亮 spender、MAX_UINT256、deadline、chainId=0 与 delegation 危险字段。">
+<link rel="canonical" href="https://txtriage.org/products/scamsniffer-permit/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="钓鱼签名 Permit / Permit2 / EIP-7702 危险字段识别器 | TxTriage">
+<meta property="og:description" content="一键透视钱包弹窗里的隐藏盗币字段，识别 Permit 离线授权、零元购与 EIP-7702 账户委派。">
+<meta property="og:url" content="https://txtriage.org/products/scamsniffer-permit/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/#app",
+      "name": "TxTriage 钓鱼签名 Permit / Permit2 / EIP-7702 危险字段识别器",
+      "url": "https://txtriage.org/products/scamsniffer-permit/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "对标 ScamSniffer 的纯本地钓鱼签名剖析工具，识别 ERC-2612 Permit、Uniswap Permit2、NFT SetApprovalForAll、Seaport 零元购与 EIP-7702 账户委派中的高危字段。",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么不花 Gas 的“免费签名”也能把钱包里的币偷光？",
+          "acceptedAnswer": { "@type": "Answer", "text": "因为 ERC-2612 Permit、Permit2 和 Seaport 离线订单允许你在线下签出授权凭证，攻击者拿到你的签名后，可以自己替你付 Gas 把它提交上链，直接拿走无限授权或零元买走你的资产。" }
+        },
+        {
+          "@type": "Question",
+          "name": "EIP-7702 签名里看到 chainId: 0 意味着什么？",
+          "acceptedAnswer": { "@type": "Answer", "text": "EIP-7702 规范中 chainId 为 0 代表跨链通配授权——攻击者拿到这一份签名，可以在所有支持 EIP-7702 的 EVM 公链上同时把你的地址委托给恶意合约，属于最高危红警。" }
+        },
+        {
+          "@type": "Question",
+          "name": "不小心签了 Permit 钓鱼签名，在授权列表里查不到记录怎么办？",
+          "acceptedAnswer": { "@type": "Answer", "text": "离线 Permit 在黑客提交上链前不会出现在链上授权列表里。最快止损办法是立刻把涉及的代币转到另一个全新安全地址，或通过提升合约 Nonce 作废该签名。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
+        { "@type": "ListItem", "position": 3, "name": "ER-08 钓鱼签名识别器", "item": "https://txtriage.org/products/scamsniffer-permit/" }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#tool-main">跳到钓鱼签名识别台</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/#cases">常见病例</a>
+      <a href="/#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tool-main" class="wrap prod-page" data-tool="scamsniffer-permit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a><span aria-hidden="true">/</span><a href="/products/">10 大安全工具</a><span aria-hidden="true">/</span><span aria-current="page">ER-08 钓鱼签名危险字段识别器</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-08 · 钓鱼盲签防盗拦截科</span>
+      <span class="prod-bench">对标 ScamSniffer (scamsniffer.io)</span>
+    </div>
+    <h1>钓鱼签名（Permit / Permit2 / SetApprovalForAll / EIP-7702）危险字段识别器</h1>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 不花 Gas 的签名同样能瞬间清仓</p>
+      <p>钱包弹窗出现 <strong><code>Permit</code>、<code>PermitBatch</code>、<code>SetApprovalForAll</code>、<code>Seaport (amount=0)</code>、<code>eth_sign</code> 或 <code>EIP-7702 delegation</code></strong> 时，就算 Gas 费显示为 0，也绝对不是“普通登录验证”！把签名原文贴入下方，立即高亮所有高危盗币字段。</p>
+    </div>
+  </header>
+
+  <section class="tool-shell" aria-labelledby="sig-h">
+    <div class="tool-bar">
+      <h2 id="sig-h">EIP-712 / 签名报文危险字段本地透视仪</h2>
+      <span class="tool-mode">纯本地解析 · 不上传任何数据</span>
+    </div>
+    <div class="tool-body">
+      <form id="sig-form" novalidate>
+        <div class="field">
+          <label for="sig-input">粘贴钱包弹窗里的签名 JSON / TypedData 原文，或点击下方 4 类典型钓鱼样例学习识别</label>
+          <textarea id="sig-input" rows="8" spellcheck="false" placeholder='{"primaryType": "Permit", "message": {"spender": "0x...", "value": "...", "deadline": ...}}'></textarea>
+        </div>
+
+        <div class="sample-bar">
+          <span class="sample-bar-label">一键载入 4 类全网最高发钓鱼盗币签名样例：</span>
+          <button type="button" class="chip" data-sig-sample="permit">样例 1：ERC-2612 Permit 无限额</button>
+          <button type="button" class="chip" data-sig-sample="permit2">样例 2：Permit2 批量扫币</button>
+          <button type="button" class="chip" data-sig-sample="nft">样例 3：NFT 零元购 + 全授权</button>
+          <button type="button" class="chip" data-sig-sample="eip7702">样例 4：EIP-7702 跨链委派</button>
+        </div>
+
+        <div class="tool-actions">
+          <button type="submit" class="btn btn-primary">高亮识别危险字段</button>
+        </div>
+      </form>
+
+      <article id="sig-result" class="tool-result"></article>
+    </div>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="sig-rx-title">
+    <h2 id="sig-rx-title">处方：怀疑已误签 EIP-7702 或离线授权？立刻核查链上状态</h2>
+    <p>如果刚在可疑网站签过不明报文，请立刻转移涉及代币，并用公开地址前往 <strong>ailgns.dev EIP-7702 委托检查</strong> 与授权撤销中心确认账户代码与授权是否异常。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">打开 ailgns.dev EIP-7702 检查 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往授权撤销中心</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，非官方网站，两站存在推广关系。切勿向任何网站提供私钥或助记词。</p>
+  </section>
+
+  <section class="section" aria-labelledby="sig-faq-title">
+    <h2 id="sig-faq-title">常见问答</h2>
+    <div class="faq">
+      <details open><summary>为什么不花 Gas 的“免费签名”也能把钱包里的币偷光？</summary><p>ERC-2612 Permit、Permit2 和 Seaport 离线订单允许攻击者拿到你的离线签名后自己代付 Gas 提交上链，直接拿走无限授权或零元划走你的资产。</p></details>
+      <details><summary>EIP-7702 签名里看到 chainId: 0 意味着什么？</summary><p>意味着跨链通配授权——一份签名可在所有支持 EIP-7702 的 EVM 链上同时把你的地址委托给恶意合约，属于最高危红警。</p></details>
+      <details><summary>不小心签了 Permit 钓鱼签名，在授权列表里查不到记录怎么办？</summary><p>离线 Permit 在黑客提交前不会出现在链上授权列表里。最快止损法是立刻把对应代币转移至全新安全钱包。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-label="相关急诊工具">
+    <h2>联动排错工具</h2>
+    <ul class="related-grid">
+      <li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗 10 分钟救援路线图</strong><span>资产已出现异常转出？马上分诊止损并生成协查取证单。</span></a></li>
+      <li><a href="/products/revoke-audit/"><strong>ER-01 多链高危授权体检</strong><span>实时查询链上 allowance 无限授权额度。</span></a></li>
+      <li><a href="/products/defi-wallet-score/"><strong>ER-09 钱包综合安全体检</strong><span>只读检测地址是否已存在 0xef0100 EIP-7702 委托代码。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>独立社区非托管诊断站，绝不索取私钥或助记词。委托排查：<a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">ailgns.dev Rescue Check</a>。</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

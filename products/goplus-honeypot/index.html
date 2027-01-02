@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>代币蜜罐貔貅盘、增发与买卖税体检工具（对标 GoPlus Security）| TxTriage</title>
+<meta name="description" content="对标 GoPlus Security 的多链代币蜜罐貔貅盘体检工具：支持 ETH/BSC/Polygon/Arbitrum/Base 实时查询免费 GoPlus Token Security API，Anubis 链直连官方 RPC 与白名单核对，附离线样本与人工 8 项防貔貅核查清单。">
+<link rel="canonical" href="https://txtriage.org/products/goplus-honeypot/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="代币蜜罐貔貅盘、增发与买卖税体检工具 | TxTriage">
+<meta property="og:description" content="检测只进不出貔貅盘、隐蔽买卖税、无限增发与黑名单，附 8 项防貔貅人工核查清单。">
+<meta property="og:url" content="https://txtriage.org/products/goplus-honeypot/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/goplus-honeypot/#app",
+      "name": "TxTriage 代币蜜罐貔貅盘、增发与买卖税体检工具",
+      "url": "https://txtriage.org/products/goplus-honeypot/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "对标 GoPlus Security 的免费代币安全检测台，实时请求 GoPlus 公开接口或 Anubis 官方优先 RPC，识别蜜罐貔貅盘、买卖税、增发、暂停交易与黑名单风险。",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/goplus-honeypot/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "什么是链上“蜜罐”或“貔貅盘”代币？",
+          "acceptedAnswer": { "@type": "Answer", "text": "蜜罐（Honeypot，俗称貔貅盘）指代币合约在代码层面故意允许散户买入、却通过黑名单、99% 卖出税、限制卖出开关或仅白名单可转账等手段阻止散户卖出，导致资金只进不出。" }
+        },
+        {
+          "@type": "Question",
+          "name": "有卖出税的代币就一定是貔貅盘吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "不一定。例如 Anubis 链上已核实的 gLGNS 在 DEX 存在公开透明的 2% 卖出税，只要滑点覆盖税率即可正常成交。真正的高危信号是：未开源、可由个人随时把税率改到 50%-99%、或链上根本查不到真实散户卖出记录。" }
+        },
+        {
+          "@type": "Question",
+          "name": "如果已经误买了蜜罐币或误授权了可疑代币合约怎么办？",
+          "acceptedAnswer": { "@type": "Answer", "text": "切勿继续加仓或听信“补足余额解锁卖出”的二次骗局。若曾对陌生代币或仿冒 DEX 授予其他主流币（如 DAI / LGNS）的授权，请立即前往 ailgns.dev 授权撤销中心清零对应授权。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
+        { "@type": "ListItem", "position": 3, "name": "ER-04 蜜罐貔貅盘体检", "item": "https://txtriage.org/products/goplus-honeypot/" }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#tool-main">跳到蜜罐体检台</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/#cases">常见病例</a>
+      <a href="/#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tool-main" class="wrap prod-page" data-tool="goplus-honeypot">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a><span aria-hidden="true">/</span><a href="/products/">10 大安全工具</a><span aria-hidden="true">/</span><span aria-current="page">ER-04 蜜罐貔貅盘体检</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-04 · 蜜罐与买卖税毒理检测科</span>
+      <span class="prod-bench">对标 GoPlus Security (gopluslabs.io)</span>
+    </div>
+    <h1>代币蜜罐貔貅盘、增发与买卖税体检工具</h1>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 买币前 10 秒排雷铁律</p>
+      <p>买任何陌生代币前，必须先查 5 项硬指标：<strong>是否能正常卖出（非蜜罐）、买入/卖出税是否异常（警惕 ≥10% 或可动态改税）、源码是否开源、是否存在无限增发（Mint）与暂停/黑名单后门</strong>。Anubis 链代币请先逐位核对官方白名单合约，绝不凭同名图标买币。</p>
+    </div>
+  </header>
+
+  <section class="tool-shell" aria-labelledby="gp-h">
+    <div class="tool-bar">
+      <h2 id="gp-h">多链合约实时体检台（GoPlus API + Anubis RPC）</h2>
+      <span class="tool-mode">公开只读接口 · 自动离线兜底</span>
+    </div>
+    <div class="tool-body">
+      <form id="gp-form" novalidate>
+        <div class="field-grid">
+          <div class="field">
+            <label for="gp-chain">选择公链</label>
+            <select id="gp-chain">
+              <option value="1">Ethereum（GoPlus 实时接口）</option>
+              <option value="56">BNB Smart Chain（GoPlus 实时接口）</option>
+              <option value="137">Polygon（GoPlus 实时接口）</option>
+              <option value="42161">Arbitrum One（GoPlus 实时接口）</option>
+              <option value="8453">Base（GoPlus 实时接口）</option>
+              <option value="6714" selected>Anubis Chain 6714（官方优先 RPC + 白名单）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gp-addr">代币合约地址（0x 开头 42 位）</label>
+            <input id="gp-addr" type="text" spellcheck="false" autocomplete="off" value="0xf140a92C156e76F5A1d3D6f96284b250330F8F4c" placeholder="0x...">
+          </div>
+        </div>
+        <div class="sample-bar">
+          <span class="sample-bar-label">一键载入演示体检样本（离线立即可用）：</span>
+          <button type="button" class="chip" data-gp-sample="honeypot">样例：99% 卖税貔貅盘（红警）</button>
+          <button type="button" class="chip" data-gp-sample="taxed">样例：Anubis gLGNS（2% 卖出税）</button>
+          <button type="button" class="chip" data-gp-sample="safe">样例：常规安全白名单代币</button>
+        </div>
+        <div class="tool-actions">
+          <button type="submit" class="btn btn-primary">实时检测代币合约</button>
+        </div>
+        <p id="gp-status" class="status" role="status" aria-live="polite">输入代币合约地址点击检测。注意：代币名称可仿冒，务必粘贴完整合约地址。</p>
+      </form>
+      <article id="gp-result" class="tool-result" hidden></article>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="gp-manual-h">
+    <div class="tool-bar">
+      <h2 id="gp-manual-h">人工 8 项防貔貅核查清单（逐项勾选计分）</h2>
+      <span class="tool-mode">适用于所有新链/未收录新盘</span>
+    </div>
+    <div class="tool-body">
+      <dl class="metric-grid cols-2" style="margin-bottom:14px">
+        <div id="gp-check-summary" class="metric-box span-2" style="grid-column:1/-1"><dt>人工防貔貅核查进度</dt><dd>请逐项核实并勾选。</dd></div>
+      </dl>
+      <div id="gp-checklist" class="audit-list">
+        <label class="check-item"><input type="checkbox"><span><strong>1. 链上存在多笔独立散户的真实卖出成交记录</strong>（非只有项目方地址在卖）</span></label>
+        <label class="check-item"><input type="checkbox"><span><strong>2. 合约源码已在区块浏览器开源验证</strong>，无混淆字节码</span></label>
+        <label class="check-item"><input type="checkbox"><span><strong>3. 买卖税率固定或有硬编码上限（如 ≤5%）</strong>，无法被后台改为 99%</span></label>
+        <label class="check-item"><input type="checkbox"><span><strong>4. 无隐藏无限增发（Mint）或任意销毁持币人余额函数</strong></span></label>
+        <label class="check-item"><input type="checkbox"><span><strong>5. 无个人单签可随意拉黑地址（Blacklist）或暂停卖出开关</strong></span></label>
+        <label class="check-item"><input type="checkbox"><span><strong>6. LP 底池已锁仓或打入 0x...dEaD 黑洞</strong>，且池子深度足以承接退出</span></label>
+        <label class="check-item"><input type="checkbox"><span><strong>7. 合约地址与官方渠道逐位核对一致</strong>（排除同名假币仿盘）</span></label>
+        <label class="check-item"><input type="checkbox"><span><strong>8. 已先用极小额资金完成“买入 → 卖出”闭环实测</strong>，确认到账无阻</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="gp-rx-title">
+    <h2 id="gp-rx-title">处方：误碰高危代币或仿冒合约？立即清理钱包授权</h2>
+    <p>若你在买入或尝试卖出可疑代币时向陌生路由/合约点过 Approve，请立即前往 <strong>ailgns.dev 授权撤销中心</strong> 核对并撤销高危授权，保护钱包内其余正常资产。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 撤销授权 →</a>
+      <a class="btn btn-secondary" href="/products/tokensniffer-rug/">去测 Rug Pull 跑路红绿灯 (ER-07)</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，非官方网站，两站存在推广关系。安全评分仅供参考，不构成投资建议。</p>
+  </section>
+
+  <section class="section" aria-labelledby="gp-faq-title">
+    <h2 id="gp-faq-title">常见问答</h2>
+    <div class="faq">
+      <details open><summary>什么是链上“蜜罐”或“貔貅盘”代币？</summary><p>指代币合约允许买入、却通过黑名单、99% 卖出税、限制卖出开关或仅白名单可转账阻止散户卖出，导致资金只进不出。</p></details>
+      <details><summary>有卖出税的代币就一定是貔貅盘吗？</summary><p>不一定。例如 Anubis 链已核实的 gLGNS 在 DEX 存在公开透明的 2% 卖出税，滑点覆盖税率即可正常成交。真正危险的是未开源或管理员可随时篡改高税的合约。</p></details>
+      <details><summary>如果已经误买了蜜罐币或误授权了可疑代币合约怎么办？</summary><p>切勿相信“再转一笔钱解冻”的骗局。立即把该陌生路由涉及的主流币授权在 ailgns.dev 授权撤销中心全部归零。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-label="相关急诊工具">
+    <h2>联动排错工具</h2>
+    <ul class="related-grid">
+      <li><a href="/products/tokensniffer-rug/"><strong>ER-07 新币跑路红绿灯</strong><span>结合前 10 持仓与 LP 锁仓全面判断 Rug Pull 风险。</span></a></li>
+      <li><a href="/products/certik-contract-check/"><strong>ER-05 合约权限后门打分器</strong><span>10 维度量化中心化特权与 Proxy 升级风险。</span></a></li>
+      <li><a href="/products/revoke-audit/"><strong>ER-01 多链高危授权体检</strong><span>实时只读检测地址对陌生合约的 allowance 额度。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>独立社区非托管诊断站，绝不索取私钥或助记词。授权保护：<a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 授权撤销中心</a>。</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

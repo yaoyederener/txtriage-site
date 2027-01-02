@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>交易卡单 Pending 解码与 Nonce 替换加速急救器（对标 Etherscan）| TxTriage</title>
+<meta name="description" content="对标 Etherscan 的交易哈希诊断与卡单加速工具：输入 0x 交易哈希通过 Anubis 官方优先 RPC 查询 eth_getTransactionByHash 与回执状态，内置 0 DAI/ETH 同 Nonce 取消与加速替换参数生成器。">
+<link rel="canonical" href="https://txtriage.org/products/etherscan-tx-doctor/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="交易卡单解码与 Nonce 替换加速急救器 | TxTriage">
+<meta property="og:description" content="实时查 Anubis/Polygon 交易回执与 Pending 堵塞，一键生成同 Nonce 取消/加速替换参数。">
+<meta property="og:url" content="https://txtriage.org/products/etherscan-tx-doctor/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/#app",
+      "name": "TxTriage 交易哈希卡单解码与 Nonce 替换加速急救器",
+      "url": "https://txtriage.org/products/etherscan-tx-doctor/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "对标 Etherscan 的交易卡单诊断与 Nonce 加速计算器，通过官方优先 RPC 实时查询交易回执、Pending 堵塞与 Gas Price，自动生成 0 原生币同 Nonce 取消/加速参数。",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么交易一直 Pending 卡住，后面新发的交易也全部不动？",
+          "acceptedAnswer": { "@type": "Answer", "text": "EVM 区块链严格按账户 Nonce 从小到大顺序打包。如果 Nonce 40 因 Gas 价格过低卡在内存池，后面的 Nonce 41、42 都必须排队等待。必须先加速或取消序号最小的那笔卡单。" }
+        },
+        {
+          "@type": "Question",
+          "name": "0 DAI / 0 ETH 同 Nonce 取消卡单的原理是什么？",
+          "acceptedAnswer": { "@type": "Answer", "text": "同一个钱包地址的同一个 Nonce 最终只能上链一次。向自己的地址发送一笔金额为 0 原生币的普通转账（Gas Limit 21,000），手动指定相同 Nonce 并把 Gas Price 提高至少 10%～30%，矿工优先打包这笔空转账后，原卡单即自动作废。" }
+        },
+        {
+          "@type": "Question",
+          "name": "替换交易提示 replacement transaction underpriced 怎么办？",
+          "acceptedAnswer": { "@type": "Answer", "text": "说明你新填的 Gas Price 涨幅没有超过原卡单的 10% 门槛。建议把新 Gas Price 至少设在原交易的 1.3 倍（+30%）再发送。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
+        { "@type": "ListItem", "position": 3, "name": "ER-02 交易卡单与 Nonce 加速", "item": "https://txtriage.org/products/etherscan-tx-doctor/" }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#tool-main">跳到交易诊断台</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/#cases">常见病例</a>
+      <a href="/#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tool-main" class="wrap prod-page" data-tool="etherscan-tx-doctor">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a><span aria-hidden="true">/</span><a href="/products/">10 大安全工具</a><span aria-hidden="true">/</span><span aria-current="page">ER-02 交易卡单与 Nonce 加速</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-02 · 交易卡单与回执急诊科</span>
+      <span class="prod-bench">对标 Etherscan (etherscan.io)</span>
+    </div>
+    <h1>交易哈希卡单/Pending 解码与 Nonce 替换加速急救器</h1>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 交易卡单止血原则</p>
+      <p>Anubis 或其他 EVM 链交易长时间显示 Pending，<strong>切勿反复重新点击转账</strong>。先粘贴 66 位交易哈希查明交易 Nonce 与发送方链上最新已确认序号；若前方有更小 Nonce 堵塞，对最小序号发一笔<strong>发给自己、金额 0 原生币、Gas 提价 ≥30% 的同 Nonce 交易</strong>即可彻底解锁队列。</p>
+    </div>
+  </header>
+
+  <section class="tool-shell" aria-labelledby="txdoc-h">
+    <div class="tool-bar">
+      <h2 id="txdoc-h">第一步：实时链上交易哈希急诊查询</h2>
+      <span class="tool-mode">eth_getTransactionByHash + Receipt</span>
+    </div>
+    <div class="tool-body">
+      <form id="txdoc-form" novalidate>
+        <div class="field-grid">
+          <div class="field">
+            <label for="txdoc-chain">查询网络</label>
+            <select id="txdoc-chain">
+              <option value="6714" selected>Anubis Chain（6714 · 官方优先 RPC）</option>
+              <option value="137">Polygon（137）</option>
+              <option value="1">Ethereum（1）</option>
+              <option value="56">BNB Smart Chain（56）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="txdoc-hash">66 位交易哈希（0x 开头）</label>
+            <input id="txdoc-hash" type="text" spellcheck="false" autocomplete="off" placeholder="0x...">
+          </div>
+        </div>
+        <div class="sample-bar">
+          <span class="sample-bar-label">没有现成卡单哈希？点下方演示病例体验诊断与自动回填：</span>
+          <button type="button" class="chip" data-tx-sample="pending">演示：Pending 卡单堵塞</button>
+          <button type="button" class="chip" data-tx-sample="reverted">演示：链上失败回滚 (0x0)</button>
+          <button type="button" class="chip" data-tx-sample="confirmed">演示：已成功上链 (0x1)</button>
+        </div>
+        <div class="tool-actions">
+          <button type="submit" class="btn btn-primary">查询交易回执与 Nonce 状态</button>
+        </div>
+        <p id="txdoc-status" class="status" role="status" aria-live="polite">只读查询交易哈希不会泄露私钥，也不会广播任何交易。</p>
+      </form>
+      <article id="txdoc-result" class="tool-result" hidden></article>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="ng-h">
+    <div class="tool-bar">
+      <h2 id="ng-h">第二步：0 DAI / 0 ETH 同 Nonce 取消与加速参数生成器</h2>
+      <span class="tool-mode">本地参数算表 · 符合 ≥10% 替换法则</span>
+    </div>
+    <div class="tool-body">
+      <form id="nonce-gen-form" novalidate>
+        <div class="field-grid cols-3">
+          <div class="field">
+            <label for="ng-mode">操作类型</label>
+            <select id="ng-mode">
+              <option value="cancel" selected>0 原生币同 Nonce 取消卡单</option>
+              <option value="speedup">同 Nonce 提价加速原交易</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ng-nonce">卡单的 Nonce 序号（取最小未确认）</label>
+            <input id="ng-nonce" type="number" min="0" step="1" value="12">
+          </div>
+          <div class="field">
+            <label for="ng-gwei">原卡单 Gas Price（gwei）</label>
+            <input id="ng-gwei" type="number" min="0.1" step="0.1" value="10">
+          </div>
+          <div class="field">
+            <label for="ng-bump">提价幅度（节点最低要求 +10%）</label>
+            <select id="ng-bump">
+              <option value="1.15">+15%（经济替换）</option>
+              <option value="1.3" selected>+30%（推荐稳妥）</option>
+              <option value="1.5">+50%（拥堵急救）</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label for="ng-addr">你的钱包地址（选填，用于生成收款=自己的取消单）</label>
+            <input id="ng-addr" type="text" spellcheck="false" placeholder="0x你的公开钱包地址">
+          </div>
+        </div>
+      </form>
+      <div id="nonce-gen-output" style="margin-top:18px;display:grid;gap:14px"></div>
+    </div>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="txdoc-rx-title">
+    <h2 id="txdoc-rx-title">处方：在 ailgns.dev 中文链上浏览器核查全量记录</h2>
+    <p>需要查看该地址的历史交易列表、完整代币 Transfer 事件或内部转账明细，可直达 <strong>ailgns.dev 自带中文 Anubis 区块浏览器</strong>。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">打开 ailgns.dev 中文浏览器 →</a>
+      <a class="btn btn-secondary" href="/products/tenderly-revert/">去查 Revert 失败报错词典 (ER-03)</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，非官方网站，两站存在推广关系。</p>
+  </section>
+
+  <section class="section" aria-labelledby="txdoc-faq-title">
+    <h2 id="txdoc-faq-title">常见问答</h2>
+    <div class="faq">
+      <details open><summary>为什么交易一直 Pending 卡住，后面新发的交易也全部不动？</summary><p>EVM 区块链严格按账户 Nonce 从小到大顺序打包。如果 Nonce 40 因 Gas 价格过低卡在内存池，后面的 Nonce 41、42 都必须排队等待。必须先加速或取消序号最小的那笔卡单。</p></details>
+      <details><summary>0 DAI / 0 ETH 同 Nonce 取消卡单的原理是什么？</summary><p>同一个钱包地址的同一个 Nonce 最终只能上链一次。向自己的地址发送一笔金额为 0 原生币的普通转账（Gas Limit 21,000），手动指定相同 Nonce 并把 Gas Price 提高至少 10%～30%，打包后原卡单即自动作废。</p></details>
+      <details><summary>替换交易提示 replacement transaction underpriced 怎么办？</summary><p>说明你新填的 Gas Price 涨幅没有超过原卡单的 10% 门槛。建议把新 Gas Price 至少设在原交易的 1.3 倍（+30%）再发送。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-label="相关急诊工具">
+    <h2>联动排错工具</h2>
+    <ul class="related-grid">
+      <li><a href="/products/tenderly-revert/"><strong>ER-03 Revert 报错中文急诊词典</strong><span>交易回执为 0x0？粘贴报错文字或 Hex 秒查病因。</span></a></li>
+      <li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 参数中文拆解器</strong><span>拆解交易 input 十六进制数据，看清真实调用函数。</span></a></li>
+      <li><a href="/"><strong>首页 Anubis 连接体检</strong><span>怀疑是节点卡顿而非交易卡单？立即测速 4 条官方 RPC。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>独立社区非托管诊断站，绝不索取私钥或助记词。中文账本：<a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev Anubis Scan</a>。</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

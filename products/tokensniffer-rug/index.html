@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>新币 Rug Pull 跑路信号红绿灯与 LP 锁仓检查器（对标 TokenSniffer）| TxTriage</title>
+<meta name="description" content="对标 TokenSniffer 的新币 Rug Pull 跑路信号检查器：输入前 10 大持仓占比、LP 锁仓比例与天数、买卖税、Owner 权限与池子深度，自动生成 7 维红绿灯风控矩阵与撤池跑路预警。">
+<link rel="canonical" href="https://txtriage.org/products/tokensniffer-rug/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="新币 Rug Pull 跑路信号红绿灯与 LP 锁仓检查器 | TxTriage">
+<meta property="og:description" content="量化前 10 持仓、LP 锁仓与买卖税结构，实时输出跑路风险红绿灯矩阵。">
+<meta property="og:url" content="https://txtriage.org/products/tokensniffer-rug/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/#app",
+      "name": "TxTriage 新币 Rug Pull 跑路信号红绿灯与 LP 锁仓检查器",
+      "url": "https://txtriage.org/products/tokensniffer-rug/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "对标 TokenSniffer 的新币跑路信号检测矩阵，基于前 10 持仓集中度、LP 锁仓比例与期限、买卖税、所有权状态、流动性深度与源码验证自动生成红黄绿信号灯与跑路风险分。",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "什么是链上 Rug Pull（撤池跑路），最致命的组合信号是什么？",
+          "acceptedAnswer": { "@type": "Answer", "text": "Rug Pull 指项目方或控盘庄家在散户买入推高后，突然撤出 DEX 流动池全部底池资金（Hard Rug）或用老鼠仓集中砸盘（Soft Rug）。最致命组合是：LP 锁仓低于 50% + 个人 EOA 未放弃 Owner + 前 10 持仓超 40%。" }
+        },
+        {
+          "@type": "Question",
+          "name": "LP 锁仓比例达到 95% 以上，是不是就不会归零了？",
+          "acceptedAnswer": { "@type": "Answer", "text": "不是。LP 锁仓只能防止开发者直接撤池，但如果前 10 大钱包（或分散的几十个关联老鼠仓）持有高比例代币，庄家照样可以直接砸盘把池子里的稳定币全换空，且若 LP 锁仓只剩几天到期同样高危。" }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么查前 10 持仓占比时要剔除黑洞地址和 DEX 流动池？",
+          "acceptedAnswer": { "@type": "Answer", "text": "黑洞地址（0x...dEaD）的代币已永久销毁，DEX Pair 合约是公开流动性池，两者不属于单一控盘者。真正需要警惕的是排名前 10 的普通 EOA 钱包合计占比。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
+        { "@type": "ListItem", "position": 3, "name": "ER-07 新币跑路红绿灯", "item": "https://txtriage.org/products/tokensniffer-rug/" }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#tool-main">跳到跑路信号检查器</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/#cases">常见病例</a>
+      <a href="/#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tool-main" class="wrap prod-page" data-tool="tokensniffer-rug">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a><span aria-hidden="true">/</span><a href="/products/">10 大安全工具</a><span aria-hidden="true">/</span><span aria-current="page">ER-07 新币 Rug Pull 跑路红绿灯</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-07 · 流动性与跑路风险筛查科</span>
+      <span class="prod-bench">对标 TokenSniffer (tokensniffer.com)</span>
+    </div>
+    <h1>新币 Rug Pull 跑路信号红绿灯与 LP 锁仓检查器</h1>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 识破土狗盘跑路的 4 条硬门槛</p>
+      <p>新上线代币防撤池跑路（Rug Pull），核心紧盯 4 个链上实数：<strong>LP 锁仓/销毁比例（建议 ≥90% 且锁期 ≥180 天）、剔除黑洞与池子后的前 10 钱包持仓（警惕 &gt;35%）、买卖税（警惕 ≥15%）与 Owner 权限是否放弃</strong>。输入参数，下方自动点亮 7 维红黄绿风控矩阵。</p>
+    </div>
+  </header>
+
+  <section class="tool-shell" aria-labelledby="rug-h">
+    <div class="tool-bar">
+      <h2 id="rug-h">7 维 Rug Pull 跑路红绿灯矩阵测算台</h2>
+      <span class="tool-mode">实时联动计算 · 含致命组合预警</span>
+    </div>
+    <div class="tool-body">
+      <div class="sample-bar" style="margin-top:0;margin-bottom:16px">
+        <span class="sample-bar-label">一键载入典型币种参数情景对比：</span>
+        <button type="button" class="chip" data-rug-preset="rug">情景：高危土狗撤池盘（红警）</button>
+        <button type="button" class="chip" data-rug-preset="watch">情景：早期观察新币（黄标）</button>
+        <button type="button" class="chip" data-rug-preset="solid">情景：成熟稳健底池（绿灯）</button>
+      </div>
+
+      <form id="rug-form" novalidate>
+        <div class="field-grid cols-3">
+          <div class="field">
+            <label for="rug-top10">前 10 钱包合计持仓占比（%）</label>
+            <input id="rug-top10" type="number" min="0" max="100" step="1" value="24">
+            <small>需先排除黑洞 0x...dEaD 与 DEX 流动池地址</small>
+          </div>
+          <div class="field">
+            <label for="rug-lplock">LP 底池锁仓 / 销毁比例（%）</label>
+            <input id="rug-lplock" type="number" min="0" max="100" step="1" value="80">
+          </div>
+          <div class="field">
+            <label for="rug-lpdays">LP 锁仓剩余天数（天）</label>
+            <input id="rug-lpdays" type="number" min="0" step="1" value="90">
+            <small>永久打入黑洞可填 999</small>
+          </div>
+          <div class="field">
+            <label for="rug-buytax">买入税 Buy Tax（%）</label>
+            <input id="rug-buytax" type="number" min="0" max="100" step="0.5" value="2">
+          </div>
+          <div class="field">
+            <label for="rug-selltax">卖出税 Sell Tax（%）</label>
+            <input id="rug-selltax" type="number" min="0" max="100" step="0.5" value="5">
+          </div>
+          <div class="field">
+            <label for="rug-owner">合约所有权 Owner 状态</label>
+            <select id="rug-owner">
+              <option value="renounced">已放弃所有权（转入零地址）</option>
+              <option value="multisig" selected>多签合约 + 时间锁控制</option>
+              <option value="eoa">个人 EOA 钱包未放弃</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rug-liq">当前池子流动性深度（USD）</label>
+            <input id="rug-liq" type="number" min="0" step="1000" value="65000">
+          </div>
+          <div class="field">
+            <label for="rug-source">合约源码开源验证状态</label>
+            <select id="rug-source">
+              <option value="yes" selected>已在浏览器开源验证</option>
+              <option value="no">未开源（黑盒字节码）</option>
+            </select>
+          </div>
+        </div>
+      </form>
+
+      <article id="rug-result" class="tool-result"></article>
+    </div>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rug-rx-title">
+    <h2 id="rug-rx-title">处方：远离红灯新盘，已交互过可疑币立即清理授权</h2>
+    <p>若你在高危新盘交易时曾向未知路由或仿冒网站点过无限授权，请尽快前往 <strong>ailgns.dev 授权撤销中心</strong> 归零所有多余授权；交易 Anubis 生态主流币种时，认准白名单合约或对比非托管 OTC 订单簿。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 清理授权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">去中文浏览器查池子持仓</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，非官方网站，两站存在推广关系。矩阵结果仅供风控排雷，不构成任何投资建议。</p>
+  </section>
+
+  <section class="section" aria-labelledby="rug-faq-title">
+    <h2 id="rug-faq-title">常见问答</h2>
+    <div class="faq">
+      <details open><summary>什么是链上 Rug Pull（撤池跑路），最致命的组合信号是什么？</summary><p>最致命的组合是：LP 锁仓低于 50% + 个人 EOA 未放弃 Owner + 前 10 持仓超过 40%，项目方随时可一键抽干流动性或无限增发砸盘。</p></details>
+      <details><summary>LP 锁仓比例达到 95% 以上，是不是就不会归零了？</summary><p>不是。LP 锁仓仅防直接撤池，如果庄家用老鼠仓掌握高比例代币，依然可以直接在二级池子砸盘变现，锁仓到期前也要警惕。</p></details>
+      <details><summary>为什么查前 10 持仓占比时要剔除黑洞地址和 DEX 流动池？</summary><p>黑洞与 DEX Pair 不属于单一控盘者。核查时应聚焦可随时转账砸盘的前 10 个普通外部地址。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-label="相关急诊工具">
+    <h2>联动排错工具</h2>
+    <ul class="related-grid">
+      <li><a href="/products/goplus-honeypot/"><strong>ER-04 代币蜜罐貔貅盘体检</strong><span>先查 GoPlus 实时蜜罐接口与 8 项防貔貅核查清单。</span></a></li>
+      <li><a href="/products/certik-contract-check/"><strong>ER-05 合约权限后门打分器</strong><span>10 维度深入审计可升级代理、黑名单与铸币后门。</span></a></li>
+      <li><a href="/products/revoke-audit/"><strong>ER-01 多链高危授权体检</strong><span>实时只读查 allowance，防止高危代币顺带盗取其他币。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>独立社区非托管诊断站，绝不索取私钥或助记词。授权保护：<a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 授权撤销中心</a>。</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

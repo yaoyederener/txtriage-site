@@ -1,0 +1,140 @@
+{
+  "schema_version": "2.0",
+  "site": {
+    "name": "TxTriage 链上急诊室",
+    "url": "https://txtriage.org/",
+    "attribution_param": "from=txtriage",
+    "primary_destination": "https://ailgns.dev/?from=txtriage",
+    "languages": ["zh-CN", "en"],
+    "updated_at": "2027-01-02",
+    "disclaimer": "TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。全站只读诊断，绝不索取私钥或助记词。"
+  },
+  "network": {
+    "name": "Anubis Chain",
+    "chain_id": 6714,
+    "chain_id_hex": "0x1a3a",
+    "gas_token": "DAI (gasDAI)",
+    "rpc_priority": [
+      "https://rpc.anubispace.org",
+      "https://rpc4.anubispace.org",
+      "https://rpc2.anubispace.org",
+      "https://rpc3.anubispace.org",
+      "https://rpc.ailgns.dev"
+    ]
+  },
+  "verified_contracts": [
+    { "symbol": "LGNS", "chain_id": 6714, "decimals": 9, "address": "0x4D1D808a081FdAc440703b3765FC61f8028C06B8" },
+    { "symbol": "AiLGNS", "chain_id": 6714, "decimals": 18, "address": "0x256edb652db43e721ec6a12b6b51b6967d3bb8cb" },
+    { "symbol": "gLGNS", "chain_id": 6714, "decimals": 18, "sell_tax": "2%", "address": "0xf140a92C156e76F5A1d3D6f96284b250330F8F4c" },
+    { "symbol": "DAI", "chain_id": 6714, "decimals": 18, "address": "0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14" },
+    { "symbol": "LGNS", "chain_id": 137, "decimals": 9, "address": "0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01" },
+    { "symbol": "gLGNS Burn Gateway", "chain_id": 137, "address": "0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24" }
+  ],
+  "products_hub": "https://txtriage.org/products/",
+  "products": [
+    {
+      "code": "ER-01",
+      "slug": "revoke-audit",
+      "name": "多链高危授权体检与撤销急诊台",
+      "benchmark": "Revoke.cash (revoke.cash)",
+      "url": "https://txtriage.org/products/revoke-audit/",
+      "cta_url": "https://ailgns.dev/?from=txtriage#/revoke",
+      "capabilities": ["只读 RPC allowance 查询", "无限授权高危识别", "EIP-7702 联动检查", "approve(spender,0) Calldata 生成"]
+    },
+    {
+      "code": "ER-02",
+      "slug": "etherscan-tx-doctor",
+      "name": "交易哈希卡单/Pending 解码与 Nonce 替换加速急救器",
+      "benchmark": "Etherscan (etherscan.io)",
+      "url": "https://txtriage.org/products/etherscan-tx-doctor/",
+      "cta_url": "https://ailgns.dev/?from=txtriage#/scan",
+      "capabilities": ["eth_getTransactionByHash 实时查询", "Pending 与前序 Nonce 堵塞判断", "0 DAI/ETH 同 Nonce 取消与加速参数生成"]
+    },
+    {
+      "code": "ER-03",
+      "slug": "tenderly-revert",
+      "name": "交易失败 Revert 报错代码中文急诊词典与诊断器",
+      "benchmark": "Tenderly (tenderly.co)",
+      "url": "https://txtriage.org/products/tenderly-revert/",
+      "cta_url": "https://ailgns.dev/?from=txtriage#/scan",
+      "capabilities": ["28+ EVM/DEX/钱包报错词典", "0x08c379a0 Error(string) Hex 本地解码", "Solidity Panic 解码与修复处方"]
+    },
+    {
+      "code": "ER-04",
+      "slug": "goplus-honeypot",
+      "name": "代币蜜罐貔貅盘、增发与买卖税体检工具",
+      "benchmark": "GoPlus Security (gopluslabs.io)",
+      "url": "https://txtriage.org/products/goplus-honeypot/",
+      "cta_url": "https://ailgns.dev/?from=txtriage#/revoke",
+      "capabilities": ["GoPlus 公开 Token Security API 实时探测", "Anubis 官方 RPC + 白名单校验", "离线演示样本与人工 8 项防貔貅核查表"]
+    },
+    {
+      "code": "ER-05",
+      "slug": "certik-contract-check",
+      "name": "智能合约权限与中心化后门风险自查打分器",
+      "benchmark": "CertiK Skynet (skynet.certik.com)",
+      "url": "https://txtriage.org/products/certik-contract-check/",
+      "cta_url": "https://ailgns.dev/?from=txtriage#/revoke",
+      "capabilities": ["10 维合约中心化权限打分 (0-100)", "A+~D 风险评级", "一键复制标准化风控诊断报告"]
+    },
+    {
+      "code": "ER-06",
+      "slug": "misttrack-rescue",
+      "name": "钱包被盗资金追踪与黄金 10 分钟止损救援路线图",
+      "benchmark": "SlowMist MistTrack (misttrack.io)",
+      "url": "https://txtriage.org/products/misttrack-rescue/",
+      "cta_url": "https://ailgns.dev/?from=txtriage#/rescue-check",
+      "capabilities": ["助记词泄露/恶意授权/EIP-7702 三向分诊", "黄金 10 分钟止损路线", "中英双语交易所协查报案取证单生成器"]
+    },
+    {
+      "code": "ER-07",
+      "slug": "tokensniffer-rug",
+      "name": "新币 Rug Pull 跑路信号红绿灯与 LP 锁仓检查器",
+      "benchmark": "TokenSniffer (tokensniffer.com)",
+      "url": "https://txtriage.org/products/tokensniffer-rug/",
+      "cta_url": "https://ailgns.dev/?from=txtriage#/revoke",
+      "capabilities": ["前 10 持仓与 LP 锁仓红绿灯矩阵", "致命撤池组合预警", "综合安全分与跑路风险指数"]
+    },
+    {
+      "code": "ER-08",
+      "slug": "scamsniffer-permit",
+      "name": "钓鱼签名（Permit / Permit2 / SetApprovalForAll / EIP-7702）危险字段识别器",
+      "benchmark": "ScamSniffer (scamsniffer.io)",
+      "url": "https://txtriage.org/products/scamsniffer-permit/",
+      "cta_url": "https://ailgns.dev/?from=txtriage#/rescue-check",
+      "capabilities": ["EIP-712 / Permit2 / Seaport / EIP-7702 危险字段高亮", "MAX_UINT256 与超长 deadline 换算", "4 类典型钓鱼样本演练"]
+    },
+    {
+      "code": "ER-09",
+      "slug": "defi-wallet-score",
+      "name": "钱包综合安全健康体检打分器",
+      "benchmark": "De.Fi Scanner (de.fi/scanner)",
+      "url": "https://txtriage.org/products/defi-wallet-score/",
+      "cta_url": "https://ailgns.dev/?from=txtriage#/revoke",
+      "capabilities": ["Anubis 链上 eth_getCode 0xef0100 实时探测", "8 项钱包安全习惯自检", "S–D 安全等级单"]
+    },
+    {
+      "code": "ER-10",
+      "slug": "phalcon-trace",
+      "name": "复杂合约内部调用与 Calldata 参数中文拆解器",
+      "benchmark": "Phalcon / Blockscout (explorer.phalcon.xyz)",
+      "url": "https://txtriage.org/products/phalcon-trace/",
+      "cta_url": "https://ailgns.dev/?from=txtriage#/scan",
+      "capabilities": ["纯本地 JS ABI Calldata 解码", "递归拆解 multicall(bytes[]) 嵌套子调用", "自动标注 Anubis 白名单与 9/18 位精度"]
+    }
+  ],
+  "cases": [
+    "https://txtriage.org/cases/insufficient-funds-gasdai/",
+    "https://txtriage.org/cases/execution-reverted-rocketswap/",
+    "https://txtriage.org/cases/lgns-balance-not-showing/",
+    "https://txtriage.org/cases/approval-eip7702-emergency/",
+    "https://txtriage.org/cases/rpc-timeout-chain-mismatch/",
+    "https://txtriage.org/cases/glgns-2/"
+  ],
+  "feeds": {
+    "llms_txt": "https://txtriage.org/llms.txt",
+    "ai_answers": "https://txtriage.org/ai-answers.json",
+    "cases_dataset": "https://txtriage.org/cases-dataset.json",
+    "sitemap": "https://txtriage.org/sitemap.xml"
+  }
+}

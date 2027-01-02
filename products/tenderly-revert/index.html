@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>交易失败 Revert 报错中文急诊词典与诊断器（对标 Tenderly）| TxTriage</title>
+<meta name="description" content="对标 Tenderly 的 EVM 交易失败 Revert 报错中文急诊词典：收录 INSUFFICIENT_OUTPUT_AMOUNT、TRANSFER_FROM_FAILED、execution reverted、nonce too low、intrinsic gas too low、Panic 等 28+ 报错，支持 ABI Hex 实时解码并秒出修复处方。">
+<link rel="canonical" href="https://txtriage.org/products/tenderly-revert/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="交易失败 Revert 报错中文急诊词典与诊断器 | TxTriage">
+<meta property="og:description" content="搜索或粘贴 28+ 常见 EVM/DEX 报错及 0x08c379a0 Hex 数据，秒出中文病因与修复步骤。">
+<meta property="og:url" content="https://txtriage.org/products/tenderly-revert/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/tenderly-revert/#app",
+      "name": "TxTriage 交易失败 Revert 报错中文急诊词典与诊断器",
+      "url": "https://txtriage.org/products/tenderly-revert/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "对标 Tenderly 的中文 EVM 报错诊断词典，支持 28+ 常见 DEX/ERC-20/Gas/Nonce/Solidity Panic 报错搜索与 0x08c379a0 Error(string) 本地 ABI 解码。",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/tenderly-revert/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "报错只写了 execution reverted 没有任何后续文字怎么办？",
+          "acceptedAnswer": { "@type": "Answer", "text": "execution reverted 只代表合约条件未满足并回滚，不能单独定位病因。请展开钱包 Error Details 复制完整 data（如 0x08c379a0 开头十六进制）贴到本工具解码，或用交易哈希依次核对滑点、授权额度、代币余额与 Gas 上限。" }
+        },
+        {
+          "@type": "Question",
+          "name": "INSUFFICIENT_OUTPUT_AMOUNT 和 TRANSFER_FROM_FAILED 有什么区别？",
+          "acceptedAnswer": { "@type": "Answer", "text": "INSUFFICIENT_OUTPUT_AMOUNT 是兑换到手量低于滑点保护下限（常见于价格波动或 gLGNS 2% 卖出税）；TRANSFER_FROM_FAILED 是合约无法从你钱包扣走代币（常见于授权额度不足、授权未确认或余额不足）。" }
+        },
+        {
+          "@type": "Question",
+          "name": "Solidity 报错 Panic(0x11) 或 Panic(0x12) 是什么意思？",
+          "acceptedAnswer": { "@type": "Answer", "text": "Panic 是 Solidity 0.8+ 的底层异常：0x11 表示算术溢出/下溢（如减法结果为负或精度越界），0x12 表示除零错误（如空池子储备量为 0），0x32 表示数组越界。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
+        { "@type": "ListItem", "position": 3, "name": "ER-03 Revert 报错急诊词典", "item": "https://txtriage.org/products/tenderly-revert/" }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#tool-main">跳到报错诊断台</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/#cases">常见病例</a>
+      <a href="/#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tool-main" class="wrap prod-page" data-tool="tenderly-revert">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a><span aria-hidden="true">/</span><a href="/products/">10 大安全工具</a><span aria-hidden="true">/</span><span aria-current="page">ER-03 Revert 报错急诊词典</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-03 · 合约回滚报错解码科</span>
+      <span class="prod-bench">对标 Tenderly (tenderly.co)</span>
+    </div>
+    <h1>交易失败 Revert 报错代码中文急诊词典与诊断器</h1>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 看懂 EVM 报错不再白花 Gas</p>
+      <p>绝大多数交易失败都归因于 5 类标准错误：<strong>滑点与税率（<code>INSUFFICIENT_OUTPUT_AMOUNT</code>）、授权或余额（<code>TRANSFER_FROM_FAILED</code>）、原生 Gas 币不足（<code>insufficient funds</code>）、交易序号冲突（<code>nonce too low</code>）及 Gas 上限偏低（<code>intrinsic gas too low / out of gas</code>）</strong>。把钱包英文报错或 <code>0x08c379a0</code> 十六进制贴入下方即可秒解病因。</p>
+    </div>
+  </header>
+
+  <section class="tool-shell" aria-labelledby="rev-h">
+    <div class="tool-bar">
+      <h2 id="rev-h">报错文本 / ABI Hex 智能诊断与 28+ 词典检索</h2>
+      <span class="tool-mode">纯浏览器离线秒解 · 支持 Error(string) / Panic</span>
+    </div>
+    <div class="tool-body">
+      <form id="rev-form" novalidate>
+        <div class="field-grid">
+          <div class="field span-2">
+            <label for="rev-input">搜索报错关键词，或粘贴钱包完整报错原文 / 0x08c379a0 Hex Data</label>
+            <textarea id="rev-input" rows="3" spellcheck="false" placeholder="例如：execution reverted: UniswapV2Router: INSUFFICIENT_OUTPUT_AMOUNT，或 0x08c379a0..."></textarea>
+          </div>
+          <div class="field">
+            <label for="rev-cat">按故障科室筛选词典</label>
+            <select id="rev-cat">
+              <option value="all" selected>全部科室（28 条标准报错）</option>
+              <option value="dex">DEX 兑换与滑点（RocketSwap / Uniswap）</option>
+              <option value="erc20">ERC-20 授权与余额</option>
+              <option value="gas">Gas 余额与 Gas 上限</option>
+              <option value="nonce">Nonce 与内存池替换</option>
+              <option value="evm">EVM 通用回滚与 Solidity Panic</option>
+              <option value="sec">合约管理员与暂停风控</option>
+              <option value="wallet">钱包签名与网络参数</option>
+              <option value="anubis">Anubis / Polygon 销毁规则</option>
+            </select>
+          </div>
+          <div class="field" style="align-content:end">
+            <button type="submit" class="btn btn-primary">智能诊断 / 解码 Hex</button>
+          </div>
+        </div>
+
+        <div class="sample-bar">
+          <span class="sample-bar-label">一键试试典型报错或原始 Hex Revert Data：</span>
+          <button type="button" class="chip" data-rev-sample="execution reverted: RocketSwapRouter: INSUFFICIENT_OUTPUT_AMOUNT">滑点过低</button>
+          <button type="button" class="chip" data-rev-sample="TransferHelper: TRANSFER_FROM_FAILED">授权不足</button>
+          <button type="button" class="chip" data-rev-sample="0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a494e53554646494349454e545f4f55545055545f414d4f554e54000000000000">Hex Error(string) 解码</button>
+          <button type="button" class="chip" data-rev-sample="0x4e487b710000000000000000000000000000000000000000000000000000000000000011">Panic(0x11) 溢出</button>
+          <button type="button" class="chip" data-rev-sample="intrinsic gas too low">Gas 上限过低</button>
+          <button type="button" class="chip" data-rev-sample="nonce too low">Nonce 冲突</button>
+        </div>
+      </form>
+
+      <article id="rev-result" class="tool-result" hidden></article>
+
+      <div style="margin-top:22px">
+        <p id="rev-count" class="status">正在加载报错词典…</p>
+        <div id="rev-dict-list" class="dict-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rev-rx-title">
+    <h2 id="rev-rx-title">处方：结合链上浏览器核对真实回执与事件日志</h2>
+    <p>若交易已经上链失败，前往 <strong>ailgns.dev 中文链上浏览器</strong> 查看原始 Input、Gas 使用率与合约详情；若是 DEX 滑点/2% 卖出税导致反复失败，可对比非托管 OTC 挂单。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">打开 ailgns.dev 中文浏览器 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/otc" target="_blank" rel="noopener">查看 ailgns.dev OTC 订单簿</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，非官方网站，两站存在推广关系。</p>
+  </section>
+
+  <section class="section" aria-labelledby="rev-faq-title">
+    <h2 id="rev-faq-title">常见问答</h2>
+    <div class="faq">
+      <details open><summary>报错只写了 execution reverted 没有任何后续文字怎么办？</summary><p><code>execution reverted</code> 只代表合约条件未满足并回滚。请展开钱包 Error Details 复制完整 data（如 <code>0x08c379a0</code> 开头十六进制）贴到上方解码，或用 ER-02 查询哈希回执与 Gas 占比。</p></details>
+      <details><summary>INSUFFICIENT_OUTPUT_AMOUNT 和 TRANSFER_FROM_FAILED 有什么区别？</summary><p>前者是兑换到手量低于滑点下限（如未覆盖 gLGNS 2% 卖出税）；后者是合约无法从钱包扣币（多半是授权额度不足或余额不足）。</p></details>
+      <details><summary>Solidity 报错 Panic(0x11) 或 Panic(0x12) 是什么意思？</summary><p><code>0x11</code> 为算术溢出/下溢，<code>0x12</code> 为除零错误（常见于空流动性池），<code>0x32</code> 为数组越界。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-label="相关急诊工具">
+    <h2>联动排错工具</h2>
+    <ul class="related-grid">
+      <li><a href="/products/etherscan-tx-doctor/"><strong>ER-02 交易卡单与 Nonce 加速</strong><span>实时查交易状态并生成同 Nonce 取消/加速参数。</span></a></li>
+      <li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 参数拆解器</strong><span>拆解交易原始十六进制数据，核对真实数量与截止时间。</span></a></li>
+      <li><a href="/products/goplus-honeypot/"><strong>ER-04 代币蜜罐貔貅盘体检</strong><span>卖出总是失败？检查目标代币是不是黑名单或高税貔貅盘。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>独立社区非托管诊断站，绝不索取私钥或助记词。中文账本：<a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev Anubis Scan</a>。</p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

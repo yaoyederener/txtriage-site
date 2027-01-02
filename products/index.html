@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>10 大链上安全与排错急诊工具中心 | TxTriage 链上急诊室</title>
+<meta name="description" content="TxTriage 链上急诊室产品中心：10 款对标 Revoke.cash、Etherscan、Tenderly、GoPlus、CertiK、MistTrack、TokenSniffer、ScamSniffer、De.Fi 与 Phalcon 的纯浏览器只读链上安全与排错工具，无需连接钱包，不索取私钥。">
+<link rel="canonical" href="https://txtriage.org/products/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="10 大链上安全与排错急诊工具中心 | TxTriage">
+<meta property="og:description" content="授权体检、卡单加速、Revert 中文词典、蜜罐检测、钓鱼签名识别、EIP-7702 体检与 Calldata 拆解，全站只读免费。">
+<meta property="og:url" content="https://txtriage.org/products/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="10 大链上安全与排错急诊工具中心 | TxTriage">
+<meta name="twitter:description" content="10 款纯浏览器只读 Web3 安全与排错急诊工具，不连接钱包、不索取私钥。">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://txtriage.org/products/#collection",
+      "name": "TxTriage 10 大链上安全与排错急诊工具中心",
+      "url": "https://txtriage.org/products/",
+      "inLanguage": "zh-CN",
+      "dateModified": "2027-01-02",
+      "description": "面向 Anubis Chain（Chain ID 6714）及全网 EVM 用户的 10 款纯浏览器只读链上安全与交易排错工具集合，涵盖授权撤销体检、卡单 Nonce 加速、Revert 报错解码、蜜罐检测、合约权限评分、被盗救援、Rug Pull 红绿灯、钓鱼签名识别、钱包 EIP-7702 体检与 Calldata 拆解。",
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": 10,
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "多链高危授权体检与撤销急诊台 (Revoke Audit)", "url": "https://txtriage.org/products/revoke-audit/" },
+          { "@type": "ListItem", "position": 2, "name": "交易哈希卡单解码与 Nonce 替换加速急救器", "url": "https://txtriage.org/products/etherscan-tx-doctor/" },
+          { "@type": "ListItem", "position": 3, "name": "交易失败 Revert 报错中文急诊词典与诊断器", "url": "https://txtriage.org/products/tenderly-revert/" },
+          { "@type": "ListItem", "position": 4, "name": "代币蜜罐貔貅盘、增发与买卖税体检工具", "url": "https://txtriage.org/products/goplus-honeypot/" },
+          { "@type": "ListItem", "position": 5, "name": "智能合约权限与中心化后门风险自查打分器", "url": "https://txtriage.org/products/certik-contract-check/" },
+          { "@type": "ListItem", "position": 6, "name": "钱包被盗资金追踪与黄金 10 分钟止损救援路线图", "url": "https://txtriage.org/products/misttrack-rescue/" },
+          { "@type": "ListItem", "position": 7, "name": "新币 Rug Pull 跑路信号红绿灯与 LP 锁仓检查器", "url": "https://txtriage.org/products/tokensniffer-rug/" },
+          { "@type": "ListItem", "position": 8, "name": "钓鱼签名（Permit / Permit2 / EIP-7702）危险字段识别器", "url": "https://txtriage.org/products/scamsniffer-permit/" },
+          { "@type": "ListItem", "position": 9, "name": "钱包综合安全健康体检打分器（EIP-7702 探测）", "url": "https://txtriage.org/products/defi-wallet-score/" },
+          { "@type": "ListItem", "position": 10, "name": "复杂合约内部调用与 Calldata 参数中文拆解器", "url": "https://txtriage.org/products/phalcon-trace/" }
+        ]
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "TxTriage 的 10 款链上安全与排错工具需要连接钱包或输入私钥吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "完全不需要。所有 10 款工具均在浏览器本地执行只读查询与离线计算，绝不索取助记词、私钥或钱包签名。凡涉及真实链上撤销或委托清理操作，会明确引导你使用可信钱包或 ailgns.dev 非托管执行中心。" }
+        },
+        {
+          "@type": "Question",
+          "name": "工具查询 Anubis 链数据时连接的是哪些 RPC 节点？",
+          "acceptedAnswer": { "@type": "Answer", "text": "严格遵循官方节点优先顺序：https://rpc.anubispace.org、rpc4、rpc2、rpc3，仅在官方节点全部不可达时，才启用社区备用节点 https://rpc.ailgns.dev 末位兜底。" }
+        },
+        {
+          "@type": "Question",
+          "name": "交易失败、钱包疑似被盗或误签钓鱼授权时，先用哪一款工具？",
+          "acceptedAnswer": { "@type": "Answer", "text": "误签授权用 ER-01（多链授权体检）和 ER-08（钓鱼签名识别）；资产疑似被盗或 Gas 秒被扫走立即用 ER-06（黄金 10 分钟救援路线图）和 ER-09（EIP-7702 委托体检）；交易卡单或报错用 ER-02（卡单 Nonce 加速）和 ER-03（Revert 中文急诊词典）。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
+        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#hub-main">跳到工具列表</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全工具</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/#cases">常见病例</a>
+      <a href="/#faq">问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="hub-main" class="wrap prod-page" data-tool="hub">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">TxTriage 链上急诊室</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">10 大链上安全与排错急诊工具</span>
+  </nav>
+
+  <section class="hub-hero" aria-labelledby="hub-title">
+    <div class="prod-head-meta">
+      <span class="prod-kicker">🩺 全科链上安全与排错工作台</span>
+      <span class="prod-bench">100% 浏览器只读 · 无需连接钱包</span>
+    </div>
+    <h1 id="hub-title">10 大链上安全与排错急诊工具中心</h1>
+    <div class="aeo-card" style="margin-top:16px">
+      <p class="aeo-label">位置零直答 · 按病症选科室</p>
+      <p>TxTriage 急诊工具中心把全网币圈最常用的 10 类链上安全与排错能力搬进中文纸感急诊台：覆盖<strong>高危授权审计、卡单 Nonce 加速、Revert 报错解码、蜜罐貔貅盘检测、合约后门评分、被盗 10 分钟救援、Rug Pull 红绿灯、钓鱼签名识别、EIP-7702 钱包体检与 Calldata 参数拆解</strong>。所有只读检测均优先连接 Anubis 官方 RPC，绝不索取私钥或助记词。</p>
+    </div>
+  </section>
+
+  <section aria-label="筛选与工具目录">
+    <div class="hub-controls">
+      <div class="filter-tabs" role="group" aria-label="按科室筛选">
+        <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">全部 10 款</button>
+        <button type="button" class="filter-tab" data-filter="auth" aria-pressed="false">授权与被盗救援 (3)</button>
+        <button type="button" class="filter-tab" data-filter="tx" aria-pressed="false">交易排错与解码 (3)</button>
+        <button type="button" class="filter-tab" data-filter="token" aria-pressed="false">代币与合约风控 (3)</button>
+        <button type="button" class="filter-tab" data-filter="wallet" aria-pressed="false">钱包综合体检 (1)</button>
+      </div>
+      <div class="hub-search">
+        <label class="skip" for="hub-search">搜索工具名称或对标产品</label>
+        <input id="hub-search" type="search" placeholder="搜索工具、报错或对标名（如 Revoke、7702、蜜罐）">
+      </div>
+    </div>
+
+    <ul id="hub-grid" class="prod-grid">
+      <li data-cat="auth"><a class="prod-card" data-level="red" href="/products/revoke-audit/">
+        <div class="prod-card-top"><span class="prod-code">ER-01</span><span class="prod-bench">对标 Revoke.cash</span></div>
+        <h3>多链高危授权体检与一键撤销急诊台</h3>
+        <p>输入钱包、代币与 Spender 地址，通过官方优先 RPC 只读查 <code>allowance</code> 额度与 EIP-7702 委托，识别无限授权并生成 <code>approve(spender, 0)</code> 撤销处方。</p>
+        <div class="prod-card-foot"><span class="prod-tag">实时 RPC 探针 · 离线演示</span><span class="prod-go">进入 ER-01 →</span></div>
+      </a></li>
+
+      <li data-cat="tx"><a class="prod-card" data-level="orange" href="/products/etherscan-tx-doctor/">
+        <div class="prod-card-top"><span class="prod-code">ER-02</span><span class="prod-bench">对标 Etherscan</span></div>
+        <h3>交易哈希卡单/Pending 解码与 Nonce 替换加速急救器</h3>
+        <p>输入 0x 交易哈希实时核查 <code>eth_getTransactionByHash</code> / 回执与发送方最新 Nonce，附 0 DAI 同 Nonce 取消与 +15%/+30%/+50% 加速参数生成器。</p>
+        <div class="prod-card-foot"><span class="prod-tag">实时 RPC + Nonce 加速单</span><span class="prod-go">进入 ER-02 →</span></div>
+      </a></li>
+
+      <li data-cat="tx"><a class="prod-card" data-level="orange" href="/products/tenderly-revert/">
+        <div class="prod-card-top"><span class="prod-code">ER-03</span><span class="prod-bench">对标 Tenderly</span></div>
+        <h3>交易失败 Revert 报错代码中文急诊词典与诊断器</h3>
+        <p>收录 28+ EVM / RocketSwap / 钱包高频报错（<code>INSUFFICIENT_OUTPUT_AMOUNT</code>、<code>TRANSFER_FROM_FAILED</code>、<code>Panic</code> 等），支持 ABI Hex 实时解码。</p>
+        <div class="prod-card-foot"><span class="prod-tag">28+ 报错词典 + Hex 解码</span><span class="prod-go">进入 ER-03 →</span></div>
+      </a></li>
+
+      <li data-cat="token"><a class="prod-card" data-level="red" href="/products/goplus-honeypot/">
+        <div class="prod-card-top"><span class="prod-code">ER-04</span><span class="prod-bench">对标 GoPlus Security</span></div>
+        <h3>代币蜜罐貔貅盘、增发与买卖税体检工具</h3>
+        <p>公链实时直连免费 GoPlus Token Security API，Anubis 链走官方 RPC 字节码 + 白名单校验，附离线样本与人工 8 项防貔貅核查计分表。</p>
+        <div class="prod-card-foot"><span class="prod-tag">GoPlus 公开接口 + 8 项清单</span><span class="prod-go">进入 ER-04 →</span></div>
+      </a></li>
+
+      <li data-cat="token"><a class="prod-card" data-level="yellow" href="/products/certik-contract-check/">
+        <div class="prod-card-top"><span class="prod-code">ER-05</span><span class="prod-bench">对标 CertiK Skynet</span></div>
+        <h3>智能合约权限与中心化后门风险自查打分器</h3>
+        <p>围绕开源验证、Owner 放弃、可升级 Proxy、黑名单、无限铸币与多签 Timelock 10 大维度实时打分（0-100），一键复制标准化风控诊断单。</p>
+        <div class="prod-card-foot"><span class="prod-tag">10 维权重评分 · A+~D 评级</span><span class="prod-go">进入 ER-05 →</span></div>
+      </a></li>
+
+      <li data-cat="auth"><a class="prod-card" data-level="red" href="/products/misttrack-rescue/">
+        <div class="prod-card-top"><span class="prod-code">ER-06</span><span class="prod-bench">对标 SlowMist MistTrack</span></div>
+        <h3>钱包被盗资金追踪与黄金 10 分钟止损救援路线图</h3>
+        <p>三步案情分诊精准区分助记词泄露、恶意授权与 EIP-7702 劫持，生成分分钟止损清单、红牌禁令与中英双语交易所协查取证模板。</p>
+        <div class="prod-card-foot"><span class="prod-tag">案情分诊 + 双语取证单</span><span class="prod-go">进入 ER-06 →</span></div>
+      </a></li>
+
+      <li data-cat="token"><a class="prod-card" data-level="orange" href="/products/tokensniffer-rug/">
+        <div class="prod-card-top"><span class="prod-code">ER-07</span><span class="prod-bench">对标 TokenSniffer</span></div>
+        <h3>新币 Rug Pull 跑路信号红绿灯与 LP 锁仓检查器</h3>
+        <p>录入前 10 持仓占比、LP 锁仓比例/天数、买卖税、Owner 权限与池子深度，秒出 7 维红黄绿信号灯矩阵与致命组合跑路预警。</p>
+        <div class="prod-card-foot"><span class="prod-tag">7 维红绿灯 · 跑路风险分</span><span class="prod-go">进入 ER-07 →</span></div>
+      </a></li>
+
+      <li data-cat="auth"><a class="prod-card" data-level="red" href="/products/scamsniffer-permit/">
+        <div class="prod-card-top"><span class="prod-code">ER-08</span><span class="prod-bench">对标 ScamSniffer</span></div>
+        <h3>钓鱼签名（Permit / Permit2 / SetApprovalForAll / EIP-7702）危险字段识别器</h3>
+        <p>粘贴可疑 EIP-712 JSON 或签名原文，自动高亮 <code>spender</code>、<code>MAX_UINT256</code>、超长 <code>deadline</code> 与跨链 <code>chainId=0</code> 委派陷阱。</p>
+        <div class="prod-card-foot"><span class="prod-tag">4 类钓鱼样本 · 字段高亮</span><span class="prod-go">进入 ER-08 →</span></div>
+      </a></li>
+
+      <li data-cat="wallet"><a class="prod-card" data-level="green" href="/products/defi-wallet-score/">
+        <div class="prod-card-top"><span class="prod-code">ER-09</span><span class="prod-bench">对标 De.Fi Scanner</span></div>
+        <h3>钱包综合安全健康体检打分器</h3>
+        <p>只读探测 Anubis 链上地址 <code>eth_getCode</code>（排查 <code>0xef0100</code> EIP-7702 委托）、gasDAI 余额与 Nonce，结合 8 项安全习惯生成 S–D 安全健康等级单。</p>
+        <div class="prod-card-foot"><span class="prod-tag">7702 实时探测 + 习惯体检</span><span class="prod-go">进入 ER-09 →</span></div>
+      </a></li>
+
+      <li data-cat="tx"><a class="prod-card" data-level="yellow" href="/products/phalcon-trace/">
+        <div class="prod-card-top"><span class="prod-code">ER-10</span><span class="prod-bench">对标 Phalcon / Blockscout</span></div>
+        <h3>复杂合约内部调用与 Calldata 参数中文拆解器</h3>
+        <p>纯本地 JS 拆解 <code>approve</code>、<code>transfer</code>、<code>transferFrom</code>、<code>swap</code> 及嵌套 <code>multicall(bytes[])</code> 十六进制数据，自动匹配 Anubis 白名单合约与精度。</p>
+        <div class="prod-card-foot"><span class="prod-tag">递归 Multicall 解码</span><span class="prod-go">进入 ER-10 →</span></div>
+      </a></li>
+    </ul>
+
+    <p id="hub-empty" class="status" hidden>没有匹配的工具，请清空关键词或切换回“全部 10 款”。</p>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="hub-rx-title">
+    <h2 id="hub-rx-title">诊断完后需要上链执行？前往 ailgns.dev 一站式非托管安全工作台</h2>
+    <p>TxTriage 专注只读诊断与免费排查，不连接钱包也不发起交易。当你确认需要执行<strong>撤销高危授权、EIP-7702 委托排查、中文账本查验或 OTC 非托管撮合</strong>时，可直接跳转至主站对应执行模块：</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage" target="_blank" rel="noopener">访问 ailgns.dev 主站</a>
+    </div>
+    <p class="disclosure">免责声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。切勿向任何网站提供私钥或助记词。</p>
+  </section>
+
+  <section class="section" aria-labelledby="hub-faq-title">
+    <div class="section-head"><div><h2 id="hub-faq-title">工具中心常见问答</h2></div></div>
+    <div class="faq">
+      <details open>
+        <summary>TxTriage 的 10 款链上安全与排错工具需要连接钱包或输入私钥吗？</summary>
+        <p>完全不需要。所有 10 款工具均在浏览器本地执行只读查询与离线计算，绝不索取助记词、私钥或钱包签名。凡涉及真实链上撤销或委托清理操作，会明确引导你使用可信钱包或 ailgns.dev 非托管执行中心。</p>
+      </details>
+      <details>
+        <summary>工具查询 Anubis 链数据时连接的是哪些 RPC 节点？</summary>
+        <p>严格遵循官方节点优先顺序：<code>https://rpc.anubispace.org</code> → <code>rpc4</code> → <code>rpc2</code> → <code>rpc3</code>，仅在官方节点全部不可达时，才启用社区备用节点 <code>https://rpc.ailgns.dev</code> 末位兜底。</p>
+      </details>
+      <details>
+        <summary>交易失败、钱包疑似被盗或误签钓鱼授权时，先用哪一款工具？</summary>
+        <p>误签授权用 ER-01（多链授权体检）和 ER-08（钓鱼签名识别）；资产疑似被盗或 Gas 秒被扫走立即用 ER-06（黄金 10 分钟救援路线图）和 ER-09（EIP-7702 委托体检）；交易卡单或报错用 ER-02（卡单 Nonce 加速）和 ER-03（Revert 中文急诊词典）。</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区诊断工具，不托管资产，也不是 Origin DeFi、AWAKE HELIX 或 Anubis Chain 的官方网站。文中提到的 <a href="https://ailgns.dev/?from=txtriage" target="_blank" rel="noopener">ailgns.dev</a> 同为独立社区非托管工具，本站与其存在推广关系。</p>
+    <p>诊断结果仅供排查参考，不构成投资建议。任何人向你索要私钥或助记词，都应立即拒绝。</p>
+    <p>更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
