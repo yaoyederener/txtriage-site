@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>私募预售直接卷款跑路（Presale Rug / 打币不发币或只加 10% 池子）拆解 | ER-07 TxTriage 链上急诊室</title>
+<meta name="description" content="“向此个人 0x 地址打 ETH/BNB/DAI 参与私募预售，开盘 10 倍”是牛市最高发的零技术含量跑路方式：资金直接打进骗子个人钱包而非开源托管合约，骗子要么拿到钱立刻销号删群直接失联，要么只拿募集资金的 10% 去象征性加个薄池子，再用预留的免费筹码一秒砸光剩 90% 揣进兜里！">
+<link rel="canonical" href="https://txtriage.org/products/tokensniffer-rug/presale-rug-pull/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="私募预售直接卷款跑路（Presale Rug / 打币不发币或只加 10% 池子）拆解 | TxTriage">
+<meta property="og:description" content="“向此个人 0x 地址打 ETH/BNB/DAI 参与私募预售，开盘 10 倍”是牛市最高发的零技术含量跑路方式：资金直接打进骗子个人钱包而非开源托管合约，骗子要么拿到钱立刻销号删群直接失联，要么只拿募集资金的 10% 去象征性加个薄池子，再用预留的免费筹码一秒砸光剩 90% 揣进兜里！">
+<meta property="og:url" content="https://txtriage.org/products/tokensniffer-rug/presale-rug-pull/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="私募预售卷款跑路 | TxTriage">
+<meta name="twitter:description" content="“向此个人 0x 地址打 ETH/BNB/DAI 参与私募预售，开盘 10 倍”是牛市最高发的零技术含量跑路方式：资金直接打进骗子个人钱包而非开源托管合约，骗子要么拿到钱立刻销号删群直接失联，要么只拿募集资金的 10% 去象征性加个薄池子，再用预留的免费筹码一秒砸光剩 90% 揣进兜里！">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/presale-rug-pull/#app",
+      "name": "私募预售卷款跑路 | TxTriage ER-07",
+      "url": "https://txtriage.org/products/tokensniffer-rug/presale-rug-pull/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "“向此个人 0x 地址打 ETH/BNB/DAI 参与私募预售，开盘 10 倍”是牛市最高发的零技术含量跑路方式：资金直接打进骗子个人钱包而非开源托管合约，骗子要么拿到钱立刻销号删群直接失联，要么只拿募集资金的 10% 去象征性加个薄池子，再用预留的免费筹码一秒砸光剩 90% 揣进兜里！",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/presale-rug-pull/#howto",
+      "name": "私募预售卷款跑路 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "“向此个人 0x 地址打 ETH/BNB/DAI 参与私募预售，开盘 10 倍”是牛市最高发的零技术含量跑路方式：资金直接打进骗子个人钱包而非开源托管合约，骗子要么拿到钱立刻销号删群直接失联，要么只拿募集资金的 10% 去象征性加个薄池子，再用预留的免费筹码一秒砸光剩 90% 揣进兜里！",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "打款参与任何预售前，先核查收款地址是普通个人钱包还是开源知名托管发射台合约。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "核实白皮书/合约中“募资总额有多少比例强制自动锁进 LP”以及“项目方自留筹码锁仓机制”。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "如已开盘，立刻用下方 7 维红绿灯矩阵测算其实际池子深度、LP 锁仓率与前 10 持仓。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "如发现已遭私募卷款失联，立即前往 ER-06 生成双语协查取证单追踪收款地址流向；若曾在预售页点过授权，马上去 ailgns.dev/#/revoke 清零！"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/presale-rug-pull/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "正规发射台（如开源自动加池锁仓合约）参与预售就一定安全吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "它能防止“拿钱不发币不加池子”，但依然防不住项目方自己左手倒右手抢低价筹码、或者代币合约本身藏着高卖税/黑名单后门，必须同样做完 ER-04 与 ER-07 体检！"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "某大 V 推特发了个钱包地址叫大家打钱搞预售，为什么也经常卷款跑路？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "一是大 V 账号本身可能已被盗号发钓鱼预售地址；二是零约束个人地址收款纯靠人品，币圈历史上无数“名人打币预售”最终演变成直接跑路或破发 95%。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "打钱给预售个人地址后发现被骗，我能撤销转账吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "已确认上链的原生转账不可撤销，请第一时间用 ER-06 追踪该收款地址是否把钱转入中心化交易所并保留聊天证据报警。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/presale-rug-pull/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-07 跑路红绿灯门户",
+          "item": "https://txtriage.org/products/tokensniffer-rug/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "私募预售卷款跑路",
+          "item": "https://txtriage.org/products/tokensniffer-rug/presale-rug-pull/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="presale-rug-pull" data-portal="tokensniffer-rug">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/tokensniffer-rug/">ER-07 跑路红绿灯门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">私募预售卷款跑路</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-07 · 档案 #10 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 TokenSniffer (tokensniffer.com)</span>
+    </div>
+    <h1>私募预售直接卷款跑路（Presale Rug / 打币不发币或只加 10% 池子）拆解</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Direct EOA Presale · 募资 500 ETH 却不加池子或仅加 10% 后立刻砸穿</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#私募跑路</li><li>#预售诈骗</li><li>#Presale Rug</li><li>#打币不发币</li><li>#防骗</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>“向此个人 0x 地址打 ETH/BNB/DAI 参与私募预售，开盘 10 倍”是牛市最高发的零技术含量跑路方式：资金直接打进骗子个人钱包而非开源托管合约，骗子要么拿到钱立刻销号删群直接失联，要么只拿募集资金的 10% 去象征性加个薄池子，再用预留的免费筹码一秒砸光剩 90% 揣进兜里！</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>极高危信号 #1</td><td>收款地址是普通个人 EOA 钱包，没有强制把资金自动注入锁仓 LP 的公开托管合约</td><td>钱一转出去，控制权 100% 归骗子个人</td></tr><tr><td>极高危信号 #2</td><td>社交群里清一色“额度快满了”“内部渠道稳赚 5 倍”，且关闭群聊禁止质疑</td><td>典型 FOMO 饥饿营销杀猪盘</td></tr><tr><td>次级套路：软预售跑路</td><td>虽然发了币也开了盘，但仅把募资的 10%–20% 加进池子，开盘即破发 80%</td><td>项目方开盘瞬间就把 80% 募集资金合法落袋</td></tr><tr><td>维权与止损</td><td>私募已被卷款时立即保存收款地址与哈希，走 ER-06/cex-freeze-evidence 追踪交易所去向</td><td>切勿交“二次退款税”</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填跑路手法指标 7 维红绿灯矩阵与安全指数实时测算台</h2>
+      <span class="tool-mode">7 维红绿灯 · 实时微调对比</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>打款参与任何预售前，先核查收款地址是普通个人钱包还是开源知名托管发射台合约。</div></li><li><div>核实白皮书/合约中“募资总额有多少比例强制自动锁进 LP”以及“项目方自留筹码锁仓机制”。</div></li><li><div>如已开盘，立刻用下方 7 维红绿灯矩阵测算其实际池子深度、LP 锁仓率与前 10 持仓。</div></li><li><div>如发现已遭私募卷款失联，立即前往 ER-06 生成双语协查取证单追踪收款地址流向；若曾在预售页点过授权，马上去 ailgns.dev/#/revoke 清零！</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>远离红灯新盘！如果你曾在高危土狗新币的前端或陌生路由点过授权，立即前往 ailgns.dev 授权撤销中心（#/revoke）把钱包内所有主流币授权归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">已交互高危跑路新盘？立刻前往 ailgns.dev 撤权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/tokensniffer-rug/">返回 ER-07 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>正规发射台（如开源自动加池锁仓合约）参与预售就一定安全吗？</summary><p>它能防止“拿钱不发币不加池子”，但依然防不住项目方自己左手倒右手抢低价筹码、或者代币合约本身藏着高卖税/黑名单后门，必须同样做完 ER-04 与 ER-07 体检！</p></details><details><summary>某大 V 推特发了个钱包地址叫大家打钱搞预售，为什么也经常卷款跑路？</summary><p>一是大 V 账号本身可能已被盗号发钓鱼预售地址；二是零约束个人地址收款纯靠人品，币圈历史上无数“名人打币预售”最终演变成直接跑路或破发 95%。</p></details><details><summary>打钱给预售个人地址后发现被骗，我能撤销转账吗？</summary><p>已确认上链的原生转账不可撤销，请第一时间用 ER-06 追踪该收款地址是否把钱转入中心化交易所并保留聊天证据报警。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-07 跑路红绿灯门户）</h2>
+        <p>继续排查本科室其余 10 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/tokensniffer-rug/">查看全部 10 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/lp-not-locked/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">LP 未锁仓随时撤池</h3>
+            <code style="margin-top:4px">LP Locked &lt; 50% · 部署者钱包持有 LP Token · removeLiquidity() 一键清零</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/top10-whale-dump/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">前 10 巨鲸砸盘拆解</h3>
+            <code style="margin-top:4px">Top 10 Non-LP Holders &gt; 40% · 老鼠仓分散伪装与联合砸盘</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/honeypot-whitelist/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">白名单貔貅盘拆解</h3>
+            <code style="margin-top:4px">require(isWhitelisted[from] || to != pair) · 只进不出单边拉盘</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/hidden-tax-toggle/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">隐藏税率开关拆解</h3>
+            <code style="margin-top:4px">launchTax / dynamicFee · 开盘低税吸筹、高位突然开启 50%~99% 抽水</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/goplus-honeypot/"><strong>ER-04 代币安全体检门户</strong><span>对标 GoPlus Security (gopluslabs.io) · 共 14 份独立急诊档案</span></a></li><li><a href="/products/certik-contract-check/"><strong>ER-05 合约审计与权限门户</strong><span>对标 CertiK Skynet (skynet.certik.com) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "tokensniffer-rug", "portal_code": "ER-07", "workbench": "rug", "slug": "presale-rug-pull", "short_title": "私募预售卷款跑路", "level": "red", "steps": ["打款参与任何预售前，先核查收款地址是普通个人钱包还是开源知名托管发射台合约。", "核实白皮书/合约中“募资总额有多少比例强制自动锁进 LP”以及“项目方自留筹码锁仓机制”。", "如已开盘，立刻用下方 7 维红绿灯矩阵测算其实际池子深度、LP 锁仓率与前 10 持仓。", "如发现已遭私募卷款失联，立即前往 ER-06 生成双语协查取证单追踪收款地址流向；若曾在预售页点过授权，马上去 ailgns.dev/#/revoke 清零！"], "preset": {"top10": 68, "lplock": 15, "lpdays": 7, "buytax": 5, "selltax": 15, "owner": "eoa", "liq": 9500, "source": "no", "label": "预售软跑路开盘特征：仅极少募资注入薄池子，项目方握有 68% 筹码"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 跑路红绿灯门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

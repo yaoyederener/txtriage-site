@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EIP-7702 账户代码只读巡检方案（0xef0100 委托定期体检） | ER-09 TxTriage 链上急诊室</title>
+<meta name="description" content="自以太坊与 EVM 链引入 EIP-7702 后，普通钱包（EOA）也可能被恶意绑定合约委托代码（链上 eth_getCode 变为 0xef0100 + 20 字节受托合约地址）。每月用公开地址做一次零签名 eth_getCode 只读巡检，只要返回严格为 0x 即说明账户代码 100% 干净。">
+<link rel="canonical" href="https://txtriage.org/products/defi-wallet-score/eip7702-code-check/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="EIP-7702 账户代码只读巡检方案（0xef0100 委托定期体检） | TxTriage">
+<meta property="og:description" content="自以太坊与 EVM 链引入 EIP-7702 后，普通钱包（EOA）也可能被恶意绑定合约委托代码（链上 eth_getCode 变为 0xef0100 + 20 字节受托合约地址）。每月用公开地址做一次零签名 eth_getCode 只读巡检，只要返回严格为 0x 即说明账户代码 100% 干净。">
+<meta property="og:url" content="https://txtriage.org/products/defi-wallet-score/eip7702-code-check/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="EIP-7702 代码只读巡检 | TxTriage">
+<meta name="twitter:description" content="自以太坊与 EVM 链引入 EIP-7702 后，普通钱包（EOA）也可能被恶意绑定合约委托代码（链上 eth_getCode 变为 0xef0100 + 20 字节受托合约地址）。每月用公开地址做一次零签名 eth_getCode 只读巡检，只要返回严格为 0x 即说明账户代码 100% 干净。">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/defi-wallet-score/eip7702-code-check/#app",
+      "name": "EIP-7702 代码只读巡检 | TxTriage ER-09",
+      "url": "https://txtriage.org/products/defi-wallet-score/eip7702-code-check/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "自以太坊与 EVM 链引入 EIP-7702 后，普通钱包（EOA）也可能被恶意绑定合约委托代码（链上 eth_getCode 变为 0xef0100 + 20 字节受托合约地址）。每月用公开地址做一次零签名 eth_getCode 只读巡检，只要返回严格为 0x 即说明账户代码 100% 干净。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/defi-wallet-score/eip7702-code-check/#howto",
+      "name": "EIP-7702 代码只读巡检 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "自以太坊与 EVM 链引入 EIP-7702 后，普通钱包（EOA）也可能被恶意绑定合约委托代码（链上 eth_getCode 变为 0xef0100 + 20 字节受托合约地址）。每月用公开地址做一次零签名 eth_getCode 只读巡检，只要返回严格为 0x 即说明账户代码 100% 干净。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "在下方输入你的公开 0x 钱包地址（绝不要输入私钥），点击执行 Anubis 官方优先 RPC 只读探测。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "确认返回的 eth_getCode 结果为 0x，同时查看当前 gasDAI 余额与历史发出交易计数 Nonce。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "结合下方 8 项钱包安全习惯勾选自检，查看是否还有短板未补齐。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "如果探测意外发现 0xef0100 委托，立刻停充 Gas 并前往 ailgns.dev/#/rescue-check 与 ER-06/eip7702-hijacked 处置。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/defi-wallet-score/eip7702-code-check/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "普通钱包地址怎么会突然有合约代码（Code）？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在 EIP-7702 之前，EOA 地址永远没有代码（0x）；但在支持 EIP-7702 的 EVM 链上，用户签署一条 7702 授权后即可让自己的 EOA 临时/长期指向某个智能合约执行代码，也因此成了黑客最新劫持目标。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "只读查询 eth_getCode 会让我的钱包和网站产生连接或授权吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "绝对不会！eth_getCode 是最基础的公开链上只读接口，任何区块浏览器都能查，不需要连接钱包更不需要签名。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我的地址在 ETH 上查到是 0x，还需要单独查 Anubis 链（6714）吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "需要！每条 EVM 链的状态树相互独立，尤其当遭遇 chainId=0 的跨链重放钓鱼时，各条活跃链都应分别查验。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/defi-wallet-score/eip7702-code-check/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-09 钱包体检与防盗门户",
+          "item": "https://txtriage.org/products/defi-wallet-score/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "EIP-7702 代码只读巡检",
+          "item": "https://txtriage.org/products/defi-wallet-score/eip7702-code-check/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="eip7702-code-check" data-portal="defi-wallet-score">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/defi-wallet-score/">ER-09 钱包体检与防盗门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">EIP-7702 代码只读巡检</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-09 · 档案 #01 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 De.Fi Scanner (de.fi/scanner)</span>
+    </div>
+    <h1>EIP-7702 账户代码只读巡检方案（0xef0100 委托定期体检）</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：eth_getCode(addr) == &#x27;0x&#x27; · Anubis 官方优先 RPC 一键核验</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#EIP-7702 体检</li><li>#0xef0100</li><li>#eth_getCode</li><li>#Anubis 6714</li><li>#只读探针</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>自以太坊与 EVM 链引入 EIP-7702 后，普通钱包（EOA）也可能被恶意绑定合约委托代码（链上 eth_getCode 变为 0xef0100 + 20 字节受托合约地址）。每月用公开地址做一次零签名 eth_getCode 只读巡检，只要返回严格为 0x 即说明账户代码 100% 干净。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>正常健康结果</td><td>eth_getCode(你的地址) 严格返回 0x（空字节码）</td><td>账户为纯净标准 EOA，无任何代码委托</td></tr><tr><td>高危告警结果</td><td>返回以 0xef0100 开头的 23 字节数据</td><td>提取后 40 位核对是否为你主动启用的正规智能钱包</td></tr><tr><td>巡检频率建议</td><td>凡点过陌生网页、参加过空投交互、或每月固定例行巡检 1 次</td><td>只读查询 0 成本、0 风险</td></tr><tr><td>官方 RPC 保障</td><td>Anubis 链严格按 rpc.anubispace.org → rpc4 → rpc2 → rpc3 顺序探测</td><td>不依赖陈旧缓存节点</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">Anubis 链上 EIP-7702 (0xef0100) 只读探针 + 8 项安全基线打分台</h2>
+      <span class="tool-mode">官方优先 RPC + S~D 评级</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>在下方输入你的公开 0x 钱包地址（绝不要输入私钥），点击执行 Anubis 官方优先 RPC 只读探测。</div></li><li><div>确认返回的 eth_getCode 结果为 0x，同时查看当前 gasDAI 余额与历史发出交易计数 Nonce。</div></li><li><div>结合下方 8 项钱包安全习惯勾选自检，查看是否还有短板未补齐。</div></li><li><div>如果探测意外发现 0xef0100 委托，立刻停充 Gas 并前往 ailgns.dev/#/rescue-check 与 ER-06/eip7702-hijacked 处置。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>钱包安全不只靠一次体检，更靠日常最小权限习惯：每月通过 ailgns.dev 授权撤销中心（#/revoke）清理冗余授权，并用 #/rescue-check 复核 EIP-7702 干净状态。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 定期清零旧授权，保持 S/A 安全级 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/defi-wallet-score/">返回 ER-09 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>普通钱包地址怎么会突然有合约代码（Code）？</summary><p>在 EIP-7702 之前，EOA 地址永远没有代码（0x）；但在支持 EIP-7702 的 EVM 链上，用户签署一条 7702 授权后即可让自己的 EOA 临时/长期指向某个智能合约执行代码，也因此成了黑客最新劫持目标。</p></details><details><summary>只读查询 eth_getCode 会让我的钱包和网站产生连接或授权吗？</summary><p>绝对不会！eth_getCode 是最基础的公开链上只读接口，任何区块浏览器都能查，不需要连接钱包更不需要签名。</p></details><details><summary>我的地址在 ETH 上查到是 0x，还需要单独查 Anubis 链（6714）吗？</summary><p>需要！每条 EVM 链的状态树相互独立，尤其当遭遇 chainId=0 的跨链重放钓鱼时，各条活跃链都应分别查验。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-09 钱包体检与防盗门户）</h2>
+        <p>继续排查本科室其余 10 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/defi-wallet-score/">查看全部 10 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="green" href="/products/defi-wallet-score/burner-wallet-setup/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">炮灰交互钱包隔离方案</h3>
+            <code style="margin-top:4px">Vault (零交互冷仓) → Mid (日常热钱包) → Burner (空投/新盘专用小号)</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="green" href="/products/defi-wallet-score/hardware-cold-storage/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">硬件冷钱包安全方案</h3>
+            <code style="margin-top:4px">Hardware Signer · 私钥永不触网 + 实体屏幕逐字核对收款地址</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="green" href="/products/defi-wallet-score/browser-isolation/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">浏览器专用隔离方案</h3>
+            <code style="margin-top:4px">Dedicated Chrome Profile · 零多余插件 + 仅装单一钱包 + 书签白名单</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="green" href="/products/defi-wallet-score/backup-steel-seed/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">助记词钢板备份方案</h3>
+            <code style="margin-top:4px">Offline Steel Seed Backup · 防火防水防腐蚀 + 零联网零拍照</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/revoke-audit/"><strong>ER-01 高危授权撤销门户</strong><span>对标 Revoke.cash (revoke.cash) · 共 15 份独立急诊档案</span></a></li><li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "defi-wallet-score", "portal_code": "ER-09", "workbench": "wallet", "slug": "eip7702-code-check", "short_title": "EIP-7702 代码只读巡检", "level": "red", "steps": ["在下方输入你的公开 0x 钱包地址（绝不要输入私钥），点击执行 Anubis 官方优先 RPC 只读探测。", "确认返回的 eth_getCode 结果为 0x，同时查看当前 gasDAI 余额与历史发出交易计数 Nonce。", "结合下方 8 项钱包安全习惯勾选自检，查看是否还有短板未补齐。", "如果探测意外发现 0xef0100 委托，立刻停充 Gas 并前往 ailgns.dev/#/rescue-check 与 ER-06/eip7702-hijacked 处置。"], "preset": {"focus_habit": "h_7702", "checked": ["h_offline", "h_no_cloud", "h_7702", "h_bookmark"], "plan_note": "聚焦方案：建立零签名 eth_getCode 月度巡检习惯，把 EIP-7702 静默劫持扼杀在萌芽阶段。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 钱包体检与防盗门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

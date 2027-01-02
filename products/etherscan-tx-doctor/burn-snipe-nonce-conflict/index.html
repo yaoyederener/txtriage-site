@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polygon 每日 84,000 LGNS 销毁抢额度 Nonce 冲突与卡单急救 | ER-02 TxTriage 链上急诊室</title>
+<meta name="description" content="Polygon 链上的 gLGNS 销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）单次最低 500 LGNS、每日总额度 84,000 LGNS，每天 UTC 00:00（北京时间 08:00）重置。高峰点抢额度时连点多次提交极易触发 Nonce 冲突或额度已被抢完">
+<link rel="canonical" href="https://txtriage.org/products/etherscan-tx-doctor/burn-snipe-nonce-conflict/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Polygon 每日 84,000 LGNS 销毁抢额度 Nonce 冲突与卡单急救 | TxTriage">
+<meta property="og:description" content="Polygon 链上的 gLGNS 销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）单次最低 500 LGNS、每日总额度 84,000 LGNS，每天 UTC 00:00（北京时间 08:00）重置。高峰点抢额度时连点多次提交极易触发 Nonce 冲突或额度已被抢完">
+<meta property="og:url" content="https://txtriage.org/products/etherscan-tx-doctor/burn-snipe-nonce-conflict/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="销毁抢额度 Nonce 冲突 | TxTriage">
+<meta name="twitter:description" content="Polygon 链上的 gLGNS 销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）单次最低 500 LGNS、每日总额度 84,000 LGNS，每天 UTC 00:00（北京时间 08:00）重置。高峰点抢额度时连点多次提交极易触发 Nonce 冲突或额度已被抢完">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/burn-snipe-nonce-conflict/#app",
+      "name": "销毁抢额度 Nonce 冲突 | TxTriage ER-02",
+      "url": "https://txtriage.org/products/etherscan-tx-doctor/burn-snipe-nonce-conflict/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "Polygon 链上的 gLGNS 销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）单次最低 500 LGNS、每日总额度 84,000 LGNS，每天 UTC 00:00（北京时间 08:00）重置。高峰点抢额度时连点多次提交极易触发 Nonce 冲突或额度已被抢完导致后续交易白烧 POL Gas，必须立刻用同 Nonce 0 POL 自转清队！",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/burn-snipe-nonce-conflict/#howto",
+      "name": "销毁抢额度 Nonce 冲突 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "Polygon 链上的 gLGNS 销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）单次最低 500 LGNS、每日总额度 84,000 LGNS，每天 UTC 00:00（北京时间 08:00）重置。高峰点抢额度时连点多次提交极易触发 Nonce 冲突或额度已被抢完导致后续交易白烧 POL Gas，必须立刻用同 Nonce 0 POL 自转清队！",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "立即在下方选择 Polygon (137)，粘贴刚才抢额度的交易哈希，核实是否已有 1 笔成功确认。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "若确认当日 84,000 LGNS 额度已耗尽，停止继续点击销毁按钮。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "核对队列中是否还有未打包的排队 Nonce，使用下方生成器构造 0 POL 同 Nonce 高 Gas 自转把队列清空。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "如需查询次日重置倒计时、实操助手与规则核对，可前往 ailgns.dev 销毁助手（#/power）与中文浏览器。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "次日 08:00 前提前完成 LGNS 授权（Approve）并备好 POL Gas，切忌临点同时发授权+销毁导致 Nonce 堵塞。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/burn-snipe-nonce-conflict/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "抢销毁额度交易失败回滚（Status 0x0），我的 500 LGNS 会没了吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会！回滚交易不会扣除你的 LGNS，它们依然完整留在你的 Polygon 钱包中，只会消耗掉那笔交易用掉的少量 POL 手续费。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "提前 1 分钟把销毁交易发出去等 08:00 打包行不行？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不行！区块时间戳只要早于 UTC 00:00 重置点，合约会直接判定上一日额度已满并当场 Revert，必须卡重置点之后广播。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "销毁成功后的 gLGNS 是在 Polygon 到账还是 Anubis 到账？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "销毁交易在 Polygon（137）执行，对应的 gLGNS 权益在 Anubis（6714）按 600 天线性释放；账面价值 1 LGNS 按 1 DAI 计，不代表市场价格或收益承诺。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/burn-snipe-nonce-conflict/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-02 卡单与 Nonce 急救门户",
+          "item": "https://txtriage.org/products/etherscan-tx-doctor/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "销毁抢额度 Nonce 冲突",
+          "item": "https://txtriage.org/products/etherscan-tx-doctor/burn-snipe-nonce-conflict/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="burn-snipe-nonce-conflict" data-portal="etherscan-tx-doctor">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/etherscan-tx-doctor/">ER-02 卡单与 Nonce 急救门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">销毁抢额度 Nonce 冲突</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-02 · 档案 #10 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Etherscan (etherscan.io)</span>
+    </div>
+    <h1>Polygon 每日 84,000 LGNS 销毁抢额度 Nonce 冲突与卡单急救</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Polygon (137) Burn Gateway 0x0e2B...cdF24 · UTC 00:00 并发冲突</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#LGNS 销毁</li><li>#Polygon</li><li>#84000 额度</li><li>#Nonce 冲突</li><li>#抢额度</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>Polygon 链上的 gLGNS 销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）单次最低 500 LGNS、每日总额度 84,000 LGNS，每天 UTC 00:00（北京时间 08:00）重置。高峰点抢额度时连点多次提交极易触发 Nonce 冲突或额度已被抢完导致后续交易白烧 POL Gas，必须立刻用同 Nonce 0 POL 自转清队！</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>高频冲突场景</td><td>08:00 整点连续点 3 次销毁按钮，或电脑手机同时抢同一钱包</td><td>产生 Nonce 撞号、排队与重复扣款风险</td></tr><tr><td>额度耗尽回滚</td><td>当日 84,000 LGNS 额度抢满后，后面排队的交易即便上链也会 Revert</td><td>白白消耗 Polygon POL Gas，币不会丢</td></tr><tr><td>必核 3 项规则</td><td>网络=Polygon(137)、单笔 &gt;= 500 LGNS、先完成 LGNS 授权再抢额度</td><td>缺授权或不足 500 必回滚</td></tr><tr><td>止损动作</td><td>确认当日额度已满后，立刻对所有仍 Pending 的排队 Nonce 发 0 POL 自转取消</td><td>避免次日额度未开前卡住其它转账</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填场景卡单哈希核查与 Nonce 替换加速参数生成器</h2>
+      <span class="tool-mode">官方优先 RPC · 0 币自转/加速</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>立即在下方选择 Polygon (137)，粘贴刚才抢额度的交易哈希，核实是否已有 1 笔成功确认。</div></li><li><div>若确认当日 84,000 LGNS 额度已耗尽，停止继续点击销毁按钮。</div></li><li><div>核对队列中是否还有未打包的排队 Nonce，使用下方生成器构造 0 POL 同 Nonce 高 Gas 自转把队列清空。</div></li><li><div>如需查询次日重置倒计时、实操助手与规则核对，可前往 ailgns.dev 销毁助手（#/power）与中文浏览器。</div></li><li><div>次日 08:00 前提前完成 LGNS 授权（Approve）并备好 POL Gas，切忌临点同时发授权+销毁导致 Nonce 堵塞。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>需要查看该地址的历史交易队列、确认最新已打包 Nonce 或核对真实 Transfer 事件明细，直达 ailgns.dev 自带中文 Anubis 区块浏览器。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器核查交易全量记录 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/etherscan-tx-doctor/">返回 ER-02 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>抢销毁额度交易失败回滚（Status 0x0），我的 500 LGNS 会没了吗？</summary><p>不会！回滚交易不会扣除你的 LGNS，它们依然完整留在你的 Polygon 钱包中，只会消耗掉那笔交易用掉的少量 POL 手续费。</p></details><details><summary>提前 1 分钟把销毁交易发出去等 08:00 打包行不行？</summary><p>不行！区块时间戳只要早于 UTC 00:00 重置点，合约会直接判定上一日额度已满并当场 Revert，必须卡重置点之后广播。</p></details><details><summary>销毁成功后的 gLGNS 是在 Polygon 到账还是 Anubis 到账？</summary><p>销毁交易在 Polygon（137）执行，对应的 gLGNS 权益在 Anubis（6714）按 600 天线性释放；账面价值 1 LGNS 按 1 DAI 计，不代表市场价格或收益承诺。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-02 卡单与 Nonce 急救门户）</h2>
+        <p>继续排查本科室其余 12 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/etherscan-tx-doctor/">查看全部 12 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/bridge-pending-delay/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">跨链桥延迟未到账</h3>
+            <code style="margin-top:4px">Source Tx Confirmed (0x1) · Relayer / Finality 等待期鉴别</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/mempool-evicted-tx/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">交易被内存池驱逐</h3>
+            <code style="margin-top:4px">Mempool Evicted · eth_getTransactionByHash 返回 null</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/okx-pending-ghost/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">OKX 钱包幽灵 Pending</h3>
+            <code style="margin-top:4px">OKX Web3 Pending Ghost · 本地缓存卡死 vs 链上实际已确认/丢弃</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/anubis-12gwei-min/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Anubis 最低 Gas 门槛</h3>
+            <code style="margin-top:4px">Anubis Chain 6714 · transaction underpriced / gas price below minimum</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/tenderly-revert/"><strong>ER-03 EVM 报错代码百科门户</strong><span>对标 Tenderly (tenderly.co) · 共 20 份独立急诊档案</span></a></li><li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 与资金流分析门户</strong><span>对标 Phalcon / Blockscout (explorer.phalcon.xyz) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "etherscan-tx-doctor", "portal_code": "ER-02", "workbench": "txdoctor", "slug": "burn-snipe-nonce-conflict", "short_title": "销毁抢额度 Nonce 冲突", "level": "orange", "steps": ["立即在下方选择 Polygon (137)，粘贴刚才抢额度的交易哈希，核实是否已有 1 笔成功确认。", "若确认当日 84,000 LGNS 额度已耗尽，停止继续点击销毁按钮。", "核对队列中是否还有未打包的排队 Nonce，使用下方生成器构造 0 POL 同 Nonce 高 Gas 自转把队列清空。", "如需查询次日重置倒计时、实操助手与规则核对，可前往 ailgns.dev 销毁助手（#/power）与中文浏览器。", "次日 08:00 前提前完成 LGNS 授权（Approve）并备好 POL Gas，切忌临点同时发授权+销毁导致 Nonce 堵塞。"], "preset": {"chain": "137", "mode": "cancel", "nonce": 55, "old_gwei": 45.0, "bump": 1.5, "scenario_note": "Polygon 销毁抢额度急救：确认额度已满后立刻按 +50% 提价 0 POL 同 Nonce 清理残余排队交易。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev 卡单与 Nonce 急救门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

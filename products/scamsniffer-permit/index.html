@@ -34,7 +34,11 @@
       "isAccessibleForFree": true,
       "dateModified": "2027-01-02",
       "description": "对标 ScamSniffer 的纯本地钓鱼签名剖析工具，识别 ERC-2612 Permit、Uniswap Permit2、NFT SetApprovalForAll、Seaport 零元购与 EIP-7702 账户委派中的高危字段。",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
     },
     {
       "@type": "FAQPage",
@@ -44,45 +48,154 @@
         {
           "@type": "Question",
           "name": "为什么不花 Gas 的“免费签名”也能把钱包里的币偷光？",
-          "acceptedAnswer": { "@type": "Answer", "text": "因为 ERC-2612 Permit、Permit2 和 Seaport 离线订单允许你在线下签出授权凭证，攻击者拿到你的签名后，可以自己替你付 Gas 把它提交上链，直接拿走无限授权或零元买走你的资产。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因为 ERC-2612 Permit、Permit2 和 Seaport 离线订单允许你在线下签出授权凭证，攻击者拿到你的签名后，可以自己替你付 Gas 把它提交上链，直接拿走无限授权或零元买走你的资产。"
+          }
         },
         {
           "@type": "Question",
           "name": "EIP-7702 签名里看到 chainId: 0 意味着什么？",
-          "acceptedAnswer": { "@type": "Answer", "text": "EIP-7702 规范中 chainId 为 0 代表跨链通配授权——攻击者拿到这一份签名，可以在所有支持 EIP-7702 的 EVM 公链上同时把你的地址委托给恶意合约，属于最高危红警。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "EIP-7702 规范中 chainId 为 0 代表跨链通配授权——攻击者拿到这一份签名，可以在所有支持 EIP-7702 的 EVM 公链上同时把你的地址委托给恶意合约，属于最高危红警。"
+          }
         },
         {
           "@type": "Question",
           "name": "不小心签了 Permit 钓鱼签名，在授权列表里查不到记录怎么办？",
-          "acceptedAnswer": { "@type": "Answer", "text": "离线 Permit 在黑客提交上链前不会出现在链上授权列表里。最快止损办法是立刻把涉及的代币转到另一个全新安全地址，或通过提升合约 Nonce 作废该签名。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "离线 Permit 在黑客提交上链前不会出现在链上授权列表里。最快止损办法是立刻把涉及的代币转到另一个全新安全地址，或通过提升合约 Nonce 作废该签名。"
+          }
         }
       ]
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
-        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
-        { "@type": "ListItem", "position": 3, "name": "ER-08 钓鱼签名识别器", "item": "https://txtriage.org/products/scamsniffer-permit/" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全与排错工具",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-08 钓鱼签名识别器",
+          "item": "https://txtriage.org/products/scamsniffer-permit/"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/#entity-list",
+      "name": "ER-08 钓鱼签名拆解门户实体急诊档案库",
+      "numberOfItems": 12,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "EIP-2612 Permit 离线签名盗币（0 Gas 拿走无限授权）拆解与急救",
+          "url": "https://txtriage.org/products/scamsniffer-permit/eip2612-permit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Uniswap Permit2 批量盗币签名（PermitBatch / PermitTransferFrom）拆解",
+          "url": "https://txtriage.org/products/scamsniffer-permit/uniswap-permit2-batch/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "EIP-7702 恶意账户委派签名（chainId=0 跨全链重放劫持）拆解",
+          "url": "https://txtriage.org/products/scamsniffer-permit/eip7702-authorization/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "eth_sign 原始哈希盲签陷阱（签完即可伪造任意交易）拆解与防御",
+          "url": "https://txtriage.org/products/scamsniffer-permit/eth-sign-blind/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Seaport 零元购钓鱼挂单（把高价 NFT 0 元卖给黑客）报文拆解",
+          "url": "https://txtriage.org/products/scamsniffer-permit/seaport-zero-order/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "increaseAllowance 绕过钱包风控告警（变相无限授权）陷阱拆解",
+          "url": "https://txtriage.org/products/scamsniffer-permit/increaseallowance-trap/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "Blur Bulk Bid / SetApprovalForAll 批量扫走全套 NFT 钓鱼拆解",
+          "url": "https://txtriage.org/products/scamsniffer-permit/setapprovalforall-blur/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "伪装“Claim / SecurityUpdate / Verify”的合约盗币交易与签名拆解",
+          "url": "https://txtriage.org/products/scamsniffer-permit/fake-claim-signature/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "假 RPC 节点欺骗（Fake RPC 伪造假余额、篡改模拟预览与抢跑）拆解",
+          "url": "https://txtriage.org/products/scamsniffer-permit/fake-rpc-node-phish/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "0 U 转账地址投毒（Address Poisoning / 首尾雷同假记录陷阱）识别",
+          "url": "https://txtriage.org/products/scamsniffer-permit/address-poisoning-0tx/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "name": "同形异义假域名钓鱼（Punycode / 字母替身假官网）识别指南",
+          "url": "https://txtriage.org/products/scamsniffer-permit/homoglyph-domain-phish/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "name": "搜索引擎假广告陷阱（假官网/假钱包置顶竞价诈骗）识别与止损",
+          "url": "https://txtriage.org/products/scamsniffer-permit/fake-google-ad-wallet/"
+        }
       ]
     }
   ]
 }
 </script>
 <script type="module" src="/products/tools.js"></script>
+<script type="module" src="/portal-search.js"></script>
 </head>
 <body>
 <a class="skip" href="#tool-main">跳到钓鱼签名识别台</a>
 
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
     <nav class="site-nav" aria-label="主导航">
       <a href="/">首页分诊</a>
-      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
       <a href="/#rpc">连接体检</a>
-      <a href="/#cases">常见病例</a>
-      <a href="/#faq">问答</a>
+      <a href="/glossary/">安全术语</a>
     </nav>
   </div>
 </header>
@@ -132,6 +245,191 @@
       <article id="sig-result" class="tool-result"></article>
     </div>
   </section>
+
+  <!-- PORTAL_ARCHIVE_START -->
+  <section id="portal-archives" class="section" data-archive-filter aria-labelledby="pa-title">
+    <div class="section-head">
+      <div>
+        <span class="prod-kicker" data-level="red">ER-08 独立急诊档案库 · 共 12 页</span>
+        <h2 id="pa-title" style="margin-top:10px">钓鱼签名拆解门户：全部 12 个深度实体急诊专页</h2>
+        <p>每个独立专页均内置对应场景的症状诊断表、预填参数交互急诊器、可执行处方、专属 FAQ 与主站安全执行入口。</p>
+      </div>
+      <a class="btn btn-secondary" href="/directory/#scamsniffer-permit">全站档案总库 →</a>
+    </div>
+    <div class="portal-search-row" style="margin-bottom:12px">
+      <label class="skip" for="af-input">在本科室档案中筛选</label>
+      <input id="af-input" data-af-input type="search" placeholder="在 12 份本科室档案中筛选关键词、报错码或合约…">
+      <label class="skip" for="af-level">按风险等级筛选</label>
+      <select id="af-level" data-af-level>
+        <option value="all">全部风险等级</option>
+        <option value="red">红警 · 立即止损</option>
+        <option value="orange">橙警 · 需要处理</option>
+        <option value="yellow">黄标 · 排错/观察</option>
+        <option value="green">绿标 · 安全/基准</option>
+      </select>
+    </div>
+    <p class="status" data-af-status role="status" aria-live="polite" style="margin-top:0">当前显示 12 / 12 份本科室独立急诊档案</p>
+    <ul class="archive-grid">
+      <li class="archive-item" data-af-item data-af-level="red" data-af-hay="EIP-2612 Permit 离线签名盗币（0 Gas 拿走无限授权）拆解与急救 EIP-2612 Permit 钓鱼 primaryType: &#x27;Permit&#x27; · owner / spender / value: MAX_UINT256 / deadline EIP-2612 Permit 离线签名 0 Gas 盗币 ScamSniffer EIP-2612 Permit 是链上最常见的“0 Gas 钓鱼盗币”工具：你以为只是点了个免费签字登录网站，实际却在 EIP-712 报文里签下了 owner（你）、spender（黑客）、value（无限额）与 deadline（远期失效时间）。黑客拿到你的签名后自己花 Gas 替你提交上链，一瞬间完成授权并划光你的 USDC/DAI/支持 Permit 的代币！">
+        <a class="archive-card" data-level="red" href="/products/scamsniffer-permit/eip2612-permit/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#01</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">EIP-2612 Permit 钓鱼</h3>
+            <code style="margin-top:6px">primaryType: &#x27;Permit&#x27; · owner / spender / value: MAX_UINT256 / deadline</code>
+            <p style="margin-top:8px">EIP-2612 Permit 是链上最常见的“0 Gas 钓鱼盗币”工具：你以为只是点了个免费签字登录网站，实际却在 EIP-712 报文里签下了 own…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="Uniswap Permit2 批量盗币签名（PermitBatch / PermitTransferFrom）拆解 Permit2 批量盗币签名 primaryType: &#x27;PermitBatch&#x27; / &#x27;PermitWitnessTransferFrom&#x27; · 一次签走多种币 Permit2 PermitBatch 批量盗币 Uniswap 离线签名 比单币 Permit 更凶狠的是 Permit2 批量钓鱼签名（PermitBatch / PermitBatchTransferFrom）：只要你过去在 Uniswap 等 DEX 给过 Permit2 合约（0x000000000022D473...）多个币种的授权，黑客只需骗你签【一条】PermitBatch 离线报文，就能在 1 笔交易里把你钱包里的 USDT、USDC、WETH、DAI 全部一网打尽！">
+        <a class="archive-card" data-level="red" href="/products/scamsniffer-permit/uniswap-permit2-batch/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#02</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">Permit2 批量盗币签名</h3>
+            <code style="margin-top:6px">primaryType: &#x27;PermitBatch&#x27; / &#x27;PermitWitnessTransferFrom&#x27; · 一次签走多种币</code>
+            <p style="margin-top:8px">比单币 Permit 更凶狠的是 Permit2 批量钓鱼签名（PermitBatch / PermitBatchTransferFrom）：只要你过去在 …</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="EIP-7702 恶意账户委派签名（chainId=0 跨全链重放劫持）拆解 EIP-7702 委派签名拆解 EIP-7702 Authorization · { chain_id: 0, address: &lt;drainer&gt;, nonce } EIP-7702 chainId=0 跨链重放 账户委派 0xef0100 EIP-7702 钓鱼签名是近年来杀伤力最大的链上盗币手段：只要你在可疑网站签下一条 EIP-7702 授权（尤其当字段 chain_id = 0 时），黑客就能在【全部支持 7702 的 EVM 公链】上同时重放，把你的普通钱包直接变成黑客的智能代理账户，不仅瞬间抽干所有代币与原生 Gas，连以后新转进来的钱也会永久被自动截胡！">
+        <a class="archive-card" data-level="red" href="/products/scamsniffer-permit/eip7702-authorization/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#03</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">EIP-7702 委派签名拆解</h3>
+            <code style="margin-top:6px">EIP-7702 Authorization · { chain_id: 0, address: &lt;drainer&gt;, nonce }</code>
+            <p style="margin-top:8px">EIP-7702 钓鱼签名是近年来杀伤力最大的链上盗币手段：只要你在可疑网站签下一条 EIP-7702 授权（尤其当字段 chain_id = 0 时），黑…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="eth_sign 原始哈希盲签陷阱（签完即可伪造任意交易）拆解与防御 eth_sign 盲签陷阱 eth_sign(address, 32-byte raw hash) · 无前缀裸哈希签名 eth_sign 盲签 原始哈希 盗币 最高危签名 eth_sign 是 Web3 历史上最危险的遗留签名接口：它不加任何人类可读前缀，直接让你对一串 32 字节（0x 开头 66 位）看不懂的乱码哈希做裸签名——而黑客背后可以把一笔“把你全部资产转给黑客”的真实交易哈希塞进那串乱码里！现代钱包已默认禁用它，凡提示你去设置里“手动开启 eth_sign”的网站 100% 是骗子！">
+        <a class="archive-card" data-level="red" href="/products/scamsniffer-permit/eth-sign-blind/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#04</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">eth_sign 盲签陷阱</h3>
+            <code style="margin-top:6px">eth_sign(address, 32-byte raw hash) · 无前缀裸哈希签名</code>
+            <p style="margin-top:8px">eth_sign 是 Web3 历史上最危险的遗留签名接口：它不加任何人类可读前缀，直接让你对一串 32 字节（0x 开头 66 位）看不懂的乱码哈希做裸签…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="Seaport 零元购钓鱼挂单（把高价 NFT 0 元卖给黑客）报文拆解 Seaport 零元购钓鱼单 primaryType: &#x27;OrderComponents&#x27; · offer=你的NFT / consideration=0 ETH Seaport 零元购 NFT 被盗 OrderComponents OpenSea 如果你曾经在 OpenSea 上架过 NFT（因此钱包对 OpenSea Conduit 保持着 setApprovalForAll 权限），黑客只需在钓鱼网站伪装一个“领空投/验证持仓”的离线签名弹窗——里面实际是一张 Seaport 卖单（OrderComponents）：offer 填你钱包里所有蓝筹 NFT，consideration（你的回款）却填 0 或极微小金额。一签确认，黑客 0 元秒买走你全套 NFT！">
+        <a class="archive-card" data-level="red" href="/products/scamsniffer-permit/seaport-zero-order/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#05</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">Seaport 零元购钓鱼单</h3>
+            <code style="margin-top:6px">primaryType: &#x27;OrderComponents&#x27; · offer=你的NFT / consideration=0 ETH</code>
+            <p style="margin-top:8px">如果你曾经在 OpenSea 上架过 NFT（因此钱包对 OpenSea Conduit 保持着 setApprovalForAll 权限），黑客只需在钓鱼…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="increaseAllowance 绕过钱包风控告警（变相无限授权）陷阱拆解 increaseAllowance 伪装陷阱 increaseAllowance(address spender, uint256 addedValue) · 0x39509351 increaseAllowance 0x39509351 绕过告警 伪装授权 Drainer 许多手机钱包对标准 approve()（0x095ea7b3）做了醒目的红色无限授权提示，于是 Drainer 钓鱼团伙改用 OpenZeppelin 代币自带的 increaseAllowance()（0x39509351）或 increaseApproval() 来绕过旧版钱包的 UI 告警！在部分旧钱包里它只显示模糊的“合约交互”，实则和无限授权完全等价！">
+        <a class="archive-card" data-level="red" href="/products/scamsniffer-permit/increaseallowance-trap/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#06</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">increaseAllowance 伪装陷阱</h3>
+            <code style="margin-top:6px">increaseAllowance(address spender, uint256 addedValue) · 0x39509351</code>
+            <p style="margin-top:8px">许多手机钱包对标准 approve()（0x095ea7b3）做了醒目的红色无限授权提示，于是 Drainer 钓鱼团伙改用 OpenZeppelin 代币…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="Blur Bulk Bid / SetApprovalForAll 批量扫走全套 NFT 钓鱼拆解 Blur / NFT 批量钓鱼签名 Blur Root / ExecutionDelegate · 默克尔树 Root 一次性签名打包多套 NFT Blur 钓鱼 NFT 批量盗币 Merkle Root SetApprovalForAll ScamSniffer Blur 市场的批量挂单协议使用单个 32 字节默克尔树根（root）来压缩几十张 NFT 订单——骗子疯狂滥用这一特性：钱包里只显示一串看不出具体内容的人类不可读 root 哈希，实际上树叶里把你钱包所有授权过 Blur ExecutionDelegate 的蓝筹 NFT 全部 0 元打包卖给了黑客！">
+        <a class="archive-card" data-level="red" href="/products/scamsniffer-permit/setapprovalforall-blur/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#07</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">Blur / NFT 批量钓鱼签名</h3>
+            <code style="margin-top:6px">Blur Root / ExecutionDelegate · 默克尔树 Root 一次性签名打包多套 NFT</code>
+            <p style="margin-top:8px">Blur 市场的批量挂单协议使用单个 32 字节默克尔树根（root）来压缩几十张 NFT 订单——骗子疯狂滥用这一特性：钱包里只显示一串看不出具体内容的人…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="伪装“Claim / SecurityUpdate / Verify”的合约盗币交易与签名拆解 假 Claim / 安全升级伪装 claim() / securityUpdate() / claimRewards() · 伪装成良性函数名盗原生币 假 Claim SecurityUpdate 盗走原生币 伪装函数 钓鱼 钓鱼团伙专门部署带有好听名字的恶意合约：函数名就叫 claim()、claimAirdrop() 或 securityUpdate()，让你在钱包弹窗里看着特别像正常领奖——但关键在于它顺手把你钱包里全部原生 Gas 币（ETH / gasDAI / BNB / POL）填进了交易的 Value 转出金额栏里！点确认的瞬间，你不是在领奖，而是在把自己的全部主币拱手送给黑客合约！">
+        <a class="archive-card" data-level="red" href="/products/scamsniffer-permit/fake-claim-signature/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#08</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">假 Claim / 安全升级伪装</h3>
+            <code style="margin-top:6px">claim() / securityUpdate() / claimRewards() · 伪装成良性函数名盗原生币</code>
+            <p style="margin-top:8px">钓鱼团伙专门部署带有好听名字的恶意合约：函数名就叫 claim()、claimAirdrop() 或 securityUpdate()，让你在钱包弹窗里看着…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="假 RPC 节点欺骗（Fake RPC 伪造假余额、篡改模拟预览与抢跑）拆解 假 RPC 节点欺骗拆解 Malicious Custom RPC · 返回伪造 balanceOf / 掩盖真实交易模拟 假 RPC 恶意节点 假余额 Anubis 官方 RPC 防骗 “把你的钱包自定义 RPC 改成我发给你的这个专属加速节点，马上就能看到空投到账！”——这是高阶节点层钓鱼！恶意 RPC 节点可以随心所欲伪造你钱包界面显示的余额（让你以为真收到了 10 万 U），甚至在你发交易前伪造虚假的“交易安全模拟”，暗中诱导你把真钱打给骗子。任何公链 RPC 必须坚持官方优先！">
+        <a class="archive-card" data-level="red" href="/products/scamsniffer-permit/fake-rpc-node-phish/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#09</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">假 RPC 节点欺骗拆解</h3>
+            <code style="margin-top:6px">Malicious Custom RPC · 返回伪造 balanceOf / 掩盖真实交易模拟</code>
+            <p style="margin-top:8px">“把你的钱包自定义 RPC 改成我发给你的这个专属加速节点，马上就能看到空投到账！”——这是高阶节点层钓鱼！恶意 RPC 节点可以随心所欲伪造你钱包界面显示…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="0 U 转账地址投毒（Address Poisoning / 首尾雷同假记录陷阱）识别 0 额转账地址投毒 0 Value TransferFrom Poisoning · 交易历史插入首尾 4 位相同黑客地址 地址投毒 0 U 转账 首尾相同 历史记录复制 防骗 地址投毒（Address Poisoning）不需要任何漏洞或授权：黑客 24 小时盯住链上大额转账，一旦看见你向朋友/交易所 0x71C7...8976F 转了一笔钱，黑客瞬间用显卡算出一个首尾一模一样的假地址 0x71C7...8976F（中间字符完全不同！），并伪造一笔 0 U 转账或极小额假币转账塞进你的交易记录顶部。等你下次图省事从历史记录复制地址转账时，巨款直接进了黑客口袋！">
+        <a class="archive-card" data-level="orange" href="/products/scamsniffer-permit/address-poisoning-0tx/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#10</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">0 额转账地址投毒</h3>
+            <code style="margin-top:6px">0 Value TransferFrom Poisoning · 交易历史插入首尾 4 位相同黑客地址</code>
+            <p style="margin-top:8px">地址投毒（Address Poisoning）不需要任何漏洞或授权：黑客 24 小时盯住链上大额转账，一旦看见你向朋友/交易所 0x71C7...8976F…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="同形异义假域名钓鱼（Punycode / 字母替身假官网）识别指南 同形异义假域名识别 Homoglyph / Punycode xn-- · rn 冒充 m · 西里尔字母 а/е 冒充英文 同形异义域名 Punycode 假官网 钓鱼链接 字母替身 钓鱼团伙经常注册与正规站点肉眼几乎无法分辨的假域名：用字母 r+n 拼成 m、用数字 1 或大写 I 冒充小写 l（例如把 ailgns.dev 伪装成 aiIgns.dev 或 a1lgns.dev），甚至使用西里尔/希腊字母（浏览器底层显示为 xn-- 开头的 Punycode）。只要把可疑 URL 贴进下方透视仪，非 ASCII 字符与高仿拼写一秒原形毕露！">
+        <a class="archive-card" data-level="red" href="/products/scamsniffer-permit/homoglyph-domain-phish/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#11</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">同形异义假域名识别</h3>
+            <code style="margin-top:6px">Homoglyph / Punycode xn-- · rn 冒充 m · 西里尔字母 а/е 冒充英文</code>
+            <p style="margin-top:8px">钓鱼团伙经常注册与正规站点肉眼几乎无法分辨的假域名：用字母 r+n 拼成 m、用数字 1 或大写 I 冒充小写 l（例如把 ailgns.dev 伪装成 a…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="搜索引擎假广告陷阱（假官网/假钱包置顶竞价诈骗）识别与止损 搜索广告假官网陷阱 Sponsored Search Ad Phishing · 假 Revoke / 假 Uniswap / 假钱包置顶广告 谷歌假广告 搜索广告钓鱼 假 Revoke 假官网 赞助链接 链上大量老手翻车，就是因为习惯在 Google、Bing 或百度直接搜“Revoke”“Uniswap”“MetaMask”“Anubis”，顺手点了排在最顶上带“广告 / Sponsored”标签的链接！黑客每天重金投放钓鱼竞价广告，页面像素级复刻真网站，一连钱包立刻弹 Drainer 盗币签名或直接骗走助记词！">
+        <a class="archive-card" data-level="red" href="/products/scamsniffer-permit/fake-google-ad-wallet/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#12</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">搜索广告假官网陷阱</h3>
+            <code style="margin-top:6px">Sponsored Search Ad Phishing · 假 Revoke / 假 Uniswap / 假钱包置顶广告</code>
+            <p style="margin-top:8px">链上大量老手翻车，就是因为习惯在 Google、Bing 或百度直接搜“Revoke”“Uniswap”“MetaMask”“Anubis”，顺手点了排在最…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <!-- PORTAL_ARCHIVE_END -->
 
   <section class="rx-banner" aria-labelledby="sig-rx-title">
     <h2 id="sig-rx-title">处方：怀疑已误签 EIP-7702 或离线授权？立刻核查链上状态</h2>

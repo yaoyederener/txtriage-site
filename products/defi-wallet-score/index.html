@@ -34,7 +34,11 @@
       "isAccessibleForFree": true,
       "dateModified": "2027-01-02",
       "description": "对标 De.Fi Scanner 的纯浏览器只读钱包安全体检工具：通过 Anubis 官方优先 RPC 检测 0xef0100 EIP-7702 委托状态、gasDAI 余额与 Nonce，并结合 8 项安全习惯打分。",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
     },
     {
       "@type": "FAQPage",
@@ -44,45 +48,142 @@
         {
           "@type": "Question",
           "name": "eth_getCode 返回 0xef0100 开头代表什么？",
-          "acceptedAnswer": { "@type": "Answer", "text": "以 0xef0100 开头代表该普通钱包（EOA）当前设置了 EIP-7702 账户委托，后面紧跟的 20 字节就是受托合约地址。如果是正规智能钱包主动开启则需核对官方地址；如果完全陌生且伴随 Gas 秒被转走，极可能已被恶意 Sweeper 劫持。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "以 0xef0100 开头代表该普通钱包（EOA）当前设置了 EIP-7702 账户委托，后面紧跟的 20 字节就是受托合约地址。如果是正规智能钱包主动开启则需核对官方地址；如果完全陌生且伴随 Gas 秒被转走，极可能已被恶意 Sweeper 劫持。"
+          }
         },
         {
           "@type": "Question",
           "name": "只输入公开的 0x 地址做钱包体检安全吗？",
-          "acceptedAnswer": { "@type": "Answer", "text": "安全。0x 公开地址就像银行卡账号，仅用于向官方 RPC 节点发起只读查询（eth_getCode / eth_getBalance / eth_getTransactionCount），不需要连接钱包签名，也绝不会索要助记词或私钥。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "安全。0x 公开地址就像银行卡账号，仅用于向官方 RPC 节点发起只读查询（eth_getCode / eth_getBalance / eth_getTransactionCount），不需要连接钱包签名，也绝不会索要助记词或私钥。"
+          }
         },
         {
           "@type": "Question",
           "name": "多久应该给常用交互钱包做一次全面体检？",
-          "acceptedAnswer": { "@type": "Answer", "text": "建议至少每 30 天或在参与任何新链空投、陌生 DApp 交互后，复查一次 EIP-7702 委托状态并清理闲置的无限额代币授权，大额资产始终存放在与日常交互隔离的冷钱包中。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "建议至少每 30 天或在参与任何新链空投、陌生 DApp 交互后，复查一次 EIP-7702 委托状态并清理闲置的无限额代币授权，大额资产始终存放在与日常交互隔离的冷钱包中。"
+          }
         }
       ]
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
-        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
-        { "@type": "ListItem", "position": 3, "name": "ER-09 钱包综合安全体检", "item": "https://txtriage.org/products/defi-wallet-score/" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全与排错工具",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-09 钱包综合安全体检",
+          "item": "https://txtriage.org/products/defi-wallet-score/"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://txtriage.org/products/defi-wallet-score/#entity-list",
+      "name": "ER-09 钱包体检与防盗门户实体急诊档案库",
+      "numberOfItems": 10,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "EIP-7702 账户代码只读巡检方案（0xef0100 委托定期体检）",
+          "url": "https://txtriage.org/products/defi-wallet-score/eip7702-code-check/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "热/冷隔离与一次性“炮灰交互钱包（Burner Wallet）”分层方案",
+          "url": "https://txtriage.org/products/defi-wallet-score/burner-wallet-setup/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "硬件冷钱包部署与“真冷仓”操作规范（防供应链与盲签）",
+          "url": "https://txtriage.org/products/defi-wallet-score/hardware-cold-storage/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "桌面浏览器专库隔离方案（防恶意插件、Cookie 劫持与多钱包冲突）",
+          "url": "https://txtriage.org/products/defi-wallet-score/browser-isolation/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "手机钱包防盗加固清单（安卓/iOS 权限收紧与 WebView 防坑指南）",
+          "url": "https://txtriage.org/products/defi-wallet-score/mobile-wallet-hardening/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "个人/团队大额资产 2/3 多签金库（Safe Multisig）搭建防护方案",
+          "url": "https://txtriage.org/products/defi-wallet-score/multisig-personal-vault/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "钱包授权卫生周期管理方案（按需限额 + 月度清零 + 零留痕）",
+          "url": "https://txtriage.org/products/defi-wallet-score/allowance-hygiene/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "DNS 劫持与前端供应链投毒防御方案（防真官网被黑弹假签名）",
+          "url": "https://txtriage.org/products/defi-wallet-score/dns-phishing-shield/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "交易所 API Key 与自动化交易机器人密钥防盗加固规范",
+          "url": "https://txtriage.org/products/defi-wallet-score/api-key-security/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "助记词物理防火防潮钢板备份与防泄密传承方案",
+          "url": "https://txtriage.org/products/defi-wallet-score/backup-steel-seed/"
+        }
       ]
     }
   ]
 }
 </script>
 <script type="module" src="/products/tools.js"></script>
+<script type="module" src="/portal-search.js"></script>
 </head>
 <body>
 <a class="skip" href="#tool-main">跳到钱包安全体检台</a>
 
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
     <nav class="site-nav" aria-label="主导航">
       <a href="/">首页分诊</a>
-      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
       <a href="/#rpc">连接体检</a>
-      <a href="/#cases">常见病例</a>
-      <a href="/#faq">问答</a>
+      <a href="/glossary/">安全术语</a>
     </nav>
   </div>
 </header>
@@ -136,6 +237,165 @@
       <article id="ws-result" class="tool-result"></article>
     </div>
   </section>
+
+  <!-- PORTAL_ARCHIVE_START -->
+  <section id="portal-archives" class="section" data-archive-filter aria-labelledby="pa-title">
+    <div class="section-head">
+      <div>
+        <span class="prod-kicker" data-level="green">ER-09 独立急诊档案库 · 共 10 页</span>
+        <h2 id="pa-title" style="margin-top:10px">钱包体检与防盗门户：全部 10 个深度实体急诊专页</h2>
+        <p>每个独立专页均内置对应场景的症状诊断表、预填参数交互急诊器、可执行处方、专属 FAQ 与主站安全执行入口。</p>
+      </div>
+      <a class="btn btn-secondary" href="/directory/#defi-wallet-score">全站档案总库 →</a>
+    </div>
+    <div class="portal-search-row" style="margin-bottom:12px">
+      <label class="skip" for="af-input">在本科室档案中筛选</label>
+      <input id="af-input" data-af-input type="search" placeholder="在 10 份本科室档案中筛选关键词、报错码或合约…">
+      <label class="skip" for="af-level">按风险等级筛选</label>
+      <select id="af-level" data-af-level>
+        <option value="all">全部风险等级</option>
+        <option value="red">红警 · 立即止损</option>
+        <option value="orange">橙警 · 需要处理</option>
+        <option value="yellow">黄标 · 排错/观察</option>
+        <option value="green">绿标 · 安全/基准</option>
+      </select>
+    </div>
+    <p class="status" data-af-status role="status" aria-live="polite" style="margin-top:0">当前显示 10 / 10 份本科室独立急诊档案</p>
+    <ul class="archive-grid">
+      <li class="archive-item" data-af-item data-af-level="red" data-af-hay="EIP-7702 账户代码只读巡检方案（0xef0100 委托定期体检） EIP-7702 代码只读巡检 eth_getCode(addr) == &#x27;0x&#x27; · Anubis 官方优先 RPC 一键核验 EIP-7702 体检 0xef0100 eth_getCode Anubis 6714 只读探针 自以太坊与 EVM 链引入 EIP-7702 后，普通钱包（EOA）也可能被恶意绑定合约委托代码（链上 eth_getCode 变为 0xef0100 + 20 字节受托合约地址）。每月用公开地址做一次零签名 eth_getCode 只读巡检，只要返回严格为 0x 即说明账户代码 100% 干净。">
+        <a class="archive-card" data-level="red" href="/products/defi-wallet-score/eip7702-code-check/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#01</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">EIP-7702 代码只读巡检</h3>
+            <code style="margin-top:6px">eth_getCode(addr) == &#x27;0x&#x27; · Anubis 官方优先 RPC 一键核验</code>
+            <p style="margin-top:8px">自以太坊与 EVM 链引入 EIP-7702 后，普通钱包（EOA）也可能被恶意绑定合约委托代码（链上 eth_getCode 变为 0xef0100 + …</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="green" data-af-hay="热/冷隔离与一次性“炮灰交互钱包（Burner Wallet）”分层方案 炮灰交互钱包隔离方案 Vault (零交互冷仓) → Mid (日常热钱包) → Burner (空投/新盘专用小号) 炮灰钱包 Burner Wallet 冷热隔离 资金分层 防盗架构 链上最高性价比的防盗架构不是记住 1000 种骗局，而是“三层资金物理隔离”：大额储蓄锁在从不连任何 DApp 的金库冷钱包（Vault）；日常交易走中额热钱包；领空投、冲土狗新盘、试新网站一律用只放少量 Gas 的独立助记词“炮灰钱包（Burner）”。哪怕炮灰号 100% 中招，你的主资产照样分毫未损！">
+        <a class="archive-card" data-level="green" href="/products/defi-wallet-score/burner-wallet-setup/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#02</span>
+              <span class="lv-badge" data-level="green">绿标 · 安全/基准</span>
+            </div>
+            <h3 style="margin-top:10px">炮灰交互钱包隔离方案</h3>
+            <code style="margin-top:6px">Vault (零交互冷仓) → Mid (日常热钱包) → Burner (空投/新盘专用小号)</code>
+            <p style="margin-top:8px">链上最高性价比的防盗架构不是记住 1000 种骗局，而是“三层资金物理隔离”：大额储蓄锁在从不连任何 DApp 的金库冷钱包（Vault）；日常交易走中额热…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="green" data-af-hay="硬件冷钱包部署与“真冷仓”操作规范（防供应链与盲签） 硬件冷钱包安全方案 Hardware Signer · 私钥永不触网 + 实体屏幕逐字核对收款地址 硬件钱包 冷钱包 Ledger Trezor OneKey 私钥离线 当链上资产超过你无法承受损失的阈值（通常建议 $5,000–$10,000 以上），配置一台主流开源/品牌硬件冷钱包是必经之路。硬件钱包的核心价值在于私钥在独立安全芯片内永不触网，哪怕电脑已经中满木马，黑客也无法偷走私钥——前提是你从官方渠道购买、离线自建助记词，并在硬件实体小屏上逐字核对每一笔交易！">
+        <a class="archive-card" data-level="green" href="/products/defi-wallet-score/hardware-cold-storage/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#03</span>
+              <span class="lv-badge" data-level="green">绿标 · 安全/基准</span>
+            </div>
+            <h3 style="margin-top:10px">硬件冷钱包安全方案</h3>
+            <code style="margin-top:6px">Hardware Signer · 私钥永不触网 + 实体屏幕逐字核对收款地址</code>
+            <p style="margin-top:8px">当链上资产超过你无法承受损失的阈值（通常建议 $5,000–$10,000 以上），配置一台主流开源/品牌硬件冷钱包是必经之路。硬件钱包的核心价值在于私钥在…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="green" data-af-hay="桌面浏览器专库隔离方案（防恶意插件、Cookie 劫持与多钱包冲突） 浏览器专用隔离方案 Dedicated Chrome Profile · 零多余插件 + 仅装单一钱包 + 书签白名单 浏览器隔离 Chrome Profile 防恶意扩展 窗口防冲突 Web3 安全 日常看视频、下素材、装了一堆翻译/查价/比价插件的浏览器是链上大忌——只需任意一个免费插件被黑客收购推送恶意更新，就能直接读取剪贴板、篡改 DApp 网页 DOM、甚至诱导假签名！最简单有效的防御：为加密资产单独新建一个纯净 Chrome/Brave Profile，除 1 个官方钱包外不装任何无关扩展。">
+        <a class="archive-card" data-level="green" href="/products/defi-wallet-score/browser-isolation/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#04</span>
+              <span class="lv-badge" data-level="green">绿标 · 安全/基准</span>
+            </div>
+            <h3 style="margin-top:10px">浏览器专用隔离方案</h3>
+            <code style="margin-top:6px">Dedicated Chrome Profile · 零多余插件 + 仅装单一钱包 + 书签白名单</code>
+            <p style="margin-top:8px">日常看视频、下素材、装了一堆翻译/查价/比价插件的浏览器是链上大忌——只需任意一个免费插件被黑客收购推送恶意更新，就能直接读取剪贴板、篡改 DApp 网页 …</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="green" data-af-hay="手机钱包防盗加固清单（安卓/iOS 权限收紧与 WebView 防坑指南） 手机钱包防盗加固 Mobile Hardening · 官方商店正版校验 + 禁剪贴板/相册权限 + 防假安装包 手机钱包安全 安卓防盗 iOS 钱包 相册 OCR 木马 权限收紧 超过一半的个人被盗发生在手机端：装了假安装包、把助记词截屏留在相册被其他 App 读取、给陌生小游戏开了无障碍辅助权限、或在钱包内置浏览器点开了群里的钓鱼链接。这份 6 步加固清单帮你 5 分钟把手机钱包安全度拉满。">
+        <a class="archive-card" data-level="green" href="/products/defi-wallet-score/mobile-wallet-hardening/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#05</span>
+              <span class="lv-badge" data-level="green">绿标 · 安全/基准</span>
+            </div>
+            <h3 style="margin-top:10px">手机钱包防盗加固</h3>
+            <code style="margin-top:6px">Mobile Hardening · 官方商店正版校验 + 禁剪贴板/相册权限 + 防假安装包</code>
+            <p style="margin-top:8px">超过一半的个人被盗发生在手机端：装了假安装包、把助记词截屏留在相册被其他 App 读取、给陌生小游戏开了无障碍辅助权限、或在钱包内置浏览器点开了群里的钓鱼链…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="green" data-af-hay="个人/团队大额资产 2/3 多签金库（Safe Multisig）搭建防护方案 个人多签金库防护方案 2-of-3 Personal Vault · 任意单把私钥泄露或丢失均 0 资产损失 个人多签 2/3 金库 Safe 防单点故障 大额存储 普通单私钥钱包（哪怕是硬件钱包）都存在致命的“单点故障”：一旦助记词被火灾烧毁就永久找不回，一旦被盗窃或胁迫交出就一夜清零。使用 2/3 多签金库（3 把独立硬件/隔离密钥，动钱需任意 2 把联合签名），既能防任意 1 把被黑客盗走，又能防任意 1 把遗失损坏，是高净值资产与项目金库的黄金标配！">
+        <a class="archive-card" data-level="green" href="/products/defi-wallet-score/multisig-personal-vault/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#06</span>
+              <span class="lv-badge" data-level="green">绿标 · 安全/基准</span>
+            </div>
+            <h3 style="margin-top:10px">个人多签金库防护方案</h3>
+            <code style="margin-top:6px">2-of-3 Personal Vault · 任意单把私钥泄露或丢失均 0 资产损失</code>
+            <p style="margin-top:8px">普通单私钥钱包（哪怕是硬件钱包）都存在致命的“单点故障”：一旦助记词被火灾烧毁就永久找不回，一旦被盗窃或胁迫交出就一夜清零。使用 2/3 多签金库（3 把独…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="钱包授权卫生周期管理方案（按需限额 + 月度清零 + 零留痕） 授权卫生周期管理 Least Privilege Approval · Exact Amount Only + Monthly Revoke Routine 授权卫生 最小权限 按需授权 月度撤权 Allowance “去年用过的老 DEX 突然爆漏洞，今年账户里的 U 瞬间没了”——这种惨剧 100% 源自糟糕的授权卫生。坚持三条极简铁律即可彻底免疫历史协议爆雷：1. 每次 Approve 手动改精确数额、拒绝默认无限额；2. 交易结束或项目停用立刻归零；3. 每月 1 号固定去 ailgns.dev/#/revoke 体检清理。">
+        <a class="archive-card" data-level="yellow" href="/products/defi-wallet-score/allowance-hygiene/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#07</span>
+              <span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span>
+            </div>
+            <h3 style="margin-top:10px">授权卫生周期管理</h3>
+            <code style="margin-top:6px">Least Privilege Approval · Exact Amount Only + Monthly Revoke Routine</code>
+            <p style="margin-top:8px">“去年用过的老 DEX 突然爆漏洞，今年账户里的 U 瞬间没了”——这种惨剧 100% 源自糟糕的授权卫生。坚持三条极简铁律即可彻底免疫历史协议爆雷：1. …</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="DNS 劫持与前端供应链投毒防御方案（防真官网被黑弹假签名） DNS 与前端劫持防御 DNS Hijack / Compromised Frontend Shield · 交易模拟 + Calldata 复核 DNS 劫持 前端被黑 供应链攻击 交易模拟 防钓鱼 哪怕你从正版书签访问一个知名度极高的官网，它仍可能遭遇域名商 DNS 劫持或 CDN 脚本投毒（历史上多家顶级 DeFi 前端均发生过），在真域名下突然给你弹出一条盗币 Drainer 签名！破局之道在于“绝不盲信前端 UI”：强制开启钱包交易模拟预览 + 大额交互前核对目标合约地址与 Calldata。">
+        <a class="archive-card" data-level="orange" href="/products/defi-wallet-score/dns-phishing-shield/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#08</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">DNS 与前端劫持防御</h3>
+            <code style="margin-top:6px">DNS Hijack / Compromised Frontend Shield · 交易模拟 + Calldata 复核</code>
+            <p style="margin-top:8px">哪怕你从正版书签访问一个知名度极高的官网，它仍可能遭遇域名商 DNS 劫持或 CDN 脚本投毒（历史上多家顶级 DeFi 前端均发生过），在真域名下突然给你…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="交易所 API Key 与自动化交易机器人密钥防盗加固规范 交易所 API Key 加固 CEX API Key Hardening · 禁提币权限 + 绑定固定 IP + 禁用杠杆对敲风险 API Key 交易所安全 禁提币权限 IP 白名单 量化防盗 许多加密用户同时使用量化网格、跟单机器人或第三方记账工具。一旦泄露的交易所 API Key 开了提币权限——或者哪怕没开提币权限，黑客照样能用你的“现货交易权限”去拉盘垃圾小币种对敲把你账户里的 USDT 瞬间洗走！牢记 API 最小权限四条红线，保住交易所与链上双端资产。">
+        <a class="archive-card" data-level="orange" href="/products/defi-wallet-score/api-key-security/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#09</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">交易所 API Key 加固</h3>
+            <code style="margin-top:6px">CEX API Key Hardening · 禁提币权限 + 绑定固定 IP + 禁用杠杆对敲风险</code>
+            <p style="margin-top:8px">许多加密用户同时使用量化网格、跟单机器人或第三方记账工具。一旦泄露的交易所 API Key 开了提币权限——或者哪怕没开提币权限，黑客照样能用你的“现货交易…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="green" data-af-hay="助记词物理防火防潮钢板备份与防泄密传承方案 助记词钢板备份方案 Offline Steel Seed Backup · 防火防水防腐蚀 + 零联网零拍照 助记词备份 钛钢板 物理备份 防火防潮 资产传承 普通手写纸条怕火灾、泡水、受潮褪色和误扔；存电脑/手机/微信/云盘又随时面临木马和云端泄露。真正稳健的长期备份方案是“永不触网的 304 不锈钢/钛合金助记词钢板”——离线手工敲字，配合独立保管或 2/3 多签分存，兼顾防火防潮、防单点遗失与零黑客攻击面。">
+        <a class="archive-card" data-level="green" href="/products/defi-wallet-score/backup-steel-seed/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#10</span>
+              <span class="lv-badge" data-level="green">绿标 · 安全/基准</span>
+            </div>
+            <h3 style="margin-top:10px">助记词钢板备份方案</h3>
+            <code style="margin-top:6px">Offline Steel Seed Backup · 防火防水防腐蚀 + 零联网零拍照</code>
+            <p style="margin-top:8px">普通手写纸条怕火灾、泡水、受潮褪色和误扔；存电脑/手机/微信/云盘又随时面临木马和云端泄露。真正稳健的长期备份方案是“永不触网的 304 不锈钢/钛合金助记…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <!-- PORTAL_ARCHIVE_END -->
 
   <section class="rx-banner" aria-labelledby="ws-rx-title">
     <h2 id="ws-rx-title">处方：按月清理旧授权，确保钱包长期处于 S/A 安全等级</h2>

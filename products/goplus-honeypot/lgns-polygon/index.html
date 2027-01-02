@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polygon 链 LGNS（9 位精度）与 gLGNS 销毁网关合约体检档案 | ER-04 TxTriage 链上急诊室</title>
+<meta name="description" content="Polygon（Chain ID 137）官方白名单 LGNS 合约为 0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01（9 位精度），配套 gLGNS 销毁入口合约为 0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24（单次最低 500 LGN">
+<link rel="canonical" href="https://txtriage.org/products/goplus-honeypot/lgns-polygon/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Polygon 链 LGNS（9 位精度）与 gLGNS 销毁网关合约体检档案 | TxTriage">
+<meta property="og:description" content="Polygon（Chain ID 137）官方白名单 LGNS 合约为 0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01（9 位精度），配套 gLGNS 销毁入口合约为 0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24（单次最低 500 LGN">
+<meta property="og:url" content="https://txtriage.org/products/goplus-honeypot/lgns-polygon/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="LGNS (Polygon 137) 档案 | TxTriage">
+<meta name="twitter:description" content="Polygon（Chain ID 137）官方白名单 LGNS 合约为 0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01（9 位精度），配套 gLGNS 销毁入口合约为 0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24（单次最低 500 LGN">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/goplus-honeypot/lgns-polygon/#app",
+      "name": "LGNS (Polygon 137) 档案 | TxTriage ER-04",
+      "url": "https://txtriage.org/products/goplus-honeypot/lgns-polygon/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "Polygon（Chain ID 137）官方白名单 LGNS 合约为 0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01（9 位精度），配套 gLGNS 销毁入口合约为 0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24（单次最低 500 LGNS，每日上限 84,000 LGNS，UTC 00:00 重置）。本页支持实时 GoPlus 接口体检。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/goplus-honeypot/lgns-polygon/#howto",
+      "name": "LGNS (Polygon 137) 档案 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "Polygon（Chain ID 137）官方白名单 LGNS 合约为 0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01（9 位精度），配套 gLGNS 销毁入口合约为 0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24（单次最低 500 LGNS，每日上限 84,000 LGNS，UTC 00:00 重置）。本页支持实时 GoPlus 接口体检。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "点击下方“实时体检”调用 GoPlus Polygon 公开接口检查 0xeB51...0F01 的实时合约指标。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "参与销毁前，务必核对钱包已切至 Polygon（137）且备足原生 POL Gas。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "执行 Approve 时，逐位核对 Spender 为官方销毁网关 0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "若曾给陌生网站授权过 Polygon LGNS，立即前往 ailgns.dev/#/revoke 切至 Polygon 撤销。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/goplus-honeypot/lgns-polygon/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "销毁网关每日 84,000 LGNS 额度具体是北京时间几点刷新？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UTC 00:00，对应北京时间每天早上 08:00 整点刷新。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "少于 500 LGNS 去调用销毁网关会发生什么？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "合约会直接回滚（execution reverted），你的 LGNS 不会扣除，但会白耗一笔 Polygon POL Gas。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Polygon LGNS 和 Anubis LGNS 可以直接钱包互转吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不能直接跨链普通转账！两条链彼此独立，跨链必须走正规官方跨链通道或对应兑换路径。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/goplus-honeypot/lgns-polygon/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-04 代币安全体检门户",
+          "item": "https://txtriage.org/products/goplus-honeypot/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "LGNS (Polygon 137) 档案",
+          "item": "https://txtriage.org/products/goplus-honeypot/lgns-polygon/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="lgns-polygon" data-portal="goplus-honeypot">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/goplus-honeypot/">ER-04 代币安全体检门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">LGNS (Polygon 137) 档案</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="green">ER-04 · 档案 #05 · 绿标 · 安全/基准</span>
+      <span class="prod-bench">对标 GoPlus Security (gopluslabs.io)</span>
+    </div>
+    <h1>Polygon 链 LGNS（9 位精度）与 gLGNS 销毁网关合约体检档案</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01 · 9 decimals · Polygon 137</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#LGNS</li><li>#Polygon 137</li><li>#9位精度</li><li>#销毁网关</li><li>#GoPlus</li></ul>
+    <div class="aeo-card" data-level="green">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>Polygon（Chain ID 137）官方白名单 LGNS 合约为 0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01（9 位精度），配套 gLGNS 销毁入口合约为 0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24（单次最低 500 LGNS，每日上限 84,000 LGNS，UTC 00:00 重置）。本页支持实时 GoPlus 接口体检。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Polygon LGNS 白名单</td><td>0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01（9 位精度）</td><td>切勿直接把该地址拿到 Anubis 链查找</td></tr><tr><td>官方销毁网关</td><td>0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24（Polygon 137）</td><td>最低 500 LGNS，每日 84,000 上限</td></tr><tr><td>销毁释放规则</td><td>账面按 1 LGNS = 1 DAI 计，在 Anubis 链以 gLGNS 600 天线性释放</td><td>账面价值不等于市价，不构成收益承诺</td></tr><tr><td>防钓鱼提醒</td><td>严防仿冒销毁网页把授权对象偷换成黑客地址</td><td>签名核对 Spender 尾号必须为 cdF24</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填合约地址实时安全体检（GoPlus / Anubis 官方 RPC）与防仿冒比对器</h2>
+      <span class="tool-mode">实时只读 + 逐位核对</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>点击下方“实时体检”调用 GoPlus Polygon 公开接口检查 0xeB51...0F01 的实时合约指标。</div></li><li><div>参与销毁前，务必核对钱包已切至 Polygon（137）且备足原生 POL Gas。</div></li><li><div>执行 Approve 时，逐位核对 Spender 为官方销毁网关 0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24。</div></li><li><div>若曾给陌生网站授权过 Polygon LGNS，立即前往 ailgns.dev/#/revoke 切至 Polygon 撤销。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果体检发现你误买了高危蜜罐、仿冒假币或曾向可疑代币路由点过授权，立即前往 ailgns.dev 授权撤销中心（#/revoke）把主流币授权全部归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">误碰高危仿冒代币？立即前往 ailgns.dev 撤销授权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/goplus-honeypot/">返回 ER-04 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>销毁网关每日 84,000 LGNS 额度具体是北京时间几点刷新？</summary><p>UTC 00:00，对应北京时间每天早上 08:00 整点刷新。</p></details><details><summary>少于 500 LGNS 去调用销毁网关会发生什么？</summary><p>合约会直接回滚（execution reverted），你的 LGNS 不会扣除，但会白耗一笔 Polygon POL Gas。</p></details><details><summary>Polygon LGNS 和 Anubis LGNS 可以直接钱包互转吗？</summary><p>不能直接跨链普通转账！两条链彼此独立，跨链必须走正规官方跨链通道或对应兑换路径。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-04 代币安全体检门户）</h2>
+        <p>继续排查本科室其余 14 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/goplus-honeypot/">查看全部 14 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="green" href="/products/goplus-honeypot/ailgns-anubis/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">AiLGNS (Anubis) 档案</h3>
+            <code style="margin-top:4px">0x256edb652db43e721ec6a12b6b51b6967d3bb8cb · 18 decimals · Anubis 6714</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/goplus-honeypot/glgns-anubis/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">gLGNS (2% 卖出税) 档案</h3>
+            <code style="margin-top:4px">0xf140a92C156e76F5A1d3D6f96284b250330F8F4c · 18 decimals · 2% Sell Tax</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="green" href="/products/goplus-honeypot/weth/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">WETH 官方基准档案</h3>
+            <code style="margin-top:4px">0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 · 18 decimals · 无管理员</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="green" href="/products/goplus-honeypot/lgns-anubis/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">LGNS (Anubis 6714) 档案</h3>
+            <code style="margin-top:4px">0x4D1D808a081FdAc440703b3765FC61f8028C06B8 · 9 decimals · Anubis 6714</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/tokensniffer-rug/"><strong>ER-07 跑路红绿灯门户</strong><span>对标 TokenSniffer (tokensniffer.com) · 共 10 份独立急诊档案</span></a></li><li><a href="/products/certik-contract-check/"><strong>ER-05 合约审计与权限门户</strong><span>对标 CertiK Skynet (skynet.certik.com) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "goplus-honeypot", "portal_code": "ER-04", "workbench": "honeypot", "slug": "lgns-polygon", "short_title": "LGNS (Polygon 137) 档案", "level": "green", "steps": ["点击下方“实时体检”调用 GoPlus Polygon 公开接口检查 0xeB51...0F01 的实时合约指标。", "参与销毁前，务必核对钱包已切至 Polygon（137）且备足原生 POL Gas。", "执行 Approve 时，逐位核对 Spender 为官方销毁网关 0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24。", "若曾给陌生网站授权过 Polygon LGNS，立即前往 ailgns.dev/#/revoke 切至 Polygon 撤销。"], "preset": {"chain": "137", "address": "0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01", "symbol": "LGNS (Polygon)", "decimals": 9, "buy_tax": "以链上为准", "sell_tax": "以链上为准", "honeypot": false, "risk_note": "Polygon 137 官方白名单 LGNS（9 位精度）；销毁网关仅认 0x0e2B...cdF24。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 代币安全体检门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

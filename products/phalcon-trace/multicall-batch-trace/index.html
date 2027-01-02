@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>multicall(bytes[]) 嵌套批量调用递归解剖模板（防夹带恶意子调用） | ER-10 TxTriage 链上急诊室</title>
+<meta name="description" content="Uniswap V3、聚合器与现代合约高频使用 multicall(bytes[])（选择器 0xac9650d8）把多条操作塞进同一笔交易打包执行。它既能省 Gas，也常被钓鱼前端用来“掩人耳目”——外层只看到无害的 multicall 字样，里面却夹带了无限授权或盗币转账！本页支持纯本地递归剥出每一条内部子调用">
+<link rel="canonical" href="https://txtriage.org/products/phalcon-trace/multicall-batch-trace/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="multicall(bytes[]) 嵌套批量调用递归解剖模板（防夹带恶意子调用） | TxTriage">
+<meta property="og:description" content="Uniswap V3、聚合器与现代合约高频使用 multicall(bytes[])（选择器 0xac9650d8）把多条操作塞进同一笔交易打包执行。它既能省 Gas，也常被钓鱼前端用来“掩人耳目”——外层只看到无害的 multicall 字样，里面却夹带了无限授权或盗币转账！本页支持纯本地递归剥出每一条内部子调用">
+<meta property="og:url" content="https://txtriage.org/products/phalcon-trace/multicall-batch-trace/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="multicall 递归调用解剖 | TxTriage">
+<meta name="twitter:description" content="Uniswap V3、聚合器与现代合约高频使用 multicall(bytes[])（选择器 0xac9650d8）把多条操作塞进同一笔交易打包执行。它既能省 Gas，也常被钓鱼前端用来“掩人耳目”——外层只看到无害的 multicall 字样，里面却夹带了无限授权或盗币转账！本页支持纯本地递归剥出每一条内部子调用">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/phalcon-trace/multicall-batch-trace/#app",
+      "name": "multicall 递归调用解剖 | TxTriage ER-10",
+      "url": "https://txtriage.org/products/phalcon-trace/multicall-batch-trace/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "Uniswap V3、聚合器与现代合约高频使用 multicall(bytes[])（选择器 0xac9650d8）把多条操作塞进同一笔交易打包执行。它既能省 Gas，也常被钓鱼前端用来“掩人耳目”——外层只看到无害的 multicall 字样，里面却夹带了无限授权或盗币转账！本页支持纯本地递归剥出每一条内部子调用。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/phalcon-trace/multicall-batch-trace/#howto",
+      "name": "multicall 递归调用解剖 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "Uniswap V3、聚合器与现代合约高频使用 multicall(bytes[])（选择器 0xac9650d8）把多条操作塞进同一笔交易打包执行。它既能省 Gas，也常被钓鱼前端用来“掩人耳目”——外层只看到无害的 multicall 字样，里面却夹带了无限授权或盗币转账！本页支持纯本地递归剥出每一条内部子调用。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "观察下方预填的双层嵌套 multicall 样本：解码器已自动拆出子调用 #1（高危无限授权）和子调用 #2（500 LGNS 转账）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "把你在钱包或区块浏览器遇到的复杂 0xac9650d8 长串粘贴覆盖，立即看清每一条隐藏子动作。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "一旦发现子调用中夹杂未知接收人或异常授权，立刻拒绝签名并去 ailgns.dev/#/scan 核验合约来源。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/phalcon-trace/multicall-batch-trace/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "正规 DEX（如 Uniswap Universal Router）为什么也经常用 multicall？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因为把“退还多余 ETH + 执行 Swap + 解包 WETH”合在 1 笔交易里原子执行，既少付基础 Gas，又能保证要么全部成功、要么一起回滚。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如果 multicall 里的第 2 条子调用失败了，第 1 条已经扣的币会退回来吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "标准 multicall 会整体 revert 回滚，第 1 条也会跟着撤销；但如果是 tryMulticall / aggregate3(allowFailure=true)，允许部分失败而保留其他子调用生效，审核时务必格外小心！"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么有的 multicall 里面还嵌了另一层 multicall？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "复杂聚合器经常多层路由嵌套，遇到极复杂真实交易可同步前往 ailgns.dev/#/scan 核对最终资产变动事件日志。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/phalcon-trace/multicall-batch-trace/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-10 Calldata 与资金流分析门户",
+          "item": "https://txtriage.org/products/phalcon-trace/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "multicall 递归调用解剖",
+          "item": "https://txtriage.org/products/phalcon-trace/multicall-batch-trace/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="multicall-batch-trace" data-portal="phalcon-trace">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/phalcon-trace/">ER-10 Calldata 与资金流分析门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">multicall 递归调用解剖</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-10 · 档案 #03 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 Phalcon / Blockscout (explorer.phalcon.xyz)</span>
+    </div>
+    <h1>multicall(bytes[]) 嵌套批量调用递归解剖模板（防夹带恶意子调用）</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：0xac9650d8 · multicall(bytes[] data) · 嵌套子调用逐层剥离</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#multicall</li><li>#0xac9650d8</li><li>#嵌套调用</li><li>#夹带私货</li><li>#ABI 递归解码</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>Uniswap V3、聚合器与现代合约高频使用 multicall(bytes[])（选择器 0xac9650d8）把多条操作塞进同一笔交易打包执行。它既能省 Gas，也常被钓鱼前端用来“掩人耳目”——外层只看到无害的 multicall 字样，里面却夹带了无限授权或盗币转账！本页支持纯本地递归剥出每一条内部子调用。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>外层结构</td><td>0xac9650d8 + 动态 bytes[] 偏移指针 + 子调用条数 N + N 段独立 Calldata</td><td>肉眼直接看十六进制几乎不可读</td></tr><tr><td>递归解包效果</td><td>本工具自动循环解码每一条子 bytes，逐条还原函数名、地址与金额</td><td>任何夹带私货 1 秒现原形</td></tr><tr><td>高危夹带特征</td><td>表面在做普通兑换，内部子调用 #2 却把币转给了陌生黑客收款地址</td><td>重点核对每条子调用的 recipient / spender</td></tr><tr><td>多版本选择器</td><td>除 0xac9650d8 外，还有 multicall(uint256 deadline, bytes[]) (0x5ae401dc)</td><td>均按动态数组偏移解码</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填真实结构 Calldata 本地 ABI / Multicall 递归中文解码台</h2>
+      <span class="tool-mode">纯本地解析 · 9/18 位精度换算</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>观察下方预填的双层嵌套 multicall 样本：解码器已自动拆出子调用 #1（高危无限授权）和子调用 #2（500 LGNS 转账）。</div></li><li><div>把你在钱包或区块浏览器遇到的复杂 0xac9650d8 长串粘贴覆盖，立即看清每一条隐藏子动作。</div></li><li><div>一旦发现子调用中夹杂未知接收人或异常授权，立刻拒绝签名并去 ailgns.dev/#/scan 核验合约来源。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>本地拆解完十六进制 Calldata 后，如需查看该笔交易上链后的真实 Transfer 日志、内部调用结果与地址资产变动，直达 ailgns.dev 中文 Anubis 区块浏览器。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器交叉核验真实回执与事件 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/phalcon-trace/">返回 ER-10 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>正规 DEX（如 Uniswap Universal Router）为什么也经常用 multicall？</summary><p>因为把“退还多余 ETH + 执行 Swap + 解包 WETH”合在 1 笔交易里原子执行，既少付基础 Gas，又能保证要么全部成功、要么一起回滚。</p></details><details><summary>如果 multicall 里的第 2 条子调用失败了，第 1 条已经扣的币会退回来吗？</summary><p>标准 multicall 会整体 revert 回滚，第 1 条也会跟着撤销；但如果是 tryMulticall / aggregate3(allowFailure=true)，允许部分失败而保留其他子调用生效，审核时务必格外小心！</p></details><details><summary>为什么有的 multicall 里面还嵌了另一层 multicall？</summary><p>复杂聚合器经常多层路由嵌套，遇到极复杂真实交易可同步前往 ailgns.dev/#/scan 核对最终资产变动事件日志。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-10 Calldata 与资金流分析门户）</h2>
+        <p>继续排查本科室其余 10 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/phalcon-trace/">查看全部 10 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="orange" href="/products/phalcon-trace/dex-router-hops/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">DEX 多跳兑换路径拆解</h3>
+            <code style="margin-top:4px">0x5c11d795 · swapExactTokensForTokensSupportingFeeOnTransferTokens</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/phalcon-trace/flashloan-tx-trace/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">闪电贷交易结构分析</h3>
+            <code style="margin-top:4px">0xab9c4b5d · flashLoanSimple(receiver, asset, amount, params, referral)</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/phalcon-trace/bridge-deposit-trace/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">跨链桥 Deposit 参数核验</h3>
+            <code style="margin-top:4px">0xb6b55f25 · deposit(uint256 amount) / bridgeAsset · 源链存币参数验证</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/phalcon-trace/approve-max-decode/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">approve 无限授权解码</h3>
+            <code style="margin-top:4px">0x095ea7b3 · approve(address spender, uint256 0xffff...ffff)</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/etherscan-tx-doctor/"><strong>ER-02 卡单与 Nonce 急救门户</strong><span>对标 Etherscan (etherscan.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/tenderly-revert/"><strong>ER-03 EVM 报错代码百科门户</strong><span>对标 Tenderly (tenderly.co) · 共 20 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "phalcon-trace", "portal_code": "ER-10", "workbench": "phalcon", "slug": "multicall-batch-trace", "short_title": "multicall 递归调用解剖", "level": "red", "steps": ["观察下方预填的双层嵌套 multicall 样本：解码器已自动拆出子调用 #1（高危无限授权）和子调用 #2（500 LGNS 转账）。", "把你在钱包或区块浏览器遇到的复杂 0xac9650d8 长串粘贴覆盖，立即看清每一条隐藏子动作。", "一旦发现子调用中夹杂未知接收人或异常授权，立刻拒绝签名并去 ailgns.dev/#/scan 核验合约来源。"], "preset": {"hex": "0xac9650d800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000044095ea7b30000000000000000000000001111111254eeb25477b68fb85ed929f73a960582ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044a9059cbb00000000000000000000000071c7656ec7ab88b098defb751b7401b5f6d8976f000000000000000000000000000000000000000000000000000000746a52880000000000000000000000000000000000000000000000000000000000", "decimals": "9", "template_name": "Multicall 嵌套双子调用（含高危无限授权 + 转账）"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev Calldata 与资金流分析门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

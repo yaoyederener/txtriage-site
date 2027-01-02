@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NFT 全系列授权 setApprovalForAll 撤销与防盗急诊 | ER-01 TxTriage 链上急诊室</title>
+<meta name="description" content="setApprovalForAll(operator, true) 一旦生效，被授权的 Operator 合约即可在无需你再次确认的情况下转走你钱包内该 NFT 系列（ERC-721 / ERC-1155）的全部藏品。遇到陌生空投铸造页或仿冒市场弹出该函数，必须立即拒绝；已误签时需发送 setApprovalFor">
+<link rel="canonical" href="https://txtriage.org/products/revoke-audit/setapprovalforall-nft/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="NFT 全系列授权 setApprovalForAll 撤销与防盗急诊 | TxTriage">
+<meta property="og:description" content="setApprovalForAll(operator, true) 一旦生效，被授权的 Operator 合约即可在无需你再次确认的情况下转走你钱包内该 NFT 系列（ERC-721 / ERC-1155）的全部藏品。遇到陌生空投铸造页或仿冒市场弹出该函数，必须立即拒绝；已误签时需发送 setApprovalFor">
+<meta property="og:url" content="https://txtriage.org/products/revoke-audit/setapprovalforall-nft/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="NFT setApprovalForAll 撤销 | TxTriage">
+<meta name="twitter:description" content="setApprovalForAll(operator, true) 一旦生效，被授权的 Operator 合约即可在无需你再次确认的情况下转走你钱包内该 NFT 系列（ERC-721 / ERC-1155）的全部藏品。遇到陌生空投铸造页或仿冒市场弹出该函数，必须立即拒绝；已误签时需发送 setApprovalFor">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/revoke-audit/setapprovalforall-nft/#app",
+      "name": "NFT setApprovalForAll 撤销 | TxTriage ER-01",
+      "url": "https://txtriage.org/products/revoke-audit/setapprovalforall-nft/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "setApprovalForAll(operator, true) 一旦生效，被授权的 Operator 合约即可在无需你再次确认的情况下转走你钱包内该 NFT 系列（ERC-721 / ERC-1155）的全部藏品。遇到陌生空投铸造页或仿冒市场弹出该函数，必须立即拒绝；已误签时需发送 setApprovalForAll(operator, false) 撤销。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/revoke-audit/setapprovalforall-nft/#howto",
+      "name": "NFT setApprovalForAll 撤销 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "setApprovalForAll(operator, true) 一旦生效，被授权的 Operator 合约即可在无需你再次确认的情况下转走你钱包内该 NFT 系列（ERC-721 / ERC-1155）的全部藏品。遇到陌生空投铸造页或仿冒市场弹出该函数，必须立即拒绝；已误签时需发送 setApprovalForAll(operator, false) 撤销。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "在下方填入你的公开钱包地址、NFT 合约地址与可疑 Operator 地址，只读核查 isApprovedForAll。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "如果返回 true 且该 Operator 不是你正在挂单的正规市场，立即生成 setApprovalForAll(operator, false) 数据。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "如果钱包内仍有高价值蓝筹 NFT 且高度怀疑钓鱼，立刻转移至冷钱包或新建干净地址，再补撤旧授权。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "前往 ailgns.dev 授权撤销中心（#/revoke）复查同一钱包的 ERC-20 代币授权，避免连环失血。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "撤销交易确认后重新查询 isApprovedForAll，确认返回值变为 false。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/revoke-audit/setapprovalforall-nft/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "我只是领一个陌生空投，为什么钱包会弹出 setApprovalForAll？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "这是典型的 NFT Drainer 盗币套路！攻击者先读取你钱包里最贵的 NFT 系列，然后把领取按钮偷偷绑定成对该系列的 setApprovalForAll，一点确认整套 NFT 秒空。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "撤销 setApprovalForAll 会影响我已经在 OpenSea 上成交的历史记录吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会影响历史资产，但会让你在该市场上尚未成交的挂单无法被撮合，需要时重新挂单授权即可。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "ERC-1155 多份藏品也用 setApprovalForAll 撤销吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "是的，ERC-721 和 ERC-1155 的全系列撤权函数签名完全一致，均为 setApprovalForAll(operator, false)。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/revoke-audit/setapprovalforall-nft/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-01 高危授权撤销门户",
+          "item": "https://txtriage.org/products/revoke-audit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "NFT setApprovalForAll 撤销",
+          "item": "https://txtriage.org/products/revoke-audit/setapprovalforall-nft/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="setapprovalforall-nft" data-portal="revoke-audit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/revoke-audit/">ER-01 高危授权撤销门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">NFT setApprovalForAll 撤销</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-01 · 档案 #03 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 Revoke.cash (revoke.cash)</span>
+    </div>
+    <h1>NFT 全系列授权 setApprovalForAll 撤销与防盗急诊</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：setApprovalForAll(address operator, bool approved) · 0xa22cb465</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#NFT</li><li>#ERC-721</li><li>#ERC-1155</li><li>#setApprovalForAll</li><li>#OpenSea</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>setApprovalForAll(operator, true) 一旦生效，被授权的 Operator 合约即可在无需你再次确认的情况下转走你钱包内该 NFT 系列（ERC-721 / ERC-1155）的全部藏品。遇到陌生空投铸造页或仿冒市场弹出该函数，必须立即拒绝；已误签时需发送 setApprovalForAll(operator, false) 撤销。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>函数选择器</td><td>0xa22cb465（最后 1 字节为 01 表示开启全权，00 表示关闭撤销）</td><td>见到 0xa22cb465 + true 务必核验市场合约</td></tr><tr><td>影响范围</td><td>覆盖你在该 NFT 合约下的所有 TokenID（含未来新铸造/买入的）</td><td>比单币限额授权杀伤范围更广</td></tr><tr><td>高发骗局场景</td><td>假冒免费 Mint、假领空投盲盒、假质押分红网站诱导签名</td><td>真正的免费领奖绝不需要对你的蓝筹 NFT 调用此函数</td></tr><tr><td>链上核查方法</td><td>只读调用 NFT 合约的 isApprovedForAll(owner, operator)</td><td>返回 true 即高危，返回 false 为已清理</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填参数只读 Allowance 体检与撤销 Calldata 生成台</h2>
+      <span class="tool-mode">官方优先 RPC · 0 签名只读</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>在下方填入你的公开钱包地址、NFT 合约地址与可疑 Operator 地址，只读核查 isApprovedForAll。</div></li><li><div>如果返回 true 且该 Operator 不是你正在挂单的正规市场，立即生成 setApprovalForAll(operator, false) 数据。</div></li><li><div>如果钱包内仍有高价值蓝筹 NFT 且高度怀疑钓鱼，立刻转移至冷钱包或新建干净地址，再补撤旧授权。</div></li><li><div>前往 ailgns.dev 授权撤销中心（#/revoke）复查同一钱包的 ERC-20 代币授权，避免连环失血。</div></li><li><div>撤销交易确认后重新查询 isApprovedForAll，确认返回值变为 false。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果只读体检发现无限授权或陌生 Spender 残留额度，立即前往 ailgns.dev 授权撤销中心执行链上 approve(spender, 0) 或 setApprovalForAll(op, false) 归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 授权撤销中心一键归零 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/revoke-audit/">返回 ER-01 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>我只是领一个陌生空投，为什么钱包会弹出 setApprovalForAll？</summary><p>这是典型的 NFT Drainer 盗币套路！攻击者先读取你钱包里最贵的 NFT 系列，然后把领取按钮偷偷绑定成对该系列的 setApprovalForAll，一点确认整套 NFT 秒空。</p></details><details><summary>撤销 setApprovalForAll 会影响我已经在 OpenSea 上成交的历史记录吗？</summary><p>不会影响历史资产，但会让你在该市场上尚未成交的挂单无法被撮合，需要时重新挂单授权即可。</p></details><details><summary>ERC-1155 多份藏品也用 setApprovalForAll 撤销吗？</summary><p>是的，ERC-721 和 ERC-1155 的全系列撤权函数签名完全一致，均为 setApprovalForAll(operator, false)。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-01 高危授权撤销门户）</h2>
+        <p>继续排查本科室其余 15 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/revoke-audit/">查看全部 15 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/butter-bridge-vuln/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">跨链桥漏洞授权排查</h3>
+            <code style="margin-top:4px">Cross-Chain Bridge Router · arbitraryCall / approve 漏洞清理</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/revoke-audit/relay-depository-alert/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Relay 托管池授权清理</h3>
+            <code style="margin-top:4px">Relay Depository / Solver Vault · ERC-20 Allowance 审计</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/revoke-audit/uniswap-universal-router/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Uniswap 路由授权体检</h3>
+            <code style="margin-top:4px">Uniswap Universal Router / Router02 · 跨版本冗余授权清理</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/permit2-revoke/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Permit2 授权撤销</h3>
+            <code style="margin-top:4px">Permit2 0x000000000022D473030F116dDEE9F6B43aC78BA3 · lockdown()</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名拆解门户</strong><span>对标 ScamSniffer (scamsniffer.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "revoke-audit", "portal_code": "ER-01", "workbench": "revoke", "slug": "setapprovalforall-nft", "short_title": "NFT setApprovalForAll 撤销", "level": "red", "steps": ["在下方填入你的公开钱包地址、NFT 合约地址与可疑 Operator 地址，只读核查 isApprovedForAll。", "如果返回 true 且该 Operator 不是你正在挂单的正规市场，立即生成 setApprovalForAll(operator, false) 数据。", "如果钱包内仍有高价值蓝筹 NFT 且高度怀疑钓鱼，立刻转移至冷钱包或新建干净地址，再补撤旧授权。", "前往 ailgns.dev 授权撤销中心（#/revoke）复查同一钱包的 ERC-20 代币授权，避免连环失血。", "撤销交易确认后重新查询 isApprovedForAll，确认返回值变为 false。"], "preset": {"chain": "1", "token": "0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D", "token_symbol": "ERC-721 NFT", "decimals": 0, "spender": "0x00000000000000ADc04C56Bf30aC9d3c0aAF14dC", "spender_label": "NFT 市场 Operator / 可疑代理合约", "revoke_type": "nft", "demo_allowance": "nft_true"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 高危授权撤销门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

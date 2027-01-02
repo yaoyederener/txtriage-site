@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TokenPocket（TP 钱包）安卓/iOS 交易一直打包中卡单急救 | ER-02 TxTriage 链上急诊室</title>
+<meta name="description" content="TokenPocket（TP 钱包）在 Anubis 链等自定义 EVM 网络中提示“打包中”卡死，通常由两大原因导致：一是自定义节点响应延迟导致钱包没拉到已上链回执；二是矿工费设低导致 Nonce 堵塞。先在下方查真实链上状态，再决定是切官方优先 RPC 还是点 TP 的“加速/取消”。">
+<link rel="canonical" href="https://txtriage.org/products/etherscan-tx-doctor/tp-wallet-stuck/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="TokenPocket（TP 钱包）安卓/iOS 交易一直打包中卡单急救 | TxTriage">
+<meta property="og:description" content="TokenPocket（TP 钱包）在 Anubis 链等自定义 EVM 网络中提示“打包中”卡死，通常由两大原因导致：一是自定义节点响应延迟导致钱包没拉到已上链回执；二是矿工费设低导致 Nonce 堵塞。先在下方查真实链上状态，再决定是切官方优先 RPC 还是点 TP 的“加速/取消”。">
+<meta property="og:url" content="https://txtriage.org/products/etherscan-tx-doctor/tp-wallet-stuck/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="TP 钱包打包中卡单 | TxTriage">
+<meta name="twitter:description" content="TokenPocket（TP 钱包）在 Anubis 链等自定义 EVM 网络中提示“打包中”卡死，通常由两大原因导致：一是自定义节点响应延迟导致钱包没拉到已上链回执；二是矿工费设低导致 Nonce 堵塞。先在下方查真实链上状态，再决定是切官方优先 RPC 还是点 TP 的“加速/取消”。">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/tp-wallet-stuck/#app",
+      "name": "TP 钱包打包中卡单 | TxTriage ER-02",
+      "url": "https://txtriage.org/products/etherscan-tx-doctor/tp-wallet-stuck/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "TokenPocket（TP 钱包）在 Anubis 链等自定义 EVM 网络中提示“打包中”卡死，通常由两大原因导致：一是自定义节点响应延迟导致钱包没拉到已上链回执；二是矿工费设低导致 Nonce 堵塞。先在下方查真实链上状态，再决定是切官方优先 RPC 还是点 TP 的“加速/取消”。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/tp-wallet-stuck/#howto",
+      "name": "TP 钱包打包中卡单 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "TokenPocket（TP 钱包）在 Anubis 链等自定义 EVM 网络中提示“打包中”卡死，通常由两大原因导致：一是自定义节点响应延迟导致钱包没拉到已上链回执；二是矿工费设低导致 Nonce 堵塞。先在下方查真实链上状态，再决定是切官方优先 RPC 还是点 TP 的“加速/取消”。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "在 TP 钱包“交易记录”点开卡住的那一笔，复制 0x 交易哈希贴到下方只读查链上真相。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "如果链上已显示成功 (0x1)，直接去 TP「网络管理 → Anubis → 切换节点」改为官方首选 https://rpc.anubispace.org。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "如果链上确实是 Pending，在 TP 该笔记录下方点击【加速】或【取消】，并把 Gas Price 按下方建议调高 +30%。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "若 TP 按钮灰掉点不动，记下卡单 Nonce，新建一笔向自己转 0 gasDAI 的交易并在高级选项手动填写同一 Nonce。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "完成后在 ailgns.dev 中文浏览器（#/scan）核对最终账本状态。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/tp-wallet-stuck/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "TP 钱包里切换 Anubis RPC 节点会丢资产吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "绝对不会！资产存在链上，切换 RPC 只是换了一条与区块链通信的高速公路，按 rpc.anubispace.org → rpc4 → rpc2 → rpc3 顺序选最快的即可。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "TP 钱包点“取消交易”提示手续费不足怎么处理？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "取消交易本身是一笔 21,000 Gas 的链上交易，需要钱包里有少量原生 gasDAI，先向该地址转入极少量 gasDAI 再点取消。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我在 TP 里看不到“自定义 Nonce”输入框在哪？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在 TP 发起转账的确认页面，点击矿工费区域的“自定义 / 高级设置”，向下滚动即可看到 Nonce 输入框。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/tp-wallet-stuck/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-02 卡单与 Nonce 急救门户",
+          "item": "https://txtriage.org/products/etherscan-tx-doctor/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "TP 钱包打包中卡单",
+          "item": "https://txtriage.org/products/etherscan-tx-doctor/tp-wallet-stuck/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="tp-wallet-stuck" data-portal="etherscan-tx-doctor">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/etherscan-tx-doctor/">ER-02 卡单与 Nonce 急救门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">TP 钱包打包中卡单</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-02 · 档案 #06 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Etherscan (etherscan.io)</span>
+    </div>
+    <h1>TokenPocket（TP 钱包）安卓/iOS 交易一直打包中卡单急救</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：TokenPocket Pending · 自定义节点切换与加速/取消实操</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#TokenPocket</li><li>#TP 钱包</li><li>#打包中</li><li>#安卓钱包</li><li>#Anubis RPC</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>TokenPocket（TP 钱包）在 Anubis 链等自定义 EVM 网络中提示“打包中”卡死，通常由两大原因导致：一是自定义节点响应延迟导致钱包没拉到已上链回执；二是矿工费设低导致 Nonce 堵塞。先在下方查真实链上状态，再决定是切官方优先 RPC 还是点 TP 的“加速/取消”。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>高频诱因 #1</td><td>TP 自定义网络填了慢节点或陈旧节点，链上其实早已成功</td><td>换回 https://rpc.anubispace.org 立即恢复</td></tr><tr><td>高频诱因 #2</td><td>TP 默认矿工费低于链上当前最低价（如 Anubis 12 gwei）</td><td>点交易详情“加速”手动把矿工费调高</td></tr><tr><td>WebView 误触陷阱</td><td>在 TP 内置浏览器里连续多次点确认，瞬间叠出 3–4 笔同向交易</td><td>先查 Nonce 队列，取消多余单子防重复扣款</td></tr><tr><td>安全红线</td><td>任何自称“TP 客服”让你填助记词解卡单的全是骗子</td><td>解卡单只需公开哈希与切换节点，绝不用助记词</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填场景卡单哈希核查与 Nonce 替换加速参数生成器</h2>
+      <span class="tool-mode">官方优先 RPC · 0 币自转/加速</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>在 TP 钱包“交易记录”点开卡住的那一笔，复制 0x 交易哈希贴到下方只读查链上真相。</div></li><li><div>如果链上已显示成功 (0x1)，直接去 TP「网络管理 → Anubis → 切换节点」改为官方首选 https://rpc.anubispace.org。</div></li><li><div>如果链上确实是 Pending，在 TP 该笔记录下方点击【加速】或【取消】，并把 Gas Price 按下方建议调高 +30%。</div></li><li><div>若 TP 按钮灰掉点不动，记下卡单 Nonce，新建一笔向自己转 0 gasDAI 的交易并在高级选项手动填写同一 Nonce。</div></li><li><div>完成后在 ailgns.dev 中文浏览器（#/scan）核对最终账本状态。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>需要查看该地址的历史交易队列、确认最新已打包 Nonce 或核对真实 Transfer 事件明细，直达 ailgns.dev 自带中文 Anubis 区块浏览器。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器核查交易全量记录 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/etherscan-tx-doctor/">返回 ER-02 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>TP 钱包里切换 Anubis RPC 节点会丢资产吗？</summary><p>绝对不会！资产存在链上，切换 RPC 只是换了一条与区块链通信的高速公路，按 rpc.anubispace.org → rpc4 → rpc2 → rpc3 顺序选最快的即可。</p></details><details><summary>TP 钱包点“取消交易”提示手续费不足怎么处理？</summary><p>取消交易本身是一笔 21,000 Gas 的链上交易，需要钱包里有少量原生 gasDAI，先向该地址转入极少量 gasDAI 再点取消。</p></details><details><summary>我在 TP 里看不到“自定义 Nonce”输入框在哪？</summary><p>在 TP 发起转账的确认页面，点击矿工费区域的“自定义 / 高级设置”，向下滚动即可看到 Nonce 输入框。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-02 卡单与 Nonce 急救门户）</h2>
+        <p>继续排查本科室其余 12 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/etherscan-tx-doctor/">查看全部 12 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/metamask-reset-nonce/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">MetaMask 重置 Nonce</h3>
+            <code style="margin-top:4px">MetaMask Clear Activity Tab Data · 不丢资产清理本地错乱 Nonce</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/rpc-desync-pending/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">RPC 不同步假卡单</h3>
+            <code style="margin-top:4px">RPC Block Lag / Mempool Desync · 官方优先节点交叉核验</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/anubis-12gwei-min/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Anubis 最低 Gas 门槛</h3>
+            <code style="margin-top:4px">Anubis Chain 6714 · transaction underpriced / gas price below minimum</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/speedup-10pct-rule/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">加速提价 10% 规则</h3>
+            <code style="margin-top:4px">newGasPrice &gt;= oldGasPrice * 1.10 · EIP-1559 Tip &amp; MaxFee 同步 &gt;=10%</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/tenderly-revert/"><strong>ER-03 EVM 报错代码百科门户</strong><span>对标 Tenderly (tenderly.co) · 共 20 份独立急诊档案</span></a></li><li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 与资金流分析门户</strong><span>对标 Phalcon / Blockscout (explorer.phalcon.xyz) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "etherscan-tx-doctor", "portal_code": "ER-02", "workbench": "txdoctor", "slug": "tp-wallet-stuck", "short_title": "TP 钱包打包中卡单", "level": "orange", "steps": ["在 TP 钱包“交易记录”点开卡住的那一笔，复制 0x 交易哈希贴到下方只读查链上真相。", "如果链上已显示成功 (0x1)，直接去 TP「网络管理 → Anubis → 切换节点」改为官方首选 https://rpc.anubispace.org。", "如果链上确实是 Pending，在 TP 该笔记录下方点击【加速】或【取消】，并把 Gas Price 按下方建议调高 +30%。", "若 TP 按钮灰掉点不动，记下卡单 Nonce，新建一笔向自己转 0 gasDAI 的交易并在高级选项手动填写同一 Nonce。", "完成后在 ailgns.dev 中文浏览器（#/scan）核对最终账本状态。"], "preset": {"chain": "6714", "mode": "cancel", "nonce": 9, "old_gwei": 12.0, "bump": 1.3, "scenario_note": "TP 钱包卡单：先查官方 RPC 排真假卡单，再切回 rpc.anubispace.org 或手动同 Nonce 提价解锁。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev 卡单与 Nonce 急救门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

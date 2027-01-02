@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nonce 断层（Nonce Gap）导致后续全部交易永久排队卡死急救 | ER-02 TxTriage 链上急诊室</title>
+<meta name="description" content="EVM 严格要求同一地址的交易按 Nonce 0, 1, 2, 3… 连续严格递增打包。如果 Nonce 40 没上链（被丢弃或 Gas 太低），哪怕你把 Nonce 41、42 的 Gas 调到 100 倍高，矿工也绝对无法打包它们！解开死锁的唯一办法是补发并确认最小缺失序号（Nonce 40）。">
+<link rel="canonical" href="https://txtriage.org/products/etherscan-tx-doctor/nonce-gap-stuck/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Nonce 断层（Nonce Gap）导致后续全部交易永久排队卡死急救 | TxTriage">
+<meta property="og:description" content="EVM 严格要求同一地址的交易按 Nonce 0, 1, 2, 3… 连续严格递增打包。如果 Nonce 40 没上链（被丢弃或 Gas 太低），哪怕你把 Nonce 41、42 的 Gas 调到 100 倍高，矿工也绝对无法打包它们！解开死锁的唯一办法是补发并确认最小缺失序号（Nonce 40）。">
+<meta property="og:url" content="https://txtriage.org/products/etherscan-tx-doctor/nonce-gap-stuck/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Nonce 断层队列卡死 | TxTriage">
+<meta name="twitter:description" content="EVM 严格要求同一地址的交易按 Nonce 0, 1, 2, 3… 连续严格递增打包。如果 Nonce 40 没上链（被丢弃或 Gas 太低），哪怕你把 Nonce 41、42 的 Gas 调到 100 倍高，矿工也绝对无法打包它们！解开死锁的唯一办法是补发并确认最小缺失序号（Nonce 40）。">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/nonce-gap-stuck/#app",
+      "name": "Nonce 断层队列卡死 | TxTriage ER-02",
+      "url": "https://txtriage.org/products/etherscan-tx-doctor/nonce-gap-stuck/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "EVM 严格要求同一地址的交易按 Nonce 0, 1, 2, 3… 连续严格递增打包。如果 Nonce 40 没上链（被丢弃或 Gas 太低），哪怕你把 Nonce 41、42 的 Gas 调到 100 倍高，矿工也绝对无法打包它们！解开死锁的唯一办法是补发并确认最小缺失序号（Nonce 40）。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/nonce-gap-stuck/#howto",
+      "name": "Nonce 断层队列卡死 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "EVM 严格要求同一地址的交易按 Nonce 0, 1, 2, 3… 连续严格递增打包。如果 Nonce 40 没上链（被丢弃或 Gas 太低），哪怕你把 Nonce 41、42 的 Gas 调到 100 倍高，矿工也绝对无法打包它们！解开死锁的唯一办法是补发并确认最小缺失序号（Nonce 40）。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "前往 ailgns.dev 中文浏览器（#/scan）或用下方探针查出你的地址已确认的总交易数（即下一个可用 Nonce = N）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "比对你卡住的那笔交易 Nonce（例如 N+2），确认中间缺口正是 N 和 N+1。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "在下方参数生成器中填入缺失的最小序号 N、把 Gas 设为当前网络 1.3 倍、模式选“0 原生币自转填坑”。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "在钱包开启自定义 Nonce，向自己地址发送 0 gasDAI（或 0 ETH）并锁定 Nonce = N。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "等待 N 打包确认后，检查后续排队交易是否自动释放；若还有缺口 N+1，重复同样步骤。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/nonce-gap-stuck/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "我连发了 5 笔都卡住了，需要 5 笔全部取消吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "先处理最小的那一笔（如 Nonce 40）！如果后面 4 笔是你本来不想重复执行的转账，一定要在放行 Nonce 40 之前或同时把它们也按对应 Nonce 替换成 0 额自转，防止一疏通全部自动转出！"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎么知道自己地址链上当前的 latest Nonce 是多少？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在区块链中，第一笔交易的 Nonce 是 0；如果你的地址历史已确认 40 笔发出交易（Nonce 0~39），那么下一个等待打包的最小 Nonce 正好是 40。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "多台手机登录同一个助记词同时发交易为什么容易出 Nonce Gap？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "两台设备的本地钱包各自缓存了不同的 Nonce 计数，容易撞号或跳号；同一地址同一时间应只在一台设备上发起操作。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/nonce-gap-stuck/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-02 卡单与 Nonce 急救门户",
+          "item": "https://txtriage.org/products/etherscan-tx-doctor/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Nonce 断层队列卡死",
+          "item": "https://txtriage.org/products/etherscan-tx-doctor/nonce-gap-stuck/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="nonce-gap-stuck" data-portal="etherscan-tx-doctor">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/etherscan-tx-doctor/">ER-02 卡单与 Nonce 急救门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Nonce 断层队列卡死</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-02 · 档案 #02 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Etherscan (etherscan.io)</span>
+    </div>
+    <h1>Nonce 断层（Nonce Gap）导致后续全部交易永久排队卡死急救</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：tx.nonce &gt; eth_getTransactionCount(addr, &#x27;latest&#x27;) · 前序缺口阻塞</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#Nonce Gap</li><li>#交易排队</li><li>#前序堵塞</li><li>#以太坊规则</li><li>#Anubis</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>EVM 严格要求同一地址的交易按 Nonce 0, 1, 2, 3… 连续严格递增打包。如果 Nonce 40 没上链（被丢弃或 Gas 太低），哪怕你把 Nonce 41、42 的 Gas 调到 100 倍高，矿工也绝对无法打包它们！解开死锁的唯一办法是补发并确认最小缺失序号（Nonce 40）。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>核心诊断指标</td><td>当前卡住交易的 Nonce &gt; 链上 latest 已确认 Nonce</td><td>差值就是中间缺失/卡住的交易笔数</td></tr><tr><td>为什么加速没用</td><td>用户不停加速最新的 Nonce 42，却忽略了堵在最前面的 Nonce 40</td><td>不解决最小 Nonce，后面永远卡死</td></tr><tr><td>常见诱因</td><td>多设备同时登同一钱包、抢额度连点多笔、中间一笔被节点丢弃</td><td>多端并发最容易产生 Nonce 断层</td></tr><tr><td>标准解法</td><td>查出 chain latest Nonce = N，立刻发一笔 Nonce = N 的 0 原生币高 Gas 自转</td><td>N 确认后，N+1、N+2 会如多米诺骨牌瞬间放行</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填场景卡单哈希核查与 Nonce 替换加速参数生成器</h2>
+      <span class="tool-mode">官方优先 RPC · 0 币自转/加速</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>前往 ailgns.dev 中文浏览器（#/scan）或用下方探针查出你的地址已确认的总交易数（即下一个可用 Nonce = N）。</div></li><li><div>比对你卡住的那笔交易 Nonce（例如 N+2），确认中间缺口正是 N 和 N+1。</div></li><li><div>在下方参数生成器中填入缺失的最小序号 N、把 Gas 设为当前网络 1.3 倍、模式选“0 原生币自转填坑”。</div></li><li><div>在钱包开启自定义 Nonce，向自己地址发送 0 gasDAI（或 0 ETH）并锁定 Nonce = N。</div></li><li><div>等待 N 打包确认后，检查后续排队交易是否自动释放；若还有缺口 N+1，重复同样步骤。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>需要查看该地址的历史交易队列、确认最新已打包 Nonce 或核对真实 Transfer 事件明细，直达 ailgns.dev 自带中文 Anubis 区块浏览器。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器核查交易全量记录 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/etherscan-tx-doctor/">返回 ER-02 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>我连发了 5 笔都卡住了，需要 5 笔全部取消吗？</summary><p>先处理最小的那一笔（如 Nonce 40）！如果后面 4 笔是你本来不想重复执行的转账，一定要在放行 Nonce 40 之前或同时把它们也按对应 Nonce 替换成 0 额自转，防止一疏通全部自动转出！</p></details><details><summary>怎么知道自己地址链上当前的 latest Nonce 是多少？</summary><p>在区块链中，第一笔交易的 Nonce 是 0；如果你的地址历史已确认 40 笔发出交易（Nonce 0~39），那么下一个等待打包的最小 Nonce 正好是 40。</p></details><details><summary>多台手机登录同一个助记词同时发交易为什么容易出 Nonce Gap？</summary><p>两台设备的本地钱包各自缓存了不同的 Nonce 计数，容易撞号或跳号；同一地址同一时间应只在一台设备上发起操作。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-02 卡单与 Nonce 急救门户）</h2>
+        <p>继续排查本科室其余 12 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/etherscan-tx-doctor/">查看全部 12 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/gas-too-low-drop/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Gas 过低卡单/被丢弃</h3>
+            <code style="margin-top:4px">maxFeePerGas / gasPrice &lt; network floor · Mempool Dropped</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/cancel-0-self-tx/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">0 币同 Nonce 取消卡单</h3>
+            <code style="margin-top:4px">to = from · value = 0 · nonce = stuckNonce · gasLimit = 21000</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/speedup-10pct-rule/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">加速提价 10% 规则</h3>
+            <code style="margin-top:4px">newGasPrice &gt;= oldGasPrice * 1.10 · EIP-1559 Tip &amp; MaxFee 同步 &gt;=10%</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/okx-pending-ghost/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">OKX 钱包幽灵 Pending</h3>
+            <code style="margin-top:4px">OKX Web3 Pending Ghost · 本地缓存卡死 vs 链上实际已确认/丢弃</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/tenderly-revert/"><strong>ER-03 EVM 报错代码百科门户</strong><span>对标 Tenderly (tenderly.co) · 共 20 份独立急诊档案</span></a></li><li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 与资金流分析门户</strong><span>对标 Phalcon / Blockscout (explorer.phalcon.xyz) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "etherscan-tx-doctor", "portal_code": "ER-02", "workbench": "txdoctor", "slug": "nonce-gap-stuck", "short_title": "Nonce 断层队列卡死", "level": "orange", "steps": ["前往 ailgns.dev 中文浏览器（#/scan）或用下方探针查出你的地址已确认的总交易数（即下一个可用 Nonce = N）。", "比对你卡住的那笔交易 Nonce（例如 N+2），确认中间缺口正是 N 和 N+1。", "在下方参数生成器中填入缺失的最小序号 N、把 Gas 设为当前网络 1.3 倍、模式选“0 原生币自转填坑”。", "在钱包开启自定义 Nonce，向自己地址发送 0 gasDAI（或 0 ETH）并锁定 Nonce = N。", "等待 N 打包确认后，检查后续排队交易是否自动释放；若还有缺口 N+1，重复同样步骤。"], "preset": {"chain": "6714", "mode": "cancel", "nonce": 40, "old_gwei": 12.0, "bump": 1.3, "scenario_note": "Nonce 断层解锁：永远先处理序号最小的缺失 Nonce（等于链上 latest 交易数），切勿只加速最后一笔。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev 卡单与 Nonce 急救门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

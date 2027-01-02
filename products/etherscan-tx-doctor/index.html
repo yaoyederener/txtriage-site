@@ -34,7 +34,11 @@
       "isAccessibleForFree": true,
       "dateModified": "2027-01-02",
       "description": "对标 Etherscan 的交易卡单诊断与 Nonce 加速计算器，通过官方优先 RPC 实时查询交易回执、Pending 堵塞与 Gas Price，自动生成 0 原生币同 Nonce 取消/加速参数。",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
     },
     {
       "@type": "FAQPage",
@@ -44,45 +48,154 @@
         {
           "@type": "Question",
           "name": "为什么交易一直 Pending 卡住，后面新发的交易也全部不动？",
-          "acceptedAnswer": { "@type": "Answer", "text": "EVM 区块链严格按账户 Nonce 从小到大顺序打包。如果 Nonce 40 因 Gas 价格过低卡在内存池，后面的 Nonce 41、42 都必须排队等待。必须先加速或取消序号最小的那笔卡单。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "EVM 区块链严格按账户 Nonce 从小到大顺序打包。如果 Nonce 40 因 Gas 价格过低卡在内存池，后面的 Nonce 41、42 都必须排队等待。必须先加速或取消序号最小的那笔卡单。"
+          }
         },
         {
           "@type": "Question",
           "name": "0 DAI / 0 ETH 同 Nonce 取消卡单的原理是什么？",
-          "acceptedAnswer": { "@type": "Answer", "text": "同一个钱包地址的同一个 Nonce 最终只能上链一次。向自己的地址发送一笔金额为 0 原生币的普通转账（Gas Limit 21,000），手动指定相同 Nonce 并把 Gas Price 提高至少 10%～30%，矿工优先打包这笔空转账后，原卡单即自动作废。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "同一个钱包地址的同一个 Nonce 最终只能上链一次。向自己的地址发送一笔金额为 0 原生币的普通转账（Gas Limit 21,000），手动指定相同 Nonce 并把 Gas Price 提高至少 10%～30%，矿工优先打包这笔空转账后，原卡单即自动作废。"
+          }
         },
         {
           "@type": "Question",
           "name": "替换交易提示 replacement transaction underpriced 怎么办？",
-          "acceptedAnswer": { "@type": "Answer", "text": "说明你新填的 Gas Price 涨幅没有超过原卡单的 10% 门槛。建议把新 Gas Price 至少设在原交易的 1.3 倍（+30%）再发送。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "说明你新填的 Gas Price 涨幅没有超过原卡单的 10% 门槛。建议把新 Gas Price 至少设在原交易的 1.3 倍（+30%）再发送。"
+          }
         }
       ]
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
-        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
-        { "@type": "ListItem", "position": 3, "name": "ER-02 交易卡单与 Nonce 加速", "item": "https://txtriage.org/products/etherscan-tx-doctor/" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全与排错工具",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-02 交易卡单与 Nonce 加速",
+          "item": "https://txtriage.org/products/etherscan-tx-doctor/"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/#entity-list",
+      "name": "ER-02 卡单与 Nonce 急救门户实体急诊档案库",
+      "numberOfItems": 12,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "OKX Web3 钱包一直显示 Pending（幽灵假卡单）排查与解锁",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/okx-pending-ghost/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Nonce 断层（Nonce Gap）导致后续全部交易永久排队卡死急救",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/nonce-gap-stuck/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Gas Price 过低导致交易长期滞留或被内存池静默丢弃（Dropped）",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/gas-too-low-drop/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "0 gasDAI / 0 ETH 同 Nonce 自转取消卡单标准操作处方",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/cancel-0-self-tx/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "替换交易提价 +10% 规则（EIP-1559 双指标与 Legacy 加速计算）",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/speedup-10pct-rule/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "TokenPocket（TP 钱包）安卓/iOS 交易一直打包中卡单急救",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/tp-wallet-stuck/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "MetaMask 小狐狸清除活动与 Nonce 数据（Clear Activity）完整指南",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/metamask-reset-nonce/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "RPC 节点滞后不同步导致的假卡单与状态漂移排错",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/rpc-desync-pending/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "Anubis 链（6714）最低 Gas 价格门槛与交易被拒排查",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/anubis-12gwei-min/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "Polygon 每日 84,000 LGNS 销毁抢额度 Nonce 冲突与卡单急救",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/burn-snipe-nonce-conflict/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "name": "跨链桥源链已确认但目标链迟迟未到账（Bridge Pending）排错",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/bridge-pending-delay/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "name": "交易被内存池驱逐（Mempool Evicted / Transaction Not Found）处置",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/mempool-evicted-tx/"
+        }
       ]
     }
   ]
 }
 </script>
 <script type="module" src="/products/tools.js"></script>
+<script type="module" src="/portal-search.js"></script>
 </head>
 <body>
 <a class="skip" href="#tool-main">跳到交易诊断台</a>
 
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
     <nav class="site-nav" aria-label="主导航">
       <a href="/">首页分诊</a>
-      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
       <a href="/#rpc">连接体检</a>
-      <a href="/#cases">常见病例</a>
-      <a href="/#faq">问答</a>
+      <a href="/glossary/">安全术语</a>
     </nav>
   </div>
 </header>
@@ -181,6 +294,191 @@
       <div id="nonce-gen-output" style="margin-top:18px;display:grid;gap:14px"></div>
     </div>
   </section>
+
+  <!-- PORTAL_ARCHIVE_START -->
+  <section id="portal-archives" class="section" data-archive-filter aria-labelledby="pa-title">
+    <div class="section-head">
+      <div>
+        <span class="prod-kicker" data-level="orange">ER-02 独立急诊档案库 · 共 12 页</span>
+        <h2 id="pa-title" style="margin-top:10px">卡单与 Nonce 急救门户：全部 12 个深度实体急诊专页</h2>
+        <p>每个独立专页均内置对应场景的症状诊断表、预填参数交互急诊器、可执行处方、专属 FAQ 与主站安全执行入口。</p>
+      </div>
+      <a class="btn btn-secondary" href="/directory/#etherscan-tx-doctor">全站档案总库 →</a>
+    </div>
+    <div class="portal-search-row" style="margin-bottom:12px">
+      <label class="skip" for="af-input">在本科室档案中筛选</label>
+      <input id="af-input" data-af-input type="search" placeholder="在 12 份本科室档案中筛选关键词、报错码或合约…">
+      <label class="skip" for="af-level">按风险等级筛选</label>
+      <select id="af-level" data-af-level>
+        <option value="all">全部风险等级</option>
+        <option value="red">红警 · 立即止损</option>
+        <option value="orange">橙警 · 需要处理</option>
+        <option value="yellow">黄标 · 排错/观察</option>
+        <option value="green">绿标 · 安全/基准</option>
+      </select>
+    </div>
+    <p class="status" data-af-status role="status" aria-live="polite" style="margin-top:0">当前显示 12 / 12 份本科室独立急诊档案</p>
+    <ul class="archive-grid">
+      <li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="OKX Web3 钱包一直显示 Pending（幽灵假卡单）排查与解锁 OKX 钱包幽灵 Pending OKX Web3 Pending Ghost · 本地缓存卡死 vs 链上实际已确认/丢弃 OKX 钱包 Pending 假卡单 幽灵交易 Nonce OKX Web3 钱包显示“确认中 / Pending”超过 10 分钟，常见有两种截然不同的情况：一是链上实际已打包或已被内存池丢弃，只是钱包本地索引卡死（幽灵 Pending）；二是确实存在低 Gas 堵塞。重发前务必先用哈希在下方只读查真实链上回执，切勿盲目点重发造成重复转账。">
+        <a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/okx-pending-ghost/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#01</span>
+              <span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span>
+            </div>
+            <h3 style="margin-top:10px">OKX 钱包幽灵 Pending</h3>
+            <code style="margin-top:6px">OKX Web3 Pending Ghost · 本地缓存卡死 vs 链上实际已确认/丢弃</code>
+            <p style="margin-top:8px">OKX Web3 钱包显示“确认中 / Pending”超过 10 分钟，常见有两种截然不同的情况：一是链上实际已打包或已被内存池丢弃，只是钱包本地索引卡死…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="Nonce 断层（Nonce Gap）导致后续全部交易永久排队卡死急救 Nonce 断层队列卡死 tx.nonce &gt; eth_getTransactionCount(addr, &#x27;latest&#x27;) · 前序缺口阻塞 Nonce Gap 交易排队 前序堵塞 以太坊规则 Anubis EVM 严格要求同一地址的交易按 Nonce 0, 1, 2, 3… 连续严格递增打包。如果 Nonce 40 没上链（被丢弃或 Gas 太低），哪怕你把 Nonce 41、42 的 Gas 调到 100 倍高，矿工也绝对无法打包它们！解开死锁的唯一办法是补发并确认最小缺失序号（Nonce 40）。">
+        <a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/nonce-gap-stuck/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#02</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">Nonce 断层队列卡死</h3>
+            <code style="margin-top:6px">tx.nonce &gt; eth_getTransactionCount(addr, &#x27;latest&#x27;) · 前序缺口阻塞</code>
+            <p style="margin-top:8px">EVM 严格要求同一地址的交易按 Nonce 0, 1, 2, 3… 连续严格递增打包。如果 Nonce 40 没上链（被丢弃或 Gas 太低），哪怕你把 …</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="Gas Price 过低导致交易长期滞留或被内存池静默丢弃（Dropped） Gas 过低卡单/被丢弃 maxFeePerGas / gasPrice &lt; network floor · Mempool Dropped Gas 过低 Dropped 内存池 提价加速 gasDAI 当你手动压低 Gas Price（或在拥堵飙升瞬间用了旧报价），交易可能长时间无人打包，甚至被节点内存池驱逐（Dropped）。在交易尚在内存池时，用同 Nonce 提价 ≥10%～30% 即可覆盖加速；若已被全网彻底丢弃，只需提高至建议 Gas 重新发起即可。">
+        <a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/gas-too-low-drop/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#03</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">Gas 过低卡单/被丢弃</h3>
+            <code style="margin-top:6px">maxFeePerGas / gasPrice &lt; network floor · Mempool Dropped</code>
+            <p style="margin-top:8px">当你手动压低 Gas Price（或在拥堵飙升瞬间用了旧报价），交易可能长时间无人打包，甚至被节点内存池驱逐（Dropped）。在交易尚在内存池时，用同 N…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="0 gasDAI / 0 ETH 同 Nonce 自转取消卡单标准操作处方 0 币同 Nonce 取消卡单 to = from · value = 0 · nonce = stuckNonce · gasLimit = 21000 取消交易 0 转账 自转取消 Nonce 覆盖 21000 Gas 链上无法直接“撤回”一笔已广播的交易，但可以利用 EVM 同 Nonce 唯一性：向你自己的钱包地址发送 0 原生币（0 gasDAI / 0 ETH），手动把 Nonce 锁定为卡单序号，并把 Gas 调高至少 +15%～+30%。这笔 21,000 Gas 的极轻自转一旦抢先打包，原卡单即刻作废。">
+        <a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/cancel-0-self-tx/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#04</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">0 币同 Nonce 取消卡单</h3>
+            <code style="margin-top:6px">to = from · value = 0 · nonce = stuckNonce · gasLimit = 21000</code>
+            <p style="margin-top:8px">链上无法直接“撤回”一笔已广播的交易，但可以利用 EVM 同 Nonce 唯一性：向你自己的钱包地址发送 0 原生币（0 gasDAI / 0 ETH），手…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="替换交易提价 +10% 规则（EIP-1559 双指标与 Legacy 加速计算） 加速提价 10% 规则 newGasPrice &gt;= oldGasPrice * 1.10 · EIP-1559 Tip &amp; MaxFee 同步 &gt;=10% 加速交易 10% 规则 EIP-1559 underpriced Priority Fee 节点内存池为了防止垃圾交易攻击，强制要求同 Nonce 替换交易的 Gas 出价至少比旧交易高 10%（部分节点甚至要求 15%～25%）。在 EIP-1559 链上，MaxFeePerGas 与 MaxPriorityFeePerGas 两个字段必须同时提高 ≥10%，只改其中一个依然会报 replacement transaction underpriced。">
+        <a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/speedup-10pct-rule/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#05</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">加速提价 10% 规则</h3>
+            <code style="margin-top:6px">newGasPrice &gt;= oldGasPrice * 1.10 · EIP-1559 Tip &amp; MaxFee 同步 &gt;=10%</code>
+            <p style="margin-top:8px">节点内存池为了防止垃圾交易攻击，强制要求同 Nonce 替换交易的 Gas 出价至少比旧交易高 10%（部分节点甚至要求 15%～25%）。在 EIP-15…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="TokenPocket（TP 钱包）安卓/iOS 交易一直打包中卡单急救 TP 钱包打包中卡单 TokenPocket Pending · 自定义节点切换与加速/取消实操 TokenPocket TP 钱包 打包中 安卓钱包 Anubis RPC TokenPocket（TP 钱包）在 Anubis 链等自定义 EVM 网络中提示“打包中”卡死，通常由两大原因导致：一是自定义节点响应延迟导致钱包没拉到已上链回执；二是矿工费设低导致 Nonce 堵塞。先在下方查真实链上状态，再决定是切官方优先 RPC 还是点 TP 的“加速/取消”。">
+        <a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/tp-wallet-stuck/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#06</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">TP 钱包打包中卡单</h3>
+            <code style="margin-top:6px">TokenPocket Pending · 自定义节点切换与加速/取消实操</code>
+            <p style="margin-top:8px">TokenPocket（TP 钱包）在 Anubis 链等自定义 EVM 网络中提示“打包中”卡死，通常由两大原因导致：一是自定义节点响应延迟导致钱包没拉到…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="MetaMask 小狐狸清除活动与 Nonce 数据（Clear Activity）完整指南 MetaMask 重置 Nonce MetaMask Clear Activity Tab Data · 不丢资产清理本地错乱 Nonce MetaMask Clear Activity 重置 Nonce 活动缓存 小狐狸 当 MetaMask 在切换 RPC、测试网或跨设备使用后出现无限 Pending 或连报 nonce too low，且在区块浏览器确认链上并无真卡单时，执行「设置 → 高级 → 清除活动标签页数据（Clear activity tab data）」即可强制重建本地 Nonce 计数。此操作绝不会删除你的钱包或任何链上资产。">
+        <a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/metamask-reset-nonce/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#07</span>
+              <span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span>
+            </div>
+            <h3 style="margin-top:10px">MetaMask 重置 Nonce</h3>
+            <code style="margin-top:6px">MetaMask Clear Activity Tab Data · 不丢资产清理本地错乱 Nonce</code>
+            <p style="margin-top:8px">当 MetaMask 在切换 RPC、测试网或跨设备使用后出现无限 Pending 或连报 nonce too low，且在区块浏览器确认链上并无真卡单时，…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="RPC 节点滞后不同步导致的假卡单与状态漂移排错 RPC 不同步假卡单 RPC Block Lag / Mempool Desync · 官方优先节点交叉核验 RPC 不同步 节点滞后 假卡单 Anubis RPC 区块高度 不同 RPC 节点的内存池与同步速度存在差异：你可能通过节点 A 广播了交易，而钱包或网页正在轮询落后的节点 B，导致界面一直显示“Pending”或“查无此交易”。解决核心是对比多节点最新区块高度，并按 Anubis 官方 RPC 优先顺序（rpc → rpc4 → rpc2 → rpc3，社区 rpc.ailgns.dev 垫底）交叉验证。">
+        <a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/rpc-desync-pending/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#08</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">RPC 不同步假卡单</h3>
+            <code style="margin-top:6px">RPC Block Lag / Mempool Desync · 官方优先节点交叉核验</code>
+            <p style="margin-top:8px">不同 RPC 节点的内存池与同步速度存在差异：你可能通过节点 A 广播了交易，而钱包或网页正在轮询落后的节点 B，导致界面一直显示“Pending”或“查无…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="Anubis 链（6714）最低 Gas 价格门槛与交易被拒排查 Anubis 最低 Gas 门槛 Anubis Chain 6714 · transaction underpriced / gas price below minimum Anubis 6714 12 gwei Gas 门槛 gasDAI Anubis Chain（Chain ID 6714）使用原生 DAI（gasDAI）支付手续费，验证节点通常对进入内存池的交易设有最低 Gas Price 门槛（常见基准 12 gwei 左右，随网络动态浮动）。如果某些钱包默认填入 1 gwei 或 0.1 gwei，交易会被节点直接拒收或永久滞留。上调至实时建议值以上即可秒过。">
+        <a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/anubis-12gwei-min/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#09</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">Anubis 最低 Gas 门槛</h3>
+            <code style="margin-top:6px">Anubis Chain 6714 · transaction underpriced / gas price below minimum</code>
+            <p style="margin-top:8px">Anubis Chain（Chain ID 6714）使用原生 DAI（gasDAI）支付手续费，验证节点通常对进入内存池的交易设有最低 Gas Price…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="Polygon 每日 84,000 LGNS 销毁抢额度 Nonce 冲突与卡单急救 销毁抢额度 Nonce 冲突 Polygon (137) Burn Gateway 0x0e2B...cdF24 · UTC 00:00 并发冲突 LGNS 销毁 Polygon 84000 额度 Nonce 冲突 抢额度 Polygon 链上的 gLGNS 销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）单次最低 500 LGNS、每日总额度 84,000 LGNS，每天 UTC 00:00（北京时间 08:00）重置。高峰点抢额度时连点多次提交极易触发 Nonce 冲突或额度已被抢完导致后续交易白烧 POL Gas，必须立刻用同 Nonce 0 POL 自转清队！">
+        <a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/burn-snipe-nonce-conflict/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#10</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">销毁抢额度 Nonce 冲突</h3>
+            <code style="margin-top:6px">Polygon (137) Burn Gateway 0x0e2B...cdF24 · UTC 00:00 并发冲突</code>
+            <p style="margin-top:8px">Polygon 链上的 gLGNS 销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）单次最低 500 LGN…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="跨链桥源链已确认但目标链迟迟未到账（Bridge Pending）排错 跨链桥延迟未到账 Source Tx Confirmed (0x1) · Relayer / Finality 等待期鉴别 跨链延迟 Bridge Pending 未到账 源链确认 中继器 跨链交易分两半：源链扣币交易 + 目标链铸造/释放交易。如果源链哈希已经 Status 0x1 成功，绝对不要再发第二笔跨链！迟迟未到账多半在等待源链区块最终确认（Finality）、中继器排队、目标链拥堵，或目标链代币合约未手动添加显示。">
+        <a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/bridge-pending-delay/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#11</span>
+              <span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span>
+            </div>
+            <h3 style="margin-top:10px">跨链桥延迟未到账</h3>
+            <code style="margin-top:6px">Source Tx Confirmed (0x1) · Relayer / Finality 等待期鉴别</code>
+            <p style="margin-top:8px">跨链交易分两半：源链扣币交易 + 目标链铸造/释放交易。如果源链哈希已经 Status 0x1 成功，绝对不要再发第二笔跨链！迟迟未到账多半在等待源链区块最…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="交易被内存池驱逐（Mempool Evicted / Transaction Not Found）处置 交易被内存池驱逐 Mempool Evicted · eth_getTransactionByHash 返回 null Mempool Evicted 查无此交易 内存池驱逐 重新广播 Nonce 节点内存池容量有限，当某笔交易 Gas 过低、长时间存在前序 Nonce 缺口，或超过节点默认保留时长（通常 3–24 小时）后，会被内存池静默踢出（Evicted），此时在浏览器查哈希会显示“找不到该交易”。资产并未丢失，核实前后 Nonce 连续后按当前合理 Gas 重新发起即可。">
+        <a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/mempool-evicted-tx/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#12</span>
+              <span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span>
+            </div>
+            <h3 style="margin-top:10px">交易被内存池驱逐</h3>
+            <code style="margin-top:6px">Mempool Evicted · eth_getTransactionByHash 返回 null</code>
+            <p style="margin-top:8px">节点内存池容量有限，当某笔交易 Gas 过低、长时间存在前序 Nonce 缺口，或超过节点默认保留时长（通常 3–24 小时）后，会被内存池静默踢出（Evi…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <!-- PORTAL_ARCHIVE_END -->
 
   <section class="rx-banner" aria-labelledby="txdoc-rx-title">
     <h2 id="txdoc-rx-title">处方：在 ailgns.dev 中文链上浏览器核查全量记录</h2>

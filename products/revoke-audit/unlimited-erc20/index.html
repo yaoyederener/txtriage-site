@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERC-20 无限额授权（Unlimited Approval / MAX_UINT256）风险体检与撤销 | ER-01 TxTriage 链上急诊室</title>
+<meta name="description" content="无限额授权是指把 ERC-20 代币的 allowance 设为 2^256 - 1（十六进制 64 个 f）。一旦被授权的 Spender 合约是钓鱼合约或未来出现漏洞，攻击者无需你再次确认就能转走当前及未来转入的全部该代币。正确做法是通过 approve(spender, 0) 上链归零，单纯断开 DApp 网">
+<link rel="canonical" href="https://txtriage.org/products/revoke-audit/unlimited-erc20/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="ERC-20 无限额授权（Unlimited Approval / MAX_UINT256）风险体检与撤销 | TxTriage">
+<meta property="og:description" content="无限额授权是指把 ERC-20 代币的 allowance 设为 2^256 - 1（十六进制 64 个 f）。一旦被授权的 Spender 合约是钓鱼合约或未来出现漏洞，攻击者无需你再次确认就能转走当前及未来转入的全部该代币。正确做法是通过 approve(spender, 0) 上链归零，单纯断开 DApp 网">
+<meta property="og:url" content="https://txtriage.org/products/revoke-audit/unlimited-erc20/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ERC-20 无限额授权撤销 | TxTriage">
+<meta name="twitter:description" content="无限额授权是指把 ERC-20 代币的 allowance 设为 2^256 - 1（十六进制 64 个 f）。一旦被授权的 Spender 合约是钓鱼合约或未来出现漏洞，攻击者无需你再次确认就能转走当前及未来转入的全部该代币。正确做法是通过 approve(spender, 0) 上链归零，单纯断开 DApp 网">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/revoke-audit/unlimited-erc20/#app",
+      "name": "ERC-20 无限额授权撤销 | TxTriage ER-01",
+      "url": "https://txtriage.org/products/revoke-audit/unlimited-erc20/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "无限额授权是指把 ERC-20 代币的 allowance 设为 2^256 - 1（十六进制 64 个 f）。一旦被授权的 Spender 合约是钓鱼合约或未来出现漏洞，攻击者无需你再次确认就能转走当前及未来转入的全部该代币。正确做法是通过 approve(spender, 0) 上链归零，单纯断开 DApp 网页连接无法撤销链上权限。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/revoke-audit/unlimited-erc20/#howto",
+      "name": "ERC-20 无限额授权撤销 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "无限额授权是指把 ERC-20 代币的 allowance 设为 2^256 - 1（十六进制 64 个 f）。一旦被授权的 Spender 合约是钓鱼合约或未来出现漏洞，攻击者无需你再次确认就能转走当前及未来转入的全部该代币。正确做法是通过 approve(spender, 0) 上链归零，单纯断开 DApp 网页连接无法撤销链上权限。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "在下方只读体检台填入你的公开地址、代币合约与可疑 Spender，查询实时 allowance 数值。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "若 allowance 为无限额或远超你近期交易需求，立即停止与该前端交互，切勿再签任何新报文。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "前往 ailgns.dev 授权撤销中心（#/revoke），切换至对应网络（Anubis 6714 / Polygon 137 / ETH 等）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "对目标 Spender 执行撤销，核对钱包弹窗方法为 approve、目标合约为代币合约本身、数值为 0。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "上链确认后返回本页再次只读查询，确认 allowance 返回 0 即为彻底闭环。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/revoke-audit/unlimited-erc20/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么钱包默认经常给我填“无限授权”？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "部分旧版 DApp 为了让用户下次兑换少付一次授权 Gas，默认请求 2^256 - 1 额度。虽然省了几分钱 Gas，但把该币种全部余额暴露在合约风险下。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "把代币转走再转回来，旧的无限授权会消失吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会！allowance 绑定的是「你的地址 + 代币合约 + Spender 地址」三元组，即使余额暂时归零，以后新转入该代币依然会被原 Spender 划走。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "撤销无限授权需要把钱包里的币先转走吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "如果对方已是明确钓鱼合约且正在虎视眈眈，优先把代币转到干净新钱包更稳妥；如果是常规清理历史协议授权，直接发 approve(spender, 0) 即可。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/revoke-audit/unlimited-erc20/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-01 高危授权撤销门户",
+          "item": "https://txtriage.org/products/revoke-audit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "ERC-20 无限额授权撤销",
+          "item": "https://txtriage.org/products/revoke-audit/unlimited-erc20/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="unlimited-erc20" data-portal="revoke-audit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/revoke-audit/">ER-01 高危授权撤销门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">ERC-20 无限额授权撤销</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-01 · 档案 #01 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 Revoke.cash (revoke.cash)</span>
+    </div>
+    <h1>ERC-20 无限额授权（Unlimited Approval / MAX_UINT256）风险体检与撤销</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：approve(spender, 2^256 - 1) · 0x095ea7b3...ffff</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#无限授权</li><li>#MAX_UINT256</li><li>#ERC-20</li><li>#allowance</li><li>#Revoke</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>无限额授权是指把 ERC-20 代币的 allowance 设为 2^256 - 1（十六进制 64 个 f）。一旦被授权的 Spender 合约是钓鱼合约或未来出现漏洞，攻击者无需你再次确认就能转走当前及未来转入的全部该代币。正确做法是通过 approve(spender, 0) 上链归零，单纯断开 DApp 网页连接无法撤销链上权限。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>钱包弹窗特征</td><td>授权数量显示“无限制 / Unlimited / 115792089...”，Hex 参数为 64 个 f</td><td>立即警惕，优先改为按需限额</td></tr><tr><td>链上状态指标</td><td>allowance(owner, spender) &gt;= 2^95 或等于 2^256 - 1</td><td>只要有余额即存在全额划转风险</td></tr><tr><td>常见误区</td><td>在钱包里点“断开网站连接”以为已经取消授权</td><td>断开仅停读地址，链上 allowance 仍有效</td></tr><tr><td>撤销费用与前提</td><td>每撤销一条需发一笔 approve(spender, 0) 交易（Anubis 消耗 gasDAI）</td><td>每条链授权独立，须逐链排查清理</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填参数只读 Allowance 体检与撤销 Calldata 生成台</h2>
+      <span class="tool-mode">官方优先 RPC · 0 签名只读</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>在下方只读体检台填入你的公开地址、代币合约与可疑 Spender，查询实时 allowance 数值。</div></li><li><div>若 allowance 为无限额或远超你近期交易需求，立即停止与该前端交互，切勿再签任何新报文。</div></li><li><div>前往 ailgns.dev 授权撤销中心（#/revoke），切换至对应网络（Anubis 6714 / Polygon 137 / ETH 等）。</div></li><li><div>对目标 Spender 执行撤销，核对钱包弹窗方法为 approve、目标合约为代币合约本身、数值为 0。</div></li><li><div>上链确认后返回本页再次只读查询，确认 allowance 返回 0 即为彻底闭环。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果只读体检发现无限授权或陌生 Spender 残留额度，立即前往 ailgns.dev 授权撤销中心执行链上 approve(spender, 0) 或 setApprovalForAll(op, false) 归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 授权撤销中心一键归零 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/revoke-audit/">返回 ER-01 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>为什么钱包默认经常给我填“无限授权”？</summary><p>部分旧版 DApp 为了让用户下次兑换少付一次授权 Gas，默认请求 2^256 - 1 额度。虽然省了几分钱 Gas，但把该币种全部余额暴露在合约风险下。</p></details><details><summary>把代币转走再转回来，旧的无限授权会消失吗？</summary><p>不会！allowance 绑定的是「你的地址 + 代币合约 + Spender 地址」三元组，即使余额暂时归零，以后新转入该代币依然会被原 Spender 划走。</p></details><details><summary>撤销无限授权需要把钱包里的币先转走吗？</summary><p>如果对方已是明确钓鱼合约且正在虎视眈眈，优先把代币转到干净新钱包更稳妥；如果是常规清理历史协议授权，直接发 approve(spender, 0) 即可。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-01 高危授权撤销门户）</h2>
+        <p>继续排查本科室其余 15 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/revoke-audit/">查看全部 15 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/permit2-revoke/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Permit2 授权撤销</h3>
+            <code style="margin-top:4px">Permit2 0x000000000022D473030F116dDEE9F6B43aC78BA3 · lockdown()</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/setapprovalforall-nft/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">NFT setApprovalForAll 撤销</h3>
+            <code style="margin-top:4px">setApprovalForAll(address operator, bool approved) · 0xa22cb465</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/butter-bridge-vuln/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">跨链桥漏洞授权排查</h3>
+            <code style="margin-top:4px">Cross-Chain Bridge Router · arbitraryCall / approve 漏洞清理</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/revoke-audit/expired-dapp-cleanup/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">过期 DApp 授权大扫除</h3>
+            <code style="margin-top:4px">Deprecated DeFi / Sunset Protocols · 季度授权卫生清理</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名拆解门户</strong><span>对标 ScamSniffer (scamsniffer.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "revoke-audit", "portal_code": "ER-01", "workbench": "revoke", "slug": "unlimited-erc20", "short_title": "ERC-20 无限额授权撤销", "level": "red", "steps": ["在下方只读体检台填入你的公开地址、代币合约与可疑 Spender，查询实时 allowance 数值。", "若 allowance 为无限额或远超你近期交易需求，立即停止与该前端交互，切勿再签任何新报文。", "前往 ailgns.dev 授权撤销中心（#/revoke），切换至对应网络（Anubis 6714 / Polygon 137 / ETH 等）。", "对目标 Spender 执行撤销，核对钱包弹窗方法为 approve、目标合约为代币合约本身、数值为 0。", "上链确认后返回本页再次只读查询，确认 allowance 返回 0 即为彻底闭环。"], "preset": {"chain": "6714", "token": "0x4D1D808a081FdAc440703b3765FC61f8028C06B8", "token_symbol": "LGNS", "decimals": 9, "spender": "0x1111111254EEB25477B68fb85Ed929f73A960582", "spender_label": "高危无限授权演示 Spender", "revoke_type": "erc20", "demo_allowance": "unlimited"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 高危授权撤销门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

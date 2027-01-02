@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DEX 多跳兑换路由（SupportingFeeOnTransferTokens / Path 路径）拆解 | ER-10 TxTriage 链上急诊室</title>
+<meta name="description" content="在 RocketSwap 或 Uniswap V2 发起含税代币兑换（如 gLGNS → LGNS → DAI 多跳路由）时，核心选择器是 0x5c11d795。通过拆解 Calldata，你可以亲眼验证五大救命参数：卖出数量（amountIn）、最低保底到手量（amountOutMin，防三明治夹子！）、完整兑换">
+<link rel="canonical" href="https://txtriage.org/products/phalcon-trace/dex-router-hops/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="DEX 多跳兑换路由（SupportingFeeOnTransferTokens / Path 路径）拆解 | TxTriage">
+<meta property="og:description" content="在 RocketSwap 或 Uniswap V2 发起含税代币兑换（如 gLGNS → LGNS → DAI 多跳路由）时，核心选择器是 0x5c11d795。通过拆解 Calldata，你可以亲眼验证五大救命参数：卖出数量（amountIn）、最低保底到手量（amountOutMin，防三明治夹子！）、完整兑换">
+<meta property="og:url" content="https://txtriage.org/products/phalcon-trace/dex-router-hops/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="DEX 多跳兑换路径拆解 | TxTriage">
+<meta name="twitter:description" content="在 RocketSwap 或 Uniswap V2 发起含税代币兑换（如 gLGNS → LGNS → DAI 多跳路由）时，核心选择器是 0x5c11d795。通过拆解 Calldata，你可以亲眼验证五大救命参数：卖出数量（amountIn）、最低保底到手量（amountOutMin，防三明治夹子！）、完整兑换">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/phalcon-trace/dex-router-hops/#app",
+      "name": "DEX 多跳兑换路径拆解 | TxTriage ER-10",
+      "url": "https://txtriage.org/products/phalcon-trace/dex-router-hops/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "在 RocketSwap 或 Uniswap V2 发起含税代币兑换（如 gLGNS → LGNS → DAI 多跳路由）时，核心选择器是 0x5c11d795。通过拆解 Calldata，你可以亲眼验证五大救命参数：卖出数量（amountIn）、最低保底到手量（amountOutMin，防三明治夹子！）、完整兑换路径数组（path）、最终收币地址（to）以及截止时间（deadline）。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/phalcon-trace/dex-router-hops/#howto",
+      "name": "DEX 多跳兑换路径拆解 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "在 RocketSwap 或 Uniswap V2 发起含税代币兑换（如 gLGNS → LGNS → DAI 多跳路由）时，核心选择器是 0x5c11d795。通过拆解 Calldata，你可以亲眼验证五大救命参数：卖出数量（amountIn）、最低保底到手量（amountOutMin，防三明治夹子！）、完整兑换路径数组（path）、最终收币地址（to）以及截止时间（deadline）。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "观察下方预填的 gLGNS → LGNS → DAI 三跳含税兑换样例，核对 amountIn、amountOutMin、收币人与截止时间。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "将你准备签名或已失败的 DEX 交易 Input 贴入下方，核实 amountOutMin 是否过紧（导致 INSUFFICIENT_OUTPUT_AMOUNT）或为 0（防夹子）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "特别确认 to 收币地址正是你自己，而非陌生黑客钱包。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "已上链交易可直达 ailgns.dev/#/scan 核对每跳实际换出日志。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/phalcon-trace/dex-router-hops/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "如果 Calldata 里的 amountOutMin 被前端设成了 0，会发生什么？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "相当于你在市场里大喊“不管按多烂的价格成交我都认”！MEV 夹子机器人会立刻抢跑把价格砸到极低让你只换回几分钱，绝不要签 amountOutMin=0 的大额单。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "三跳兑换（A → B → C）比直接一跳（A → C）更容易失败吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "多跳意味着要经过两个池子，不仅多付一次池子手续费和更高 Gas，而且两段池子任意一段深度不足都可能触发滑点保护回滚。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎么从 Calldata 里算出前端到底给我设了百分之几的滑点？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "用当前理论报价减掉 Calldata 里拆出来的 amountOutMin，再除以理论报价，就是前端实际写进合约的硬滑点容忍度。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/phalcon-trace/dex-router-hops/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-10 Calldata 与资金流分析门户",
+          "item": "https://txtriage.org/products/phalcon-trace/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "DEX 多跳兑换路径拆解",
+          "item": "https://txtriage.org/products/phalcon-trace/dex-router-hops/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="dex-router-hops" data-portal="phalcon-trace">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/phalcon-trace/">ER-10 Calldata 与资金流分析门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">DEX 多跳兑换路径拆解</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-10 · 档案 #04 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Phalcon / Blockscout (explorer.phalcon.xyz)</span>
+    </div>
+    <h1>DEX 多跳兑换路由（SupportingFeeOnTransferTokens / Path 路径）拆解</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：0x5c11d795 · swapExactTokensForTokensSupportingFeeOnTransferTokens</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#DEX 路由</li><li>#多跳路径</li><li>#0x5c11d795</li><li>#amountOutMin</li><li>#滑点校验</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>在 RocketSwap 或 Uniswap V2 发起含税代币兑换（如 gLGNS → LGNS → DAI 多跳路由）时，核心选择器是 0x5c11d795。通过拆解 Calldata，你可以亲眼验证五大救命参数：卖出数量（amountIn）、最低保底到手量（amountOutMin，防三明治夹子！）、完整兑换路径数组（path）、最终收币地址（to）以及截止时间（deadline）。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>含税专用选择器</td><td>0x5c11d795 支持转账/卖出税（如 gLGNS 2% 税）；0x38ed1739 仅支持 0 税币</td><td>调错选择器会触发 UniswapV2: K</td></tr><tr><td>防夹子生死槽位</td><td>槽位 2（amountOutMin）：如果为 0 代表你放弃了全部滑点保护，会被夹子吃光！</td><td>见到 amountOutMin = 0 立刻拒签</td></tr><tr><td>偷换收币人陷阱</td><td>槽位 4（to）：必须严格等于你自己的钱包地址！钓鱼前端常把 to 偷偷改成黑客地址</td><td>一秒识破假 DEX 偷币</td></tr><tr><td>路径数组 path</td><td>依次列出 卖出币 → 中转币 → 目标币，自动匹配 Anubis 白名单核验真伪</td><td>防止中转路径掺入假币池</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填真实结构 Calldata 本地 ABI / Multicall 递归中文解码台</h2>
+      <span class="tool-mode">纯本地解析 · 9/18 位精度换算</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>观察下方预填的 gLGNS → LGNS → DAI 三跳含税兑换样例，核对 amountIn、amountOutMin、收币人与截止时间。</div></li><li><div>将你准备签名或已失败的 DEX 交易 Input 贴入下方，核实 amountOutMin 是否过紧（导致 INSUFFICIENT_OUTPUT_AMOUNT）或为 0（防夹子）。</div></li><li><div>特别确认 to 收币地址正是你自己，而非陌生黑客钱包。</div></li><li><div>已上链交易可直达 ailgns.dev/#/scan 核对每跳实际换出日志。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>本地拆解完十六进制 Calldata 后，如需查看该笔交易上链后的真实 Transfer 日志、内部调用结果与地址资产变动，直达 ailgns.dev 中文 Anubis 区块浏览器。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器交叉核验真实回执与事件 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/phalcon-trace/">返回 ER-10 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>如果 Calldata 里的 amountOutMin 被前端设成了 0，会发生什么？</summary><p>相当于你在市场里大喊“不管按多烂的价格成交我都认”！MEV 夹子机器人会立刻抢跑把价格砸到极低让你只换回几分钱，绝不要签 amountOutMin=0 的大额单。</p></details><details><summary>三跳兑换（A → B → C）比直接一跳（A → C）更容易失败吗？</summary><p>多跳意味着要经过两个池子，不仅多付一次池子手续费和更高 Gas，而且两段池子任意一段深度不足都可能触发滑点保护回滚。</p></details><details><summary>怎么从 Calldata 里算出前端到底给我设了百分之几的滑点？</summary><p>用当前理论报价减掉 Calldata 里拆出来的 amountOutMin，再除以理论报价，就是前端实际写进合约的硬滑点容忍度。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-10 Calldata 与资金流分析门户）</h2>
+        <p>继续排查本科室其余 10 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/phalcon-trace/">查看全部 10 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="orange" href="/products/phalcon-trace/flashloan-tx-trace/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">闪电贷交易结构分析</h3>
+            <code style="margin-top:4px">0xab9c4b5d · flashLoanSimple(receiver, asset, amount, params, referral)</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/phalcon-trace/bridge-deposit-trace/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">跨链桥 Deposit 参数核验</h3>
+            <code style="margin-top:4px">0xb6b55f25 · deposit(uint256 amount) / bridgeAsset · 源链存币参数验证</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/phalcon-trace/contract-create2-trace/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">CREATE2 钓鱼合约追踪</h3>
+            <code style="margin-top:4px">CREATE2 Factory · salt + initCode → 绕过黑名单与空白新地址伪装</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/phalcon-trace/multicall-batch-trace/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">multicall 递归调用解剖</h3>
+            <code style="margin-top:4px">0xac9650d8 · multicall(bytes[] data) · 嵌套子调用逐层剥离</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/etherscan-tx-doctor/"><strong>ER-02 卡单与 Nonce 急救门户</strong><span>对标 Etherscan (etherscan.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/tenderly-revert/"><strong>ER-03 EVM 报错代码百科门户</strong><span>对标 Tenderly (tenderly.co) · 共 20 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "phalcon-trace", "portal_code": "ER-10", "workbench": "phalcon", "slug": "dex-router-hops", "short_title": "DEX 多跳兑换路径拆解", "level": "orange", "steps": ["观察下方预填的 gLGNS → LGNS → DAI 三跳含税兑换样例，核对 amountIn、amountOutMin、收币人与截止时间。", "将你准备签名或已失败的 DEX 交易 Input 贴入下方，核实 amountOutMin 是否过紧（导致 INSUFFICIENT_OUTPUT_AMOUNT）或为 0（防夹子）。", "特别确认 to 收币地址正是你自己，而非陌生黑客钱包。", "已上链交易可直达 ailgns.dev/#/scan 核对每跳实际换出日志。"], "preset": {"hex": "0x5c11d79500000000000000000000000000000000000000000000003635c9adc5dea000000000000000000000000000000000000000000000000000337fe5feaf2d18000000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000071c7656ec7ab88b098defb751b7401b5f6d8976f0000000000000000000000000000000000000000000000000000000070dbd8800000000000000000000000000000000000000000000000000000000000000003000000000000000000000000f140a92c156e76f5a1d3d6f96284b250330f8f4c0000000000000000000000004d1d808a081fdac440703b3765fc61f8028c06b800000000000000000000000083fd06f0846d9d90b3016bf670efe2e0b11cde14", "decimals": "18", "template_name": "DEX 含税三跳兑换（gLGNS → LGNS → DAI）"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev Calldata 与资金流分析门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

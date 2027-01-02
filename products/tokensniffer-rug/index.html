@@ -34,7 +34,11 @@
       "isAccessibleForFree": true,
       "dateModified": "2027-01-02",
       "description": "对标 TokenSniffer 的新币跑路信号检测矩阵，基于前 10 持仓集中度、LP 锁仓比例与期限、买卖税、所有权状态、流动性深度与源码验证自动生成红黄绿信号灯与跑路风险分。",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
     },
     {
       "@type": "FAQPage",
@@ -44,45 +48,142 @@
         {
           "@type": "Question",
           "name": "什么是链上 Rug Pull（撤池跑路），最致命的组合信号是什么？",
-          "acceptedAnswer": { "@type": "Answer", "text": "Rug Pull 指项目方或控盘庄家在散户买入推高后，突然撤出 DEX 流动池全部底池资金（Hard Rug）或用老鼠仓集中砸盘（Soft Rug）。最致命组合是：LP 锁仓低于 50% + 个人 EOA 未放弃 Owner + 前 10 持仓超 40%。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Rug Pull 指项目方或控盘庄家在散户买入推高后，突然撤出 DEX 流动池全部底池资金（Hard Rug）或用老鼠仓集中砸盘（Soft Rug）。最致命组合是：LP 锁仓低于 50% + 个人 EOA 未放弃 Owner + 前 10 持仓超 40%。"
+          }
         },
         {
           "@type": "Question",
           "name": "LP 锁仓比例达到 95% 以上，是不是就不会归零了？",
-          "acceptedAnswer": { "@type": "Answer", "text": "不是。LP 锁仓只能防止开发者直接撤池，但如果前 10 大钱包（或分散的几十个关联老鼠仓）持有高比例代币，庄家照样可以直接砸盘把池子里的稳定币全换空，且若 LP 锁仓只剩几天到期同样高危。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不是。LP 锁仓只能防止开发者直接撤池，但如果前 10 大钱包（或分散的几十个关联老鼠仓）持有高比例代币，庄家照样可以直接砸盘把池子里的稳定币全换空，且若 LP 锁仓只剩几天到期同样高危。"
+          }
         },
         {
           "@type": "Question",
           "name": "为什么查前 10 持仓占比时要剔除黑洞地址和 DEX 流动池？",
-          "acceptedAnswer": { "@type": "Answer", "text": "黑洞地址（0x...dEaD）的代币已永久销毁，DEX Pair 合约是公开流动性池，两者不属于单一控盘者。真正需要警惕的是排名前 10 的普通 EOA 钱包合计占比。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "黑洞地址（0x...dEaD）的代币已永久销毁，DEX Pair 合约是公开流动性池，两者不属于单一控盘者。真正需要警惕的是排名前 10 的普通 EOA 钱包合计占比。"
+          }
         }
       ]
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
-        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
-        { "@type": "ListItem", "position": 3, "name": "ER-07 新币跑路红绿灯", "item": "https://txtriage.org/products/tokensniffer-rug/" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全与排错工具",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-07 新币跑路红绿灯",
+          "item": "https://txtriage.org/products/tokensniffer-rug/"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/#entity-list",
+      "name": "ER-07 跑路红绿灯门户实体急诊档案库",
+      "numberOfItems": 10,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "LP 流动性未锁仓（LP Not Locked / 随时一键撤池归零）红绿灯拆解",
+          "url": "https://txtriage.org/products/tokensniffer-rug/lp-not-locked/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "前 10 巨鲸/老鼠仓高度集中（Top 10 > 40% 软砸盘跑路）拆解",
+          "url": "https://txtriage.org/products/tokensniffer-rug/top10-whale-dump/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "白名单专属卖出貔貅盘（仅内部号能卖、K 线全绿）拆解",
+          "url": "https://txtriage.org/products/tokensniffer-rug/honeypot-whitelist/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "印钞砸盘式跑路（Mint & Dump / 烧完 LP 照样归零）拆解",
+          "url": "https://txtriage.org/products/tokensniffer-rug/mint-dump-rug/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "假放弃权限（Fake Renounce / 保留二级暗门管理员）拆解",
+          "url": "https://txtriage.org/products/tokensniffer-rug/fake-renounce-backdoor/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "热点克隆高仿假币（同名蹭热点 / 假官方新币）骗局拆解",
+          "url": "https://txtriage.org/products/tokensniffer-rug/clone-scam-token/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "对敲刷量陷阱（Wash Trading / 虚假高成交量引流盘）识别",
+          "url": "https://txtriage.org/products/tokensniffer-rug/fake-volume-wash/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "质押池迁移后门（Migrator Code / 质押 LP 一键转走跑路）拆解",
+          "url": "https://txtriage.org/products/tokensniffer-rug/migrator-code-rug/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "隐藏税率开关与反狙击超时不关（Hidden Tax Toggle）跑路拆解",
+          "url": "https://txtriage.org/products/tokensniffer-rug/hidden-tax-toggle/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "私募预售直接卷款跑路（Presale Rug / 打币不发币或只加 10% 池子）拆解",
+          "url": "https://txtriage.org/products/tokensniffer-rug/presale-rug-pull/"
+        }
       ]
     }
   ]
 }
 </script>
 <script type="module" src="/products/tools.js"></script>
+<script type="module" src="/portal-search.js"></script>
 </head>
 <body>
 <a class="skip" href="#tool-main">跳到跑路信号检查器</a>
 
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
     <nav class="site-nav" aria-label="主导航">
       <a href="/">首页分诊</a>
-      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
       <a href="/#rpc">连接体检</a>
-      <a href="/#cases">常见病例</a>
-      <a href="/#faq">问答</a>
+      <a href="/glossary/">安全术语</a>
     </nav>
   </div>
 </header>
@@ -166,6 +267,165 @@
       <article id="rug-result" class="tool-result"></article>
     </div>
   </section>
+
+  <!-- PORTAL_ARCHIVE_START -->
+  <section id="portal-archives" class="section" data-archive-filter aria-labelledby="pa-title">
+    <div class="section-head">
+      <div>
+        <span class="prod-kicker" data-level="orange">ER-07 独立急诊档案库 · 共 10 页</span>
+        <h2 id="pa-title" style="margin-top:10px">跑路红绿灯门户：全部 10 个深度实体急诊专页</h2>
+        <p>每个独立专页均内置对应场景的症状诊断表、预填参数交互急诊器、可执行处方、专属 FAQ 与主站安全执行入口。</p>
+      </div>
+      <a class="btn btn-secondary" href="/directory/#tokensniffer-rug">全站档案总库 →</a>
+    </div>
+    <div class="portal-search-row" style="margin-bottom:12px">
+      <label class="skip" for="af-input">在本科室档案中筛选</label>
+      <input id="af-input" data-af-input type="search" placeholder="在 10 份本科室档案中筛选关键词、报错码或合约…">
+      <label class="skip" for="af-level">按风险等级筛选</label>
+      <select id="af-level" data-af-level>
+        <option value="all">全部风险等级</option>
+        <option value="red">红警 · 立即止损</option>
+        <option value="orange">橙警 · 需要处理</option>
+        <option value="yellow">黄标 · 排错/观察</option>
+        <option value="green">绿标 · 安全/基准</option>
+      </select>
+    </div>
+    <p class="status" data-af-status role="status" aria-live="polite" style="margin-top:0">当前显示 10 / 10 份本科室独立急诊档案</p>
+    <ul class="archive-grid">
+      <li class="archive-item" data-af-item data-af-level="red" data-af-hay="LP 流动性未锁仓（LP Not Locked / 随时一键撤池归零）红绿灯拆解 LP 未锁仓随时撤池 LP Locked &lt; 50% · 部署者钱包持有 LP Token · removeLiquidity() 一键清零 LP 未锁仓 撤池跑路 Rug Pull 流动性 TokenSniffer “硬撤池（Hard Rug）”是土狗盘最粗暴的跑路手法：项目方建完 DEX 池子后，把代表池子所有权的 LP Token 留在自己个人钱包里（既没打入 0x...dEaD 黑洞销毁，也没锁进 Unicrypt/PinkLock 等正规时间锁）。只要散户买进把池子里的 ETH/BNB/DAI 垫高，项目方一笔 removeLiquidity() 就能把池子里的真钱连根拔起，币价 1 秒跌去 99.9%！">
+        <a class="archive-card" data-level="red" href="/products/tokensniffer-rug/lp-not-locked/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#01</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">LP 未锁仓随时撤池</h3>
+            <code style="margin-top:6px">LP Locked &lt; 50% · 部署者钱包持有 LP Token · removeLiquidity() 一键清零</code>
+            <p style="margin-top:8px">“硬撤池（Hard Rug）”是土狗盘最粗暴的跑路手法：项目方建完 DEX 池子后，把代表池子所有权的 LP Token 留在自己个人钱包里（既没打入 0x…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="前 10 巨鲸/老鼠仓高度集中（Top 10 &gt; 40% 软砸盘跑路）拆解 前 10 巨鲸砸盘拆解 Top 10 Non-LP Holders &gt; 40% · 老鼠仓分散伪装与联合砸盘 老鼠仓 Top10 持仓 巨鲸砸盘 筹码集中 Soft Rug “软跑路（Soft Rug）”甚至不需要任何合约后门：发盘方在开盘同一区块用几十个关联小号抢走 50%～80% 筹码，然后把合约 Owner 放弃、把 LP 烧进黑洞、把税率做成 0%，让所有自动化工具亮出“100 分全绿”！等散户蜂拥把池子垫厚后，这批老鼠仓集体出货把池子里的真钱换得精光。">
+        <a class="archive-card" data-level="red" href="/products/tokensniffer-rug/top10-whale-dump/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#02</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">前 10 巨鲸砸盘拆解</h3>
+            <code style="margin-top:6px">Top 10 Non-LP Holders &gt; 40% · 老鼠仓分散伪装与联合砸盘</code>
+            <p style="margin-top:8px">“软跑路（Soft Rug）”甚至不需要任何合约后门：发盘方在开盘同一区块用几十个关联小号抢走 50%～80% 筹码，然后把合约 Owner 放弃、把 LP…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="白名单专属卖出貔貅盘（仅内部号能卖、K 线全绿）拆解 白名单貔貅盘拆解 require(isWhitelisted[from] || to != pair) · 只进不出单边拉盘 白名单貔貅 只进不出 全绿 K 线 蜜罐 Rug Pull 如果你看到某个新币 K 线图一路直冲云霄、几乎没有大红柱、偶尔还有几笔“卖出记录”让你误以为能正常卖，小心这正是升级版“白名单貔貅盘”！合约里允许所有散户自由买进，但卖出分支只放行项目方自己白名单里的几个托儿地址，普通人一买进就彻底锁死！">
+        <a class="archive-card" data-level="red" href="/products/tokensniffer-rug/honeypot-whitelist/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#03</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">白名单貔貅盘拆解</h3>
+            <code style="margin-top:6px">require(isWhitelisted[from] || to != pair) · 只进不出单边拉盘</code>
+            <p style="margin-top:8px">如果你看到某个新币 K 线图一路直冲云霄、几乎没有大红柱、偶尔还有几笔“卖出记录”让你误以为能正常卖，小心这正是升级版“白名单貔貅盘”！合约里允许所有散户自…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="印钞砸盘式跑路（Mint &amp; Dump / 烧完 LP 照样归零）拆解 印钞砸盘 Rug Pull mint(hacker, 1e27) → swapExactTokensForETH() · 一笔交易砸干底池 印钞砸盘 Mint Dump 增发跑路 归零 Rug Pull 印钞砸盘是最能收割“半吊子老手”的跑路剧本：项目方高调直播把 100% LP 打入黑洞、只留极低持仓骗取信任，但悄悄在合约或代理里留了铸币入口。等池子积累到几十万美元流动性时，项目方 1 笔交易凭空铸出 1000 亿枚空气币直接砸进池子，把池子里 99.9% 的真钱瞬间换光！">
+        <a class="archive-card" data-level="red" href="/products/tokensniffer-rug/mint-dump-rug/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#04</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">印钞砸盘 Rug Pull</h3>
+            <code style="margin-top:6px">mint(hacker, 1e27) → swapExactTokensForETH() · 一笔交易砸干底池</code>
+            <p style="margin-top:8px">印钞砸盘是最能收割“半吊子老手”的跑路剧本：项目方高调直播把 100% LP 打入黑洞、只留极低持仓骗取信任，但悄悄在合约或代理里留了铸币入口。等池子积累到…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="假放弃权限（Fake Renounce / 保留二级暗门管理员）拆解 假放弃权限后门拆解 renounceOwnership() 已调用，但 hiddenAdmin / recoverOwner() 仍存活 假放弃权限 Fake Renounce hidden_owner 二级管理员 Rug Pull 许多新手看到检测页显示“Owner 已放弃（0x000...000）”就彻底放松警惕。狡猾的骗子正是瞄准这一盲区：明面上调用 renounceOwnership() 把 owner() 改成零地址，暗地里在代码里埋一个 _previousOwner、_marketingWallet 或 lock()/unlock() 函数，随时一键把所有权重新拿回来，或者直接绕过 onlyOwner 执行改税与拉黑！">
+        <a class="archive-card" data-level="red" href="/products/tokensniffer-rug/fake-renounce-backdoor/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#05</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">假放弃权限后门拆解</h3>
+            <code style="margin-top:6px">renounceOwnership() 已调用，但 hiddenAdmin / recoverOwner() 仍存活</code>
+            <p style="margin-top:8px">许多新手看到检测页显示“Owner 已放弃（0x000...000）”就彻底放松警惕。狡猾的骗子正是瞄准这一盲区：明面上调用 renounceOwnersh…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="热点克隆高仿假币（同名蹭热点 / 假官方新币）骗局拆解 热点高仿克隆假币 Same Symbol &amp; Name Clone · 抢跑部署同名假币收割搜名买家 克隆假币 高仿币 同名诈骗 蹭热点 合约核对 每当大项目官宣新币、上线新链、或生态热点爆发（如假 LGNS、假 AiLGNS、假某明星代币），1 分钟内链上就会涌出几十个同名同图标的克隆假币！骗子甚至花钱买热搜、买行情平台广告位、伪造假交易量榜单，诱导懒得核对合约地址的散户买进即被撤池收割。">
+        <a class="archive-card" data-level="red" href="/products/tokensniffer-rug/clone-scam-token/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#06</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">热点高仿克隆假币</h3>
+            <code style="margin-top:6px">Same Symbol &amp; Name Clone · 抢跑部署同名假币收割搜名买家</code>
+            <p style="margin-top:8px">每当大项目官宣新币、上线新链、或生态热点爆发（如假 LGNS、假 AiLGNS、假某明星代币），1 分钟内链上就会涌出几十个同名同图标的克隆假币！骗子甚至花…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="对敲刷量陷阱（Wash Trading / 虚假高成交量引流盘）识别 虚假刷量对敲盘识别 High 24h Volume vs Thin Liquidity · 几十个小号高频小额对敲上热榜 虚假刷量 Wash Trading 上热榜陷阱 流动性极薄 Rug Pull “24 小时成交额 500 万美元，但流动性池子里只有 1.2 万美元”——这是极其典型的对敲刷量盘（Wash Trading）！黑心团队用几十个脚本钱包花极低 Gas 不停地买 10 U、卖 10 U 把行情热榜刷到第一名吸引散户进场，等真金白银买盘进来后立刻撤池或砸盘离场。">
+        <a class="archive-card" data-level="orange" href="/products/tokensniffer-rug/fake-volume-wash/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#07</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">虚假刷量对敲盘识别</h3>
+            <code style="margin-top:6px">High 24h Volume vs Thin Liquidity · 几十个小号高频小额对敲上热榜</code>
+            <p style="margin-top:8px">“24 小时成交额 500 万美元，但流动性池子里只有 1.2 万美元”——这是极其典型的对敲刷量盘（Wash Trading）！黑心团队用几十个脚本钱包花…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="质押池迁移后门（Migrator Code / 质押 LP 一键转走跑路）拆解 Migrator 迁移后门跑路 MasterChef.migrate(pid) · setMigrator() 偷走全部用户质押 LP Migrator 后门 MasterChef 质押跑路 流动性挖矿 Rug Pull 无数高 APY（年化 5000%+）的土狗挖矿/质押池（Fork 自 MasterChef）暗藏经典杀招：migrate() 迁移函数！用户把辛辛苦苦组的 LP 质押进矿池赚高息，项目方随后调用 setMigrator() 指向自己的黑客合约再触发 migrate()，直接合法地把矿池里所有用户质押的 LP 全部划进自己钱包拆池套现！">
+        <a class="archive-card" data-level="red" href="/products/tokensniffer-rug/migrator-code-rug/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#08</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">Migrator 迁移后门跑路</h3>
+            <code style="margin-top:6px">MasterChef.migrate(pid) · setMigrator() 偷走全部用户质押 LP</code>
+            <p style="margin-top:8px">无数高 APY（年化 5000%+）的土狗挖矿/质押池（Fork 自 MasterChef）暗藏经典杀招：migrate() 迁移函数！用户把辛辛苦苦组的 …</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="隐藏税率开关与反狙击超时不关（Hidden Tax Toggle）跑路拆解 隐藏税率开关拆解 launchTax / dynamicFee · 开盘低税吸筹、高位突然开启 50%~99% 抽水 隐藏税率 动态改税 高卖税 Rug Pull TokenSniffer 许多跑路盘在发币头几个小时把买卖税设为 0% 或 1%，轻松通过各类榜单与社区口碑扩散；等资金大量涌入后，项目方触发隐藏在合约里的开关函数，把卖出税悄无声息拉到 35%～99%，或者在每次卖单超过 $100 时触发惩罚高税，持续隐蔽吸血直至池子枯竭。">
+        <a class="archive-card" data-level="red" href="/products/tokensniffer-rug/hidden-tax-toggle/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#09</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">隐藏税率开关拆解</h3>
+            <code style="margin-top:6px">launchTax / dynamicFee · 开盘低税吸筹、高位突然开启 50%~99% 抽水</code>
+            <p style="margin-top:8px">许多跑路盘在发币头几个小时把买卖税设为 0% 或 1%，轻松通过各类榜单与社区口碑扩散；等资金大量涌入后，项目方触发隐藏在合约里的开关函数，把卖出税悄无声息…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="私募预售直接卷款跑路（Presale Rug / 打币不发币或只加 10% 池子）拆解 私募预售卷款跑路 Direct EOA Presale · 募资 500 ETH 却不加池子或仅加 10% 后立刻砸穿 私募跑路 预售诈骗 Presale Rug 打币不发币 防骗 “向此个人 0x 地址打 ETH/BNB/DAI 参与私募预售，开盘 10 倍”是牛市最高发的零技术含量跑路方式：资金直接打进骗子个人钱包而非开源托管合约，骗子要么拿到钱立刻销号删群直接失联，要么只拿募集资金的 10% 去象征性加个薄池子，再用预留的免费筹码一秒砸光剩 90% 揣进兜里！">
+        <a class="archive-card" data-level="red" href="/products/tokensniffer-rug/presale-rug-pull/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#10</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">私募预售卷款跑路</h3>
+            <code style="margin-top:6px">Direct EOA Presale · 募资 500 ETH 却不加池子或仅加 10% 后立刻砸穿</code>
+            <p style="margin-top:8px">“向此个人 0x 地址打 ETH/BNB/DAI 参与私募预售，开盘 10 倍”是牛市最高发的零技术含量跑路方式：资金直接打进骗子个人钱包而非开源托管合约，…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <!-- PORTAL_ARCHIVE_END -->
 
   <section class="rx-banner" aria-labelledby="rug-rx-title">
     <h2 id="rug-rx-title">处方：远离红灯新盘，已交互过可疑币立即清理授权</h2>

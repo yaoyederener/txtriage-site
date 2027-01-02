@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Out of Gas（执行中途燃料耗尽回滚）原因分析与修复 | ER-03 TxTriage 链上急诊室</title>
+<meta name="description" content="Out of Gas 表示交易已经上链开始执行，但还没跑到最后一行代码就把你设定的 Gas Limit 全部耗光（区块浏览器显示 Gas Used = 100%）。状态修改全部回滚（代币没丢），但已设定的全部 Gas Limit 已被矿工扣光。重发前先排查：是 Gas Limit 设低了，还是合约触发了 asser">
+<link rel="canonical" href="https://txtriage.org/products/tenderly-revert/out-of-gas/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Out of Gas（执行中途燃料耗尽回滚）原因分析与修复 | TxTriage">
+<meta property="og:description" content="Out of Gas 表示交易已经上链开始执行，但还没跑到最后一行代码就把你设定的 Gas Limit 全部耗光（区块浏览器显示 Gas Used = 100%）。状态修改全部回滚（代币没丢），但已设定的全部 Gas Limit 已被矿工扣光。重发前先排查：是 Gas Limit 设低了，还是合约触发了 asser">
+<meta property="og:url" content="https://txtriage.org/products/tenderly-revert/out-of-gas/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Out of Gas 燃料耗尽 | TxTriage">
+<meta name="twitter:description" content="Out of Gas 表示交易已经上链开始执行，但还没跑到最后一行代码就把你设定的 Gas Limit 全部耗光（区块浏览器显示 Gas Used = 100%）。状态修改全部回滚（代币没丢），但已设定的全部 Gas Limit 已被矿工扣光。重发前先排查：是 Gas Limit 设低了，还是合约触发了 asser">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/tenderly-revert/out-of-gas/#app",
+      "name": "Out of Gas 燃料耗尽 | TxTriage ER-03",
+      "url": "https://txtriage.org/products/tenderly-revert/out-of-gas/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "Out of Gas 表示交易已经上链开始执行，但还没跑到最后一行代码就把你设定的 Gas Limit 全部耗光（区块浏览器显示 Gas Used = 100%）。状态修改全部回滚（代币没丢），但已设定的全部 Gas Limit 已被矿工扣光。重发前先排查：是 Gas Limit 设低了，还是合约触发了 assert/死循环？",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/tenderly-revert/out-of-gas/#howto",
+      "name": "Out of Gas 燃料耗尽 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "Out of Gas 表示交易已经上链开始执行，但还没跑到最后一行代码就把你设定的 Gas Limit 全部耗光（区块浏览器显示 Gas Used = 100%）。状态修改全部回滚（代币没丢），但已设定的全部 Gas Limit 已被矿工扣光。重发前先排查：是 Gas Limit 设低了，还是合约触发了 assert/死循环？",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "前往 ailgns.dev 中文浏览器（#/scan）打开这笔失败交易，核对 Gas Used / Gas Limit 百分比是否为 100%。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "去目标合约页面找一笔最近【成功 (0x1)】的同类交易，记录它实际消耗的 Gas Used 数值。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "如果同类成功交易消耗了 260,000 Gas 而你只给了 200,000，把 Gas Limit 调到 350,000 即可稳过。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "如果该合约近期所有卖出交易都在 100% Out of Gas，说明合约有 Bug 或属恶意陷阱，立即停手并用 ER-04 体检！"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "确认原生 gasDAI 足以覆盖新 Gas Limit 后重发。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/tenderly-revert/out-of-gas/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Out of Gas 失败后，我的代币和 Gas 分别怎么样了？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "你的代币安全退回原钱包，没有丢失；但你在这笔交易中设定的 Gas Limit × Gas Price 已经被全部消耗，不会退还。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么同样是转代币，转普通币只要 5 万 Gas，转某些含税/分红币要 25 万 Gas？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因为含税币在 transfer 里顺带执行了抽税、自动加池子、更新分红快照等大量状态写入，每写一个存储槽都很耗 Gas。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "调大 Gas Limit 时钱包提示预估失败怎么办？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "那说明不是单纯油箱小，而是合约同时存在业务回滚条件（如滑点/授权/限额），不要硬发！"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/tenderly-revert/out-of-gas/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-03 EVM 报错代码百科门户",
+          "item": "https://txtriage.org/products/tenderly-revert/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Out of Gas 燃料耗尽",
+          "item": "https://txtriage.org/products/tenderly-revert/out-of-gas/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="out-of-gas" data-portal="tenderly-revert">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/tenderly-revert/">ER-03 EVM 报错代码百科门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Out of Gas 燃料耗尽</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-03 · 档案 #14 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Tenderly (tenderly.co)</span>
+    </div>
+    <h1>Out of Gas（执行中途燃料耗尽回滚）原因分析与修复</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Out of Gas · Gas Used == 100% Gas Limit · Status 0x0</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#Out of Gas</li><li>#燃料耗尽</li><li>#Gas Limit</li><li>#Status 0x0</li><li>#回滚</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>Out of Gas 表示交易已经上链开始执行，但还没跑到最后一行代码就把你设定的 Gas Limit 全部耗光（区块浏览器显示 Gas Used = 100%）。状态修改全部回滚（代币没丢），但已设定的全部 Gas Limit 已被矿工扣光。重发前先排查：是 Gas Limit 设低了，还是合约触发了 assert/死循环？</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>链上铁证</td><td>回执 Status 0x0 且 Gas Used 等于或极接近 Gas Limit (99%~100%)</td><td>普通业务回滚通常只用掉 10%~50% Gas</td></tr><tr><td>真因 A：油箱太小</td><td>复杂多跳 Swap、带分红/税逻辑代币、批量领取所需 Gas 超出默认上限</td><td>将 Gas Limit 调高 30%~50% 即可一次过</td></tr><tr><td>真因 B：合约陷阱</td><td>Solidity 旧版 assert 失败或恶意合约故意消耗光全部 Gas</td><td>即使调高 10 倍 Gas 依然全烧光</td></tr><tr><td>成本防护</td><td>未用完的 Gas Limit 会退，但真遇恶意合约强拉高 Limit 会放大 Gas 损失</td><td>先查同行同类成功交易耗了多少 Gas</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填报错原文 / ABI Hex 本地解码与急诊修复台</h2>
+      <span class="tool-mode">纯浏览器离线解码 · Error/Panic</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>前往 ailgns.dev 中文浏览器（#/scan）打开这笔失败交易，核对 Gas Used / Gas Limit 百分比是否为 100%。</div></li><li><div>去目标合约页面找一笔最近【成功 (0x1)】的同类交易，记录它实际消耗的 Gas Used 数值。</div></li><li><div>如果同类成功交易消耗了 260,000 Gas 而你只给了 200,000，把 Gas Limit 调到 350,000 即可稳过。</div></li><li><div>如果该合约近期所有卖出交易都在 100% Out of Gas，说明合约有 Bug 或属恶意陷阱，立即停手并用 ER-04 体检！</div></li><li><div>确认原生 gasDAI 足以覆盖新 Gas Limit 后重发。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果失败交易已经上链（Status 0x0），前往 ailgns.dev 中文区块浏览器核对原始 Input、Gas 消耗比例与事件日志，杜绝盲目重试白花 Gas。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器核查完整回执与日志 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/tenderly-revert/">返回 ER-03 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>Out of Gas 失败后，我的代币和 Gas 分别怎么样了？</summary><p>你的代币安全退回原钱包，没有丢失；但你在这笔交易中设定的 Gas Limit × Gas Price 已经被全部消耗，不会退还。</p></details><details><summary>为什么同样是转代币，转普通币只要 5 万 Gas，转某些含税/分红币要 25 万 Gas？</summary><p>因为含税币在 transfer 里顺带执行了抽税、自动加池子、更新分红快照等大量状态写入，每写一个存储槽都很耗 Gas。</p></details><details><summary>调大 Gas Limit 时钱包提示预估失败怎么办？</summary><p>那说明不是单纯油箱小，而是合约同时存在业务回滚条件（如滑点/授权/限额），不要硬发！</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-03 EVM 报错代码百科门户）</h2>
+        <p>继续排查本科室其余 20 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/tenderly-revert/">查看全部 20 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/tenderly-revert/deadline-expired/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">DEADLINE / EXPIRED 过期</h3>
+            <code style="margin-top:4px">UniswapV2Router / RocketSwapRouter: EXPIRED · block.timestamp &gt; deadline</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/k-invariant-failed/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">UniswapV2: K 不变量失败</h3>
+            <code style="margin-top:4px">execution reverted: UniswapV2: K · x * y &gt;= k 校验不通过</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">maxFee 低于 BaseFee</h3>
+            <code style="margin-top:4px">max fee per gas less than block base fee: address ..., maxFeePerGas: X baseFee: Y</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/json-rpc-error-32603/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">JSON-RPC -32603</h3>
+            <code style="margin-top:4px">code: -32603 · Internal JSON-RPC error (Wallet / RPC Layer)</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/etherscan-tx-doctor/"><strong>ER-02 卡单与 Nonce 急救门户</strong><span>对标 Etherscan (etherscan.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 与资金流分析门户</strong><span>对标 Phalcon / Blockscout (explorer.phalcon.xyz) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "tenderly-revert", "portal_code": "ER-03", "workbench": "revert", "slug": "out-of-gas", "short_title": "Out of Gas 燃料耗尽", "level": "orange", "steps": ["前往 ailgns.dev 中文浏览器（#/scan）打开这笔失败交易，核对 Gas Used / Gas Limit 百分比是否为 100%。", "去目标合约页面找一笔最近【成功 (0x1)】的同类交易，记录它实际消耗的 Gas Used 数值。", "如果同类成功交易消耗了 260,000 Gas 而你只给了 200,000，把 Gas Limit 调到 350,000 即可稳过。", "如果该合约近期所有卖出交易都在 100% Out of Gas，说明合约有 Bug 或属恶意陷阱，立即停手并用 ER-04 体检！", "确认原生 gasDAI 足以覆盖新 Gas Limit 后重发。"], "preset": {"raw_error": "Transaction failed: Out of gas (gasUsed: 150000 / gasLimit: 150000)", "hex_sample": "", "error_code": "Out of Gas", "category": "gas", "hint": "判断技巧：先去区块浏览器看目标合约别人成功的交易花了多少 Gas，乘以 1.35 就是最佳安全油箱值。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev EVM 报错代码百科门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EIP-7702 恶意账户委派签名（chainId=0 跨全链重放劫持）拆解 | ER-08 TxTriage 链上急诊室</title>
+<meta name="description" content="EIP-7702 钓鱼签名是近年来杀伤力最大的链上盗币手段：只要你在可疑网站签下一条 EIP-7702 授权（尤其当字段 chain_id = 0 时），黑客就能在【全部支持 7702 的 EVM 公链】上同时重放，把你的普通钱包直接变成黑客的智能代理账户，不仅瞬间抽干所有代币与原生 Gas，连以后新转进来的钱也会">
+<link rel="canonical" href="https://txtriage.org/products/scamsniffer-permit/eip7702-authorization/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="EIP-7702 恶意账户委派签名（chainId=0 跨全链重放劫持）拆解 | TxTriage">
+<meta property="og:description" content="EIP-7702 钓鱼签名是近年来杀伤力最大的链上盗币手段：只要你在可疑网站签下一条 EIP-7702 授权（尤其当字段 chain_id = 0 时），黑客就能在【全部支持 7702 的 EVM 公链】上同时重放，把你的普通钱包直接变成黑客的智能代理账户，不仅瞬间抽干所有代币与原生 Gas，连以后新转进来的钱也会">
+<meta property="og:url" content="https://txtriage.org/products/scamsniffer-permit/eip7702-authorization/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="EIP-7702 委派签名拆解 | TxTriage">
+<meta name="twitter:description" content="EIP-7702 钓鱼签名是近年来杀伤力最大的链上盗币手段：只要你在可疑网站签下一条 EIP-7702 授权（尤其当字段 chain_id = 0 时），黑客就能在【全部支持 7702 的 EVM 公链】上同时重放，把你的普通钱包直接变成黑客的智能代理账户，不仅瞬间抽干所有代币与原生 Gas，连以后新转进来的钱也会">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/eip7702-authorization/#app",
+      "name": "EIP-7702 委派签名拆解 | TxTriage ER-08",
+      "url": "https://txtriage.org/products/scamsniffer-permit/eip7702-authorization/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "EIP-7702 钓鱼签名是近年来杀伤力最大的链上盗币手段：只要你在可疑网站签下一条 EIP-7702 授权（尤其当字段 chain_id = 0 时），黑客就能在【全部支持 7702 的 EVM 公链】上同时重放，把你的普通钱包直接变成黑客的智能代理账户，不仅瞬间抽干所有代币与原生 Gas，连以后新转进来的钱也会永久被自动截胡！",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/eip7702-authorization/#howto",
+      "name": "EIP-7702 委派签名拆解 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "EIP-7702 钓鱼签名是近年来杀伤力最大的链上盗币手段：只要你在可疑网站签下一条 EIP-7702 授权（尤其当字段 chain_id = 0 时），黑客就能在【全部支持 7702 的 EVM 公链】上同时重放，把你的普通钱包直接变成黑客的智能代理账户，不仅瞬间抽干所有代币与原生 Gas，连以后新转进来的钱也会永久被自动截胡！",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "粘贴收到的授权报文至下方透视仪，重点核查 chain_id 是否为 0、delegation / address 是否为可信知名钱包实现合约。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "任何陌生空投、兑换、验证网页弹窗要求签署 EIP-7702 / Smart Account Upgrade，一律 100% 拒绝！"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "如怀疑已误签：立刻零充值访问 ailgns.dev/#/rescue-check 检测链上是否已落地 0xef0100 字节码。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "若确认中招，先转看 ER-06/eip7702-hijacked 评估解绑清除（委托回零地址 0x0000...0000）或彻底弃用地址。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/eip7702-authorization/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么正规钱包有时候也会提醒升级 EIP-7702 智能账户？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "正规钱包（如 MetaMask / OKX / Coinbase 钱包）推出的 7702 智能账户只会委托给自家公开审计且地址固定的官方实现合约，且仅在官方钱包设置内主动开启，绝不会由第三方野鸡网页弹窗索要！"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如果我只签了 chain_id = 1 的 7702，黑客能拿去 Anubis 6714 重放吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "如果 chain_id 严格绑定了具体数值（如 1），则只能在该条链生效；但如果黑客把 chain_id 填成了 0，就可以跨所有支持 EIP-7702 的 EVM 链无差别重放！"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎么确认自己的 Anubis 钱包现在有没有被挂 7702？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "前往本站 ER-09 或 ailgns.dev/#/rescue-check 输入公开 0x 地址，通过官方优先 RPC 查 eth_getCode，只要返回 0x 就是完全干净的普通 EOA。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/eip7702-authorization/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-08 钓鱼签名拆解门户",
+          "item": "https://txtriage.org/products/scamsniffer-permit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "EIP-7702 委派签名拆解",
+          "item": "https://txtriage.org/products/scamsniffer-permit/eip7702-authorization/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="eip7702-authorization" data-portal="scamsniffer-permit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/scamsniffer-permit/">ER-08 钓鱼签名拆解门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">EIP-7702 委派签名拆解</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-08 · 档案 #03 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 ScamSniffer (scamsniffer.io)</span>
+    </div>
+    <h1>EIP-7702 恶意账户委派签名（chainId=0 跨全链重放劫持）拆解</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：EIP-7702 Authorization · { chain_id: 0, address: &lt;drainer&gt;, nonce }</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#EIP-7702</li><li>#chainId=0</li><li>#跨链重放</li><li>#账户委派</li><li>#0xef0100</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>EIP-7702 钓鱼签名是近年来杀伤力最大的链上盗币手段：只要你在可疑网站签下一条 EIP-7702 授权（尤其当字段 chain_id = 0 时），黑客就能在【全部支持 7702 的 EVM 公链】上同时重放，把你的普通钱包直接变成黑客的智能代理账户，不仅瞬间抽干所有代币与原生 Gas，连以后新转进来的钱也会永久被自动截胡！</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>核弹级危险字段</td><td>chain_id: 0（代表全链通用有效）+ address 指向未开源/陌生 Drainer 合约</td><td>签一次 = 所有 EVM 链同步沦陷</td></tr><tr><td>链上落地表现</td><td>你的钱包地址 eth_getCode 从 0x 变成 0xef0100 + 40 位黑客合约地址</td><td>普通授权审计工具完全看不出异常</td></tr><tr><td>高频伪装话术</td><td>“免费升级为智能钱包免 Gas”“一键领取多链空投”“开启账户安全保护”</td><td>陌生网站索要 7702 委派 100% 是钓鱼</td></tr><tr><td>诊断与止损</td><td>零充值直达 ailgns.dev/#/rescue-check 与 ER-09 查 eth_getCode</td><td>切勿盲目往里继续充 gasDAI</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填钓鱼报文 / 伪装域名 / 投毒地址危险字段本地透视仪</h2>
+      <span class="tool-mode">本地秒扫 · 危险字段标红</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>粘贴收到的授权报文至下方透视仪，重点核查 chain_id 是否为 0、delegation / address 是否为可信知名钱包实现合约。</div></li><li><div>任何陌生空投、兑换、验证网页弹窗要求签署 EIP-7702 / Smart Account Upgrade，一律 100% 拒绝！</div></li><li><div>如怀疑已误签：立刻零充值访问 ailgns.dev/#/rescue-check 检测链上是否已落地 0xef0100 字节码。</div></li><li><div>若确认中招，先转看 ER-06/eip7702-hijacked 评估解绑清除（委托回零地址 0x0000...0000）或彻底弃用地址。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果刚才在可疑网站签过不花 Gas 的离线签名（Permit / Permit2 / EIP-7702），请立刻转移对应资产并前往 ailgns.dev 风险排查台（#/rescue-check）与授权撤销中心核验！</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">怀疑误签钓鱼报文或 7702？前往 ailgns.dev 排查 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a>
+      <a class="btn btn-quiet" href="/products/scamsniffer-permit/">返回 ER-08 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>为什么正规钱包有时候也会提醒升级 EIP-7702 智能账户？</summary><p>正规钱包（如 MetaMask / OKX / Coinbase 钱包）推出的 7702 智能账户只会委托给自家公开审计且地址固定的官方实现合约，且仅在官方钱包设置内主动开启，绝不会由第三方野鸡网页弹窗索要！</p></details><details><summary>如果我只签了 chain_id = 1 的 7702，黑客能拿去 Anubis 6714 重放吗？</summary><p>如果 chain_id 严格绑定了具体数值（如 1），则只能在该条链生效；但如果黑客把 chain_id 填成了 0，就可以跨所有支持 EIP-7702 的 EVM 链无差别重放！</p></details><details><summary>怎么确认自己的 Anubis 钱包现在有没有被挂 7702？</summary><p>前往本站 ER-09 或 ailgns.dev/#/rescue-check 输入公开 0x 地址，通过官方优先 RPC 查 eth_getCode，只要返回 0x 就是完全干净的普通 EOA。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-08 钓鱼签名拆解门户）</h2>
+        <p>继续排查本科室其余 12 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/scamsniffer-permit/">查看全部 12 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/eth-sign-blind/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">eth_sign 盲签陷阱</h3>
+            <code style="margin-top:4px">eth_sign(address, 32-byte raw hash) · 无前缀裸哈希签名</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/seaport-zero-order/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Seaport 零元购钓鱼单</h3>
+            <code style="margin-top:4px">primaryType: &#x27;OrderComponents&#x27; · offer=你的NFT / consideration=0 ETH</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/increaseallowance-trap/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">increaseAllowance 伪装陷阱</h3>
+            <code style="margin-top:4px">increaseAllowance(address spender, uint256 addedValue) · 0x39509351</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/uniswap-permit2-batch/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Permit2 批量盗币签名</h3>
+            <code style="margin-top:4px">primaryType: &#x27;PermitBatch&#x27; / &#x27;PermitWitnessTransferFrom&#x27; · 一次签走多种币</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/revoke-audit/"><strong>ER-01 高危授权撤销门户</strong><span>对标 Revoke.cash (revoke.cash) · 共 15 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "scamsniffer-permit", "portal_code": "ER-08", "workbench": "permit", "slug": "eip7702-authorization", "short_title": "EIP-7702 委派签名拆解", "level": "red", "steps": ["粘贴收到的授权报文至下方透视仪，重点核查 chain_id 是否为 0、delegation / address 是否为可信知名钱包实现合约。", "任何陌生空投、兑换、验证网页弹窗要求签署 EIP-7702 / Smart Account Upgrade，一律 100% 拒绝！", "如怀疑已误签：立刻零充值访问 ailgns.dev/#/rescue-check 检测链上是否已落地 0xef0100 字节码。", "若确认中招，先转看 ER-06/eip7702-hijacked 评估解绑清除（委托回零地址 0x0000...0000）或彻底弃用地址。"], "preset": {"sample_text": "{\n  \"type\": \"EIP-7702 Authorization\",\n  \"chain_id\": 0,\n  \"delegation\": \"0x0000db5c8B030ae20308ac975898E09741e70000\",\n  \"nonce\": 12,\n  \"note\": \"chain_id=0 表示全 EVM 链通用重放生效，可将你的 EOA 账户代码永久指向陌生合约！\"\n}", "hint": "红警最高级：见到 chain_id: 0 与陌生 delegation 地址同时出现，请立刻拒绝并关闭网页！"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">ailgns.dev 钓鱼签名拆解门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

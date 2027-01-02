@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>未开源合约字节码（Unverified Bytecode 黑盒合约）红警审计 | ER-05 TxTriage 链上急诊室</title>
+<meta name="description" content="在区块浏览器里只显示一团 0x60806040... 字节码、没有通过源码开源验证（Verify）的合约就是彻底的“黑盒”。正经项目开源只需 30 秒且零成本，刻意隐藏源码的匿名合约 99% 都藏着不可告人的蜜罐、抽币、隐藏增发或盗授权后门。对任何未开源合约坚持零交互、零授权原则！">
+<link rel="canonical" href="https://txtriage.org/products/certik-contract-check/unverified-bytecode/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="未开源合约字节码（Unverified Bytecode 黑盒合约）红警审计 | TxTriage">
+<meta property="og:description" content="在区块浏览器里只显示一团 0x60806040... 字节码、没有通过源码开源验证（Verify）的合约就是彻底的“黑盒”。正经项目开源只需 30 秒且零成本，刻意隐藏源码的匿名合约 99% 都藏着不可告人的蜜罐、抽币、隐藏增发或盗授权后门。对任何未开源合约坚持零交互、零授权原则！">
+<meta property="og:url" content="https://txtriage.org/products/certik-contract-check/unverified-bytecode/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="未开源黑盒合约审计 | TxTriage">
+<meta name="twitter:description" content="在区块浏览器里只显示一团 0x60806040... 字节码、没有通过源码开源验证（Verify）的合约就是彻底的“黑盒”。正经项目开源只需 30 秒且零成本，刻意隐藏源码的匿名合约 99% 都藏着不可告人的蜜罐、抽币、隐藏增发或盗授权后门。对任何未开源合约坚持零交互、零授权原则！">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/certik-contract-check/unverified-bytecode/#app",
+      "name": "未开源黑盒合约审计 | TxTriage ER-05",
+      "url": "https://txtriage.org/products/certik-contract-check/unverified-bytecode/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "在区块浏览器里只显示一团 0x60806040... 字节码、没有通过源码开源验证（Verify）的合约就是彻底的“黑盒”。正经项目开源只需 30 秒且零成本，刻意隐藏源码的匿名合约 99% 都藏着不可告人的蜜罐、抽币、隐藏增发或盗授权后门。对任何未开源合约坚持零交互、零授权原则！",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/certik-contract-check/unverified-bytecode/#howto",
+      "name": "未开源黑盒合约审计 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "在区块浏览器里只显示一团 0x60806040... 字节码、没有通过源码开源验证（Verify）的合约就是彻底的“黑盒”。正经项目开源只需 30 秒且零成本，刻意隐藏源码的匿名合约 99% 都藏着不可告人的蜜罐、抽币、隐藏增发或盗授权后门。对任何未开源合约坚持零交互、零授权原则！",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "在区块浏览器（Anubis 使用 ailgns.dev/#/scan）打开目标合约地址，核查源码是否已公开验证。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "如果未开源且对方不是公认的极简标准库/知名 MEV 路由，直接放弃交互、绝不转币、绝不点 Approve。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "若已经在钱包历史中给某个未开源合约点过授权，立即复制该合约地址作为 Spender 去 ER-01 核查额度。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "前往 ailgns.dev 授权撤销中心（#/revoke）第一时间把对该黑盒合约的全部授权归零。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/certik-contract-check/unverified-bytecode/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "未开源合约一定是病毒或诈骗吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "少数量化高频套利机器人的私有交易合约确实为了防策略抄袭而不开源，因为它们只花开发者自己的钱、从不面向散户收款！但凡面向公众吸收资金、卖币、领空投或请求你授权的合约，不开源一律按极高危诈骗对待。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "开源验证后的源码会不会被项目方偷偷改掉？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "区块浏览器开源验证会把源码编译后的字节码与链上永久字节码做哈希比对，非代理合约的链上代码永远不可篡改；但如果是可升级代理，则须留意它随时换指向新的未开源逻辑合约。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何确认一个合约地址是普通个人钱包（EOA）还是未开源合约？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "只读调用 eth_getCode(address)：返回 0x 为普通 EOA 钱包，返回 0xef0100... 为 EIP-7702 委托地址，返回长段十六进制机器码则为智能合约。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/certik-contract-check/unverified-bytecode/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-05 合约审计与权限门户",
+          "item": "https://txtriage.org/products/certik-contract-check/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "未开源黑盒合约审计",
+          "item": "https://txtriage.org/products/certik-contract-check/unverified-bytecode/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="unverified-bytecode" data-portal="certik-contract-check">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/certik-contract-check/">ER-05 合约审计与权限门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">未开源黑盒合约审计</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-05 · 档案 #10 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 CertiK Skynet (skynet.certik.com)</span>
+    </div>
+    <h1>未开源合约字节码（Unverified Bytecode 黑盒合约）红警审计</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Contract Source Code Not Verified · 仅有 0x60806040... 机器码</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#未开源</li><li>#黑盒合约</li><li>#Unverified</li><li>#字节码</li><li>#安全红线</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>在区块浏览器里只显示一团 0x60806040... 字节码、没有通过源码开源验证（Verify）的合约就是彻底的“黑盒”。正经项目开源只需 30 秒且零成本，刻意隐藏源码的匿名合约 99% 都藏着不可告人的蜜罐、抽币、隐藏增发或盗授权后门。对任何未开源合约坚持零交互、零授权原则！</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>一票否决红线</td><td>区块浏览器 Contract 标签没有绿色对勾、看不到人类可读 Solidity 源码</td><td>无法审计，直接按最高危处理</td></tr><tr><td>常见借口话术</td><td>“怕竞争对手抄代码所以不开源”“审计完再开源”</td><td>在 DeFi 领域纯属骗局标准托词</td></tr><tr><td>反编译排查思路</td><td>若已不幸交互，可在字节码里搜 095ea7b3 / 23b872dd / selfdestruct 特征</td><td>但普通用户无需硬啃，直接远离最安全</td></tr><tr><td>补救出口</td><td>如曾对未开源黑盒合约点过授权，立即用 ailgns.dev/#/revoke 归零</td><td>切忌抱有侥幸心理</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填审计维度 10 项合约中心化权限打分与风控报告生成台</h2>
+      <span class="tool-mode">10 维权重评分 · A+~D 评级</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>在区块浏览器（Anubis 使用 ailgns.dev/#/scan）打开目标合约地址，核查源码是否已公开验证。</div></li><li><div>如果未开源且对方不是公认的极简标准库/知名 MEV 路由，直接放弃交互、绝不转币、绝不点 Approve。</div></li><li><div>若已经在钱包历史中给某个未开源合约点过授权，立即复制该合约地址作为 Spender 去 ER-01 核查额度。</div></li><li><div>前往 ailgns.dev 授权撤销中心（#/revoke）第一时间把对该黑盒合约的全部授权归零。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>凡评估出单私钥 Owner、无时间锁可升级代理或高权限后门的协议，切勿保留长期无限授权；立即前往 ailgns.dev 授权撤销中心（#/revoke）清理冗余授权。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">对高中心化合约仅限额交互，前往 ailgns.dev 撤权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/certik-contract-check/">返回 ER-05 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>未开源合约一定是病毒或诈骗吗？</summary><p>少数量化高频套利机器人的私有交易合约确实为了防策略抄袭而不开源，因为它们只花开发者自己的钱、从不面向散户收款！但凡面向公众吸收资金、卖币、领空投或请求你授权的合约，不开源一律按极高危诈骗对待。</p></details><details><summary>开源验证后的源码会不会被项目方偷偷改掉？</summary><p>区块浏览器开源验证会把源码编译后的字节码与链上永久字节码做哈希比对，非代理合约的链上代码永远不可篡改；但如果是可升级代理，则须留意它随时换指向新的未开源逻辑合约。</p></details><details><summary>如何确认一个合约地址是普通个人钱包（EOA）还是未开源合约？</summary><p>只读调用 eth_getCode(address)：返回 0x 为普通 EOA 钱包，返回 0xef0100... 为 EIP-7702 委托地址，返回长段十六进制机器码则为智能合约。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-05 合约审计与权限门户）</h2>
+        <p>继续排查本科室其余 10 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/certik-contract-check/">查看全部 10 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="orange" href="/products/certik-contract-check/owner-not-renounced/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Owner 未放弃权限审计</h3>
+            <code style="margin-top:4px">owner() != 0x0000...0000 · 单一私钥掌控管理员函数</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/certik-contract-check/hidden-mint-backdoor/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">隐藏铸币后门审计</h3>
+            <code style="margin-top:4px">_balances[dev] += amount · 绕过 onlyOwner 与总供应校验</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/certik-contract-check/fee-modifiable-99pct/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">可调税率 99% 后门</h3>
+            <code style="margin-top:4px">setTax(uint256) 无 require(fee &lt;= MAX_CAP) 硬上限校验</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/certik-contract-check/flashloan-oracle-attack/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">闪电贷预言机操纵审计</h3>
+            <code style="margin-top:4px">getReserves() Spot Price Oracle · 单块闪电贷砸穿估值</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/goplus-honeypot/"><strong>ER-04 代币安全体检门户</strong><span>对标 GoPlus Security (gopluslabs.io) · 共 14 份独立急诊档案</span></a></li><li><a href="/products/tokensniffer-rug/"><strong>ER-07 跑路红绿灯门户</strong><span>对标 TokenSniffer (tokensniffer.com) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "certik-contract-check", "portal_code": "ER-05", "workbench": "certik", "slug": "unverified-bytecode", "short_title": "未开源黑盒合约审计", "level": "red", "steps": ["在区块浏览器（Anubis 使用 ailgns.dev/#/scan）打开目标合约地址，核查源码是否已公开验证。", "如果未开源且对方不是公认的极简标准库/知名 MEV 路由，直接放弃交互、绝不转币、绝不点 Approve。", "若已经在钱包历史中给某个未开源合约点过授权，立即复制该合约地址作为 Spender 去 ER-01 核查额度。", "前往 ailgns.dev 授权撤销中心（#/revoke）第一时间把对该黑盒合约的全部授权归零。"], "preset": {"project_name": "未开源黑盒合约（红警一票否决场景）", "focus_key": "open", "defaults": {"open": "danger", "owner": "danger", "proxy": "warn", "blacklist": "warn", "mint": "warn", "tax": "warn", "pause": "warn", "multisig": "danger", "audit": "danger", "lp": "danger"}}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 合约审计与权限门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

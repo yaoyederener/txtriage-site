@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>受损钱包里还有未撤出的 LP 流动性/质押仓位（被扫币监控）急救 | ER-06 TxTriage 链上急诊室</title>
+<meta name="description" content="钱包私钥泄露或遭 EIP-7702 劫持后，常见最扎心的情况是：现货币已被扫光，但钱包里还押着一笔正在生息的 LP 流动性凭证或 DeFi 质押仓位，黑客因为没写对应协议脚本暂时没撤走！此时切记绝不能直接充 Gas 慢慢点前端赎回，否则你一撤出解押，黑客脚本瞬间就能连本带 Gas 一锅端！">
+<link rel="canonical" href="https://txtriage.org/products/misttrack-rescue/lp-stuck-compromised/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="受损钱包里还有未撤出的 LP 流动性/质押仓位（被扫币监控）急救 | TxTriage">
+<meta property="og:description" content="钱包私钥泄露或遭 EIP-7702 劫持后，常见最扎心的情况是：现货币已被扫光，但钱包里还押着一笔正在生息的 LP 流动性凭证或 DeFi 质押仓位，黑客因为没写对应协议脚本暂时没撤走！此时切记绝不能直接充 Gas 慢慢点前端赎回，否则你一撤出解押，黑客脚本瞬间就能连本带 Gas 一锅端！">
+<meta property="og:url" content="https://txtriage.org/products/misttrack-rescue/lp-stuck-compromised/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="受损钱包 LP 质押抢救 | TxTriage">
+<meta name="twitter:description" content="钱包私钥泄露或遭 EIP-7702 劫持后，常见最扎心的情况是：现货币已被扫光，但钱包里还押着一笔正在生息的 LP 流动性凭证或 DeFi 质押仓位，黑客因为没写对应协议脚本暂时没撤走！此时切记绝不能直接充 Gas 慢慢点前端赎回，否则你一撤出解押，黑客脚本瞬间就能连本带 Gas 一锅端！">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/misttrack-rescue/lp-stuck-compromised/#app",
+      "name": "受损钱包 LP 质押抢救 | TxTriage ER-06",
+      "url": "https://txtriage.org/products/misttrack-rescue/lp-stuck-compromised/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "钱包私钥泄露或遭 EIP-7702 劫持后，常见最扎心的情况是：现货币已被扫光，但钱包里还押着一笔正在生息的 LP 流动性凭证或 DeFi 质押仓位，黑客因为没写对应协议脚本暂时没撤走！此时切记绝不能直接充 Gas 慢慢点前端赎回，否则你一撤出解押，黑客脚本瞬间就能连本带 Gas 一锅端！",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/misttrack-rescue/lp-stuck-compromised/#howto",
+      "name": "受损钱包 LP 质押抢救 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "钱包私钥泄露或遭 EIP-7702 劫持后，常见最扎心的情况是：现货币已被扫光，但钱包里还押着一笔正在生息的 LP 流动性凭证或 DeFi 质押仓位，黑客因为没写对应协议脚本暂时没撤走！此时切记绝不能直接充 Gas 慢慢点前端赎回，否则你一撤出解押，黑客脚本瞬间就能连本带 Gas 一锅端！",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "【0–2 分钟】先彻底鉴别病因：核对黑客之前盗币是不是只盗了单一 ERC-20 代币且原生 Gas 没动（若是，直接去 #/revoke 撤权即可正常取回 LP！）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "【2–4 分钟】若原生 Gas 已被扫走，用下方只读探针查 eth_getCode，确认是否存在 EIP-7702 委托（同时去 #/rescue-check 核验）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "【4–7 分钟】切勿向已被扫币的钱包转入任何 Gas！在区块浏览器只读确认质押合约地址、撤池函数名与准确锁定金额。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "【7–10 分钟】若仓位价值高昂，联系业内公开实名公益白帽救援组织（如 Seal 911 / 知名安全审计团队官方渠道）评估原子救援方案；若金额微小，理性止损避免追加被骗。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/misttrack-rescue/lp-stuck-compromised/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "如果我只是中了某个代币的恶意授权，LP 质押在另一个正规协议里安全吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "只要你的助记词/私钥没有泄露、且你没有把 LP 代币或质押合约也授权给钓鱼合约，撤销恶意授权后你的 LP 仓位完全可以正常安全取回！"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么黑客已经拿到了我的私钥，却没有立刻把我的 LP 流动性撤走？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因为自动化 Sweeper 脚本通常只监控钱包直接余额和少数大型协议（如 Aave/Lido），还没来得及遍历小众质押池；但一旦你充入 Gas 引起黑客人工告警，他们就会立刻动手。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "支持 Flashbots 的以太坊主网上抢救 LP 大概是什么原理？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "救援工具把“赞助钱包给受害钱包打精准 Gas + 受害钱包撤池转至安全新地址”打包进一笔不进公开内存池的私有 Bundle，同区块瞬间完成，让盯公开内存池的扫币脚本根本来不及插队。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/misttrack-rescue/lp-stuck-compromised/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-06 被盗应急救援门户",
+          "item": "https://txtriage.org/products/misttrack-rescue/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "受损钱包 LP 质押抢救",
+          "item": "https://txtriage.org/products/misttrack-rescue/lp-stuck-compromised/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="lp-stuck-compromised" data-portal="misttrack-rescue">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/misttrack-rescue/">ER-06 被盗应急救援门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">受损钱包 LP 质押抢救</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-06 · 档案 #11 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 SlowMist MistTrack (misttrack.io)</span>
+    </div>
+    <h1>受损钱包里还有未撤出的 LP 流动性/质押仓位（被扫币监控）急救</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Compromised Wallet with Staked LP / Vault · 原子撤池与避坑指南</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#LP 抢救</li><li>#质押救援</li><li>#受损钱包</li><li>#扫币脚本</li><li>#原子捆绑</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>钱包私钥泄露或遭 EIP-7702 劫持后，常见最扎心的情况是：现货币已被扫光，但钱包里还押着一笔正在生息的 LP 流动性凭证或 DeFi 质押仓位，黑客因为没写对应协议脚本暂时没撤走！此时切记绝不能直接充 Gas 慢慢点前端赎回，否则你一撤出解押，黑客脚本瞬间就能连本带 Gas 一锅端！</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>最大踩坑错误</td><td>往被盗钱包充 Gas → 点网页解除质押 → 还没来得及点转账就被黑客抢先转走</td><td>自己花 Gas 替黑客解锁了 LP</td></tr><tr><td>核心技术原理</td><td>只有在【同一个区块原子打包（Bundle）】：资助 Gas → 解除质押/撤池 → 立即转给安全新地址，才能绕过普通扫币器</td><td>Anubis/小众链若无公开 Flashbots，须审慎评估</td></tr><tr><td>第一步必查</td><td>先判断到底是不是纯授权被盗：若只是单个代币授权被盗、私钥没漏，只需撤权即可安全取回 LP！</td><td>别把纯授权被盗误判成私钥泄露</td></tr><tr><td>高危二骗警示</td><td>不要在电报随便找陌生人交出助记词“帮忙抢救 LP”</td><td>99% 陌生“白帽”抢出来直接进了他自己口袋</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">零充值 EIP-7702 链上探针 + 中英双语交易所协查报案取证单生成器</h2>
+      <span class="tool-mode">纯公开数据 · 严禁填私钥</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>【0–2 分钟】先彻底鉴别病因：核对黑客之前盗币是不是只盗了单一 ERC-20 代币且原生 Gas 没动（若是，直接去 #/revoke 撤权即可正常取回 LP！）。</div></li><li><div>【2–4 分钟】若原生 Gas 已被扫走，用下方只读探针查 eth_getCode，确认是否存在 EIP-7702 委托（同时去 #/rescue-check 核验）。</div></li><li><div>【4–7 分钟】切勿向已被扫币的钱包转入任何 Gas！在区块浏览器只读确认质押合约地址、撤池函数名与准确锁定金额。</div></li><li><div>【7–10 分钟】若仓位价值高昂，联系业内公开实名公益白帽救援组织（如 Seal 911 / 知名安全审计团队官方渠道）评估原子救援方案；若金额微小，理性止损避免追加被骗。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果怀疑钱包被挂了自动扫 Gas 脚本（EIP-7702 劫持）或私钥泄露，千万不要盲目充值 Gas！直接用公开地址前往 ailgns.dev 风险排查台只读诊断。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">零充值立即前往 ailgns.dev 排查 EIP-7702 恶意委托 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a>
+      <a class="btn btn-quiet" href="/products/misttrack-rescue/">返回 ER-06 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>如果我只是中了某个代币的恶意授权，LP 质押在另一个正规协议里安全吗？</summary><p>只要你的助记词/私钥没有泄露、且你没有把 LP 代币或质押合约也授权给钓鱼合约，撤销恶意授权后你的 LP 仓位完全可以正常安全取回！</p></details><details><summary>为什么黑客已经拿到了我的私钥，却没有立刻把我的 LP 流动性撤走？</summary><p>因为自动化 Sweeper 脚本通常只监控钱包直接余额和少数大型协议（如 Aave/Lido），还没来得及遍历小众质押池；但一旦你充入 Gas 引起黑客人工告警，他们就会立刻动手。</p></details><details><summary>支持 Flashbots 的以太坊主网上抢救 LP 大概是什么原理？</summary><p>救援工具把“赞助钱包给受害钱包打精准 Gas + 受害钱包撤池转至安全新地址”打包进一笔不进公开内存池的私有 Bundle，同区块瞬间完成，让盯公开内存池的扫币脚本根本来不及插队。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-06 被盗应急救援门户）</h2>
+        <p>继续排查本科室其余 12 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/misttrack-rescue/">查看全部 12 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/vesting-claim-rescue/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">线性释放锁仓地址急救</h3>
+            <code style="margin-top:4px">Vesting / Linear Release Compromised · 不可改收款地址场景风险控制</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/seed-phrase-leaked/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">助记词泄露急救路线</h3>
+            <code style="margin-top:4px">Mnemonic / Seed Phrase Compromised · 同一助记词衍生全地址沦陷</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/private-key-exposed/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">私钥泄露应急方案</h3>
+            <code style="margin-top:4px">Raw Private Key Exposed · 单一 0x 地址在全部 EVM 链永久失控</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/misttrack-rescue/cex-freeze-evidence/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">CEX 协查冻结取证指南</h3>
+            <code style="margin-top:4px">Fund Tracing → CEX Hot Wallet Deposit · 中英双语立案协查模板</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/defi-wallet-score/"><strong>ER-09 钱包体检与防盗门户</strong><span>对标 De.Fi Scanner (de.fi/scanner) · 共 10 份独立急诊档案</span></a></li><li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名拆解门户</strong><span>对标 ScamSniffer (scamsniffer.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "misttrack-rescue", "portal_code": "ER-06", "workbench": "rescue", "slug": "lp-stuck-compromised", "short_title": "受损钱包 LP 质押抢救", "level": "red", "steps": ["【0–2 分钟】先彻底鉴别病因：核对黑客之前盗币是不是只盗了单一 ERC-20 代币且原生 Gas 没动（若是，直接去 #/revoke 撤权即可正常取回 LP！）。", "【2–4 分钟】若原生 Gas 已被扫走，用下方只读探针查 eth_getCode，确认是否存在 EIP-7702 委托（同时去 #/rescue-check 核验）。", "【4–7 分钟】切勿向已被扫币的钱包转入任何 Gas！在区块浏览器只读确认质押合约地址、撤池函数名与准确锁定金额。", "【7–10 分钟】若仓位价值高昂，联系业内公开实名公益白帽救援组织（如 Seal 911 / 知名安全审计团队官方渠道）评估原子救援方案；若金额微小，理性止损避免追加被骗。"], "preset": {"symptom": "gas-swept", "vector": "seed", "remain": "staked", "case_label": "受损钱包残留 LP 流动性 / 质押仓位救援分诊", "red_alert": "千万不要自行充 Gas 去网页慢慢点解押！务必先区分「单币授权被盗」还是「私钥/7702 失控」。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">ailgns.dev 被盗应急救援门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

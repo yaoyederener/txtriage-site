@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polygon gLGNS 销毁入口（500 LGNS 起 · 日限 84,000）Calldata 拆解 | ER-10 TxTriage 链上急诊室</title>
+<meta name="description" content="在 Polygon（Chain ID 137）向官方销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）提交 LGNS 销毁时，因为 LGNS 是 9 位精度，500 LGNS 在底层 Calldata 中的最小整数编码是 500,000,000,000（0x746a52">
+<link rel="canonical" href="https://txtriage.org/products/phalcon-trace/burn-power-calldata/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Polygon gLGNS 销毁入口（500 LGNS 起 · 日限 84,000）Calldata 拆解 | TxTriage">
+<meta property="og:description" content="在 Polygon（Chain ID 137）向官方销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）提交 LGNS 销毁时，因为 LGNS 是 9 位精度，500 LGNS 在底层 Calldata 中的最小整数编码是 500,000,000,000（0x746a52">
+<meta property="og:url" content="https://txtriage.org/products/phalcon-trace/burn-power-calldata/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="gLGNS 销毁 Calldata 拆解 | TxTriage">
+<meta name="twitter:description" content="在 Polygon（Chain ID 137）向官方销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）提交 LGNS 销毁时，因为 LGNS 是 9 位精度，500 LGNS 在底层 Calldata 中的最小整数编码是 500,000,000,000（0x746a52">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/phalcon-trace/burn-power-calldata/#app",
+      "name": "gLGNS 销毁 Calldata 拆解 | TxTriage ER-10",
+      "url": "https://txtriage.org/products/phalcon-trace/burn-power-calldata/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "在 Polygon（Chain ID 137）向官方销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）提交 LGNS 销毁时，因为 LGNS 是 9 位精度，500 LGNS 在底层 Calldata 中的最小整数编码是 500,000,000,000（0x746a528800）。发交易前先核对 4 项硬门槛：Polygon 网络、授权给尾号 cdF24、数量 >= 500 LGNS、当日 84,000 额度未满（UTC 00:00 重置）。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/phalcon-trace/burn-power-calldata/#howto",
+      "name": "gLGNS 销毁 Calldata 拆解 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "在 Polygon（Chain ID 137）向官方销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）提交 LGNS 销毁时，因为 LGNS 是 9 位精度，500 LGNS 在底层 Calldata 中的最小整数编码是 500,000,000,000（0x746a528800）。发交易前先核对 4 项硬门槛：Polygon 网络、授权给尾号 cdF24、数量 >= 500 LGNS、当日 84,000 额度未满（UTC 00:00 重置）。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "查看下方预填的 500 LGNS（9 位精度）销毁 Calldata 解码视图，学会在确认前一眼核实真实提交数量。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "抢额度前确保：1. 钱包已切至 Polygon (137)；2. 已提前授权 Polygon LGNS（0xeB51...0F01）给官方网关 cdF24；3. 备有充足 POL 支付高峰 Gas。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "若遇 08:00 整点并发冲突卡单，立刻联动 ER-02/burn-snipe-nonce-conflict 清理队列。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "完成后前往 ailgns.dev/#/scan 与 #/power 核对后续 Anubis 链上对应状态。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/phalcon-trace/burn-power-calldata/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "如果我在 Anubis 链直接把 LGNS 转给 0x0e2B...cdF24 会变成 gLGNS 吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "千万不要！！销毁网关部署在 Polygon（Chain ID 137），而且必须通过正规前端调用合约销毁方法（先 Approve 再交互），绝不要直接跨链盲转或直接普通转账打币给合约！"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "销毁前我给销毁网关授权了 500 LGNS，但实际我想销毁 1000 LGNS 会怎样？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "会立刻报 ERC20: insufficient allowance 回滚，需先把授权额度补足到 >= 1000 LGNS 并确认上链后再发起销毁。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何确认销毁时没有误填成 18 位精度？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "把待签 Calldata 贴进本页并把精度设为 9 位，解码出正好 500（而不是 500,000,000,000）即为完全正确。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/phalcon-trace/burn-power-calldata/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-10 Calldata 与资金流分析门户",
+          "item": "https://txtriage.org/products/phalcon-trace/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "gLGNS 销毁 Calldata 拆解",
+          "item": "https://txtriage.org/products/phalcon-trace/burn-power-calldata/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="burn-power-calldata" data-portal="phalcon-trace">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/phalcon-trace/">ER-10 Calldata 与资金流分析门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">gLGNS 销毁 Calldata 拆解</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="yellow">ER-10 · 档案 #10 · 黄标 · 排错/观察</span>
+      <span class="prod-bench">对标 Phalcon / Blockscout (explorer.phalcon.xyz)</span>
+    </div>
+    <h1>Polygon gLGNS 销毁入口（500 LGNS 起 · 日限 84,000）Calldata 拆解</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：0x42966c68 · burn(uint256 amount) · Polygon 0x0e2B...cdF24 · 9 decimals</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#LGNS 销毁</li><li>#burn</li><li>#0x42966c68</li><li>#Polygon 137</li><li>#500 LGNS</li></ul>
+    <div class="aeo-card" data-level="yellow">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>在 Polygon（Chain ID 137）向官方销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）提交 LGNS 销毁时，因为 LGNS 是 9 位精度，500 LGNS 在底层 Calldata 中的最小整数编码是 500,000,000,000（0x746a528800）。发交易前先核对 4 项硬门槛：Polygon 网络、授权给尾号 cdF24、数量 &gt;= 500 LGNS、当日 84,000 额度未满（UTC 00:00 重置）。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>官方销毁网关</td><td>0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24（仅限 Polygon 137）</td><td>严防仿冒销毁站偷换收款地址</td></tr><tr><td>数量编码核对</td><td>500 LGNS（9 位精度）= 500,000,000,000 = 0x746a528800</td><td>低于 500 LGNS 合约直接回滚</td></tr><tr><td>额度与释放口径</td><td>每日上限 84,000 LGNS，北京时间 08:00 (UTC 00:00) 重置；Anubis 链 600 天线性释放 gLGNS</td><td>账面按 1 LGNS = 1 DAI 计，不等于市价也不承诺收益</td></tr><tr><td>辅助入口</td><td>核对当日规则与辅助工具可前往 ailgns.dev 销毁助手（#/power）与中文浏览器（#/scan）</td><td>切忌在额度抢满后盲目反复连点烧 POL</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填真实结构 Calldata 本地 ABI / Multicall 递归中文解码台</h2>
+      <span class="tool-mode">纯本地解析 · 9/18 位精度换算</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>查看下方预填的 500 LGNS（9 位精度）销毁 Calldata 解码视图，学会在确认前一眼核实真实提交数量。</div></li><li><div>抢额度前确保：1. 钱包已切至 Polygon (137)；2. 已提前授权 Polygon LGNS（0xeB51...0F01）给官方网关 cdF24；3. 备有充足 POL 支付高峰 Gas。</div></li><li><div>若遇 08:00 整点并发冲突卡单，立刻联动 ER-02/burn-snipe-nonce-conflict 清理队列。</div></li><li><div>完成后前往 ailgns.dev/#/scan 与 #/power 核对后续 Anubis 链上对应状态。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>本地拆解完十六进制 Calldata 后，如需查看该笔交易上链后的真实 Transfer 日志、内部调用结果与地址资产变动，直达 ailgns.dev 中文 Anubis 区块浏览器。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器交叉核验真实回执与事件 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/phalcon-trace/">返回 ER-10 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>如果我在 Anubis 链直接把 LGNS 转给 0x0e2B...cdF24 会变成 gLGNS 吗？</summary><p>千万不要！！销毁网关部署在 Polygon（Chain ID 137），而且必须通过正规前端调用合约销毁方法（先 Approve 再交互），绝不要直接跨链盲转或直接普通转账打币给合约！</p></details><details><summary>销毁前我给销毁网关授权了 500 LGNS，但实际我想销毁 1000 LGNS 会怎样？</summary><p>会立刻报 ERC20: insufficient allowance 回滚，需先把授权额度补足到 &gt;= 1000 LGNS 并确认上链后再发起销毁。</p></details><details><summary>如何确认销毁时没有误填成 18 位精度？</summary><p>把待签 Calldata 贴进本页并把精度设为 9 位，解码出正好 500（而不是 500,000,000,000）即为完全正确。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-10 Calldata 与资金流分析门户）</h2>
+        <p>继续排查本科室其余 10 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/phalcon-trace/">查看全部 10 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="green" href="/products/phalcon-trace/erc20-transfer-decode/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">ERC-20 transfer 参数拆解</h3>
+            <code style="margin-top:4px">0xa9059cbb · transfer(address to, uint256 amount)</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/phalcon-trace/approve-max-decode/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">approve 无限授权解码</h3>
+            <code style="margin-top:4px">0x095ea7b3 · approve(address spender, uint256 0xffff...ffff)</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/phalcon-trace/multicall-batch-trace/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">multicall 递归调用解剖</h3>
+            <code style="margin-top:4px">0xac9650d8 · multicall(bytes[] data) · 嵌套子调用逐层剥离</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="green" href="/products/phalcon-trace/otc-escrow-settlement/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">OTC 托管交割 Calldata</h3>
+            <code style="margin-top:4px">0x23b872dd · transferFrom(from, to, amount) · 非托管原子结算核验</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/etherscan-tx-doctor/"><strong>ER-02 卡单与 Nonce 急救门户</strong><span>对标 Etherscan (etherscan.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/tenderly-revert/"><strong>ER-03 EVM 报错代码百科门户</strong><span>对标 Tenderly (tenderly.co) · 共 20 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "phalcon-trace", "portal_code": "ER-10", "workbench": "phalcon", "slug": "burn-power-calldata", "short_title": "gLGNS 销毁 Calldata 拆解", "level": "yellow", "steps": ["查看下方预填的 500 LGNS（9 位精度）销毁 Calldata 解码视图，学会在确认前一眼核实真实提交数量。", "抢额度前确保：1. 钱包已切至 Polygon (137)；2. 已提前授权 Polygon LGNS（0xeB51...0F01）给官方网关 cdF24；3. 备有充足 POL 支付高峰 Gas。", "若遇 08:00 整点并发冲突卡单，立刻联动 ER-02/burn-snipe-nonce-conflict 清理队列。", "完成后前往 ailgns.dev/#/scan 与 #/power 核对后续 Anubis 链上对应状态。"], "preset": {"hex": "0x42966c68000000000000000000000000000000000000000000000000000000746a528800", "decimals": "9", "template_name": "LGNS 销毁标准参数（500 LGNS · 9 位精度）"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev Calldata 与资金流分析门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

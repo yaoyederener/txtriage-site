@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>伪装“Claim / SecurityUpdate / Verify”的合约盗币交易与签名拆解 | ER-08 TxTriage 链上急诊室</title>
+<meta name="description" content="钓鱼团伙专门部署带有好听名字的恶意合约：函数名就叫 claim()、claimAirdrop() 或 securityUpdate()，让你在钱包弹窗里看着特别像正常领奖——但关键在于它顺手把你钱包里全部原生 Gas 币（ETH / gasDAI / BNB / POL）填进了交易的 Value 转出金额栏里！点确">
+<link rel="canonical" href="https://txtriage.org/products/scamsniffer-permit/fake-claim-signature/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="伪装“Claim / SecurityUpdate / Verify”的合约盗币交易与签名拆解 | TxTriage">
+<meta property="og:description" content="钓鱼团伙专门部署带有好听名字的恶意合约：函数名就叫 claim()、claimAirdrop() 或 securityUpdate()，让你在钱包弹窗里看着特别像正常领奖——但关键在于它顺手把你钱包里全部原生 Gas 币（ETH / gasDAI / BNB / POL）填进了交易的 Value 转出金额栏里！点确">
+<meta property="og:url" content="https://txtriage.org/products/scamsniffer-permit/fake-claim-signature/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="假 Claim / 安全升级伪装 | TxTriage">
+<meta name="twitter:description" content="钓鱼团伙专门部署带有好听名字的恶意合约：函数名就叫 claim()、claimAirdrop() 或 securityUpdate()，让你在钱包弹窗里看着特别像正常领奖——但关键在于它顺手把你钱包里全部原生 Gas 币（ETH / gasDAI / BNB / POL）填进了交易的 Value 转出金额栏里！点确">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/fake-claim-signature/#app",
+      "name": "假 Claim / 安全升级伪装 | TxTriage ER-08",
+      "url": "https://txtriage.org/products/scamsniffer-permit/fake-claim-signature/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "钓鱼团伙专门部署带有好听名字的恶意合约：函数名就叫 claim()、claimAirdrop() 或 securityUpdate()，让你在钱包弹窗里看着特别像正常领奖——但关键在于它顺手把你钱包里全部原生 Gas 币（ETH / gasDAI / BNB / POL）填进了交易的 Value 转出金额栏里！点确认的瞬间，你不是在领奖，而是在把自己的全部主币拱手送给黑客合约！",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/fake-claim-signature/#howto",
+      "name": "假 Claim / 安全升级伪装 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "钓鱼团伙专门部署带有好听名字的恶意合约：函数名就叫 claim()、claimAirdrop() 或 securityUpdate()，让你在钱包弹窗里看着特别像正常领奖——但关键在于它顺手把你钱包里全部原生 Gas 币（ETH / gasDAI / BNB / POL）填进了交易的 Value 转出金额栏里！点确认的瞬间，你不是在领奖，而是在把自己的全部主币拱手送给黑客合约！",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "粘贴可疑弹窗参数或交易详情到下方识别器核查 Value 金额与函数伪装警告。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "铁律：任何“免费领取空投/钱包安全校验/解除风控”弹出非零转出金额（如转出 1.8 ETH 或 500 gasDAI），100% 是直接抢劫！"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "如已误点把原生币转了出去，立即去 ER-06/cex-freeze-evidence 追踪黑客归集地址流向；同时去 #/rescue-check 核实是否还连带签了授权。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/fake-claim-signature/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么钱包模拟有时候还会显示“即将收到 +5000 FakeToken”？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "高阶钓鱼合约会在你的交易里故意给你转回 5000 个一文不值的同名假币，以此迷惑钱包模拟界面，让你误以为自己是在“花小钱换大奖”！"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我点了假 Claim 转走了全部原生币，我的助记词安全吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "如果整个过程你只是确认了一笔带高额 Value 的链上交易，没有输助记词、没签 Approve/Permit/7702，你的助记词本身没漏；但务必去 #/revoke 和 #/rescue-check 双重核查清零才放心。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么 Anubis 链上也会出现这种假 Claim 骗局？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "凡 EVM 兼容链机制完全一致，只要看到陌生网站诱导调 Claim 却要转出你的大额原生 gasDAI，立刻拒绝！"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/fake-claim-signature/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-08 钓鱼签名拆解门户",
+          "item": "https://txtriage.org/products/scamsniffer-permit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "假 Claim / 安全升级伪装",
+          "item": "https://txtriage.org/products/scamsniffer-permit/fake-claim-signature/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="fake-claim-signature" data-portal="scamsniffer-permit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/scamsniffer-permit/">ER-08 钓鱼签名拆解门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">假 Claim / 安全升级伪装</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-08 · 档案 #08 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 ScamSniffer (scamsniffer.io)</span>
+    </div>
+    <h1>伪装“Claim / SecurityUpdate / Verify”的合约盗币交易与签名拆解</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：claim() / securityUpdate() / claimRewards() · 伪装成良性函数名盗原生币</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#假 Claim</li><li>#SecurityUpdate</li><li>#盗走原生币</li><li>#伪装函数</li><li>#钓鱼</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>钓鱼团伙专门部署带有好听名字的恶意合约：函数名就叫 claim()、claimAirdrop() 或 securityUpdate()，让你在钱包弹窗里看着特别像正常领奖——但关键在于它顺手把你钱包里全部原生 Gas 币（ETH / gasDAI / BNB / POL）填进了交易的 Value 转出金额栏里！点确认的瞬间，你不是在领奖，而是在把自己的全部主币拱手送给黑客合约！</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>视觉骗术核心</td><td>调用方法名显示极具迷惑性的 Claim / Verify / Sync，放松你的防备</td><td>函数名完全由黑客自己随便起</td></tr><tr><td>唯一致命露馅处</td><td>钱包确认页的【转出金额 / Value】不是 0，而是几乎等于你账户 95% 的原生币余额！</td><td>正规领空投 Value 永远应为 0（或公开极小固定铸造费）</td></tr><tr><td>黑客收款合约</td><td>合约往往刚部署几小时、未开源、且带有自毁或批量归集转发逻辑</td><td>钱一进合约立刻被自动分流</td></tr><tr><td>防骗黄金核对</td><td>签任何交易前先看三行：1. 发送资产值是不是 0；2. 目标合约熟不熟；3. 有无请求授权</td><td>看清 Value 不为 0 立刻拒签</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填钓鱼报文 / 伪装域名 / 投毒地址危险字段本地透视仪</h2>
+      <span class="tool-mode">本地秒扫 · 危险字段标红</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>粘贴可疑弹窗参数或交易详情到下方识别器核查 Value 金额与函数伪装警告。</div></li><li><div>铁律：任何“免费领取空投/钱包安全校验/解除风控”弹出非零转出金额（如转出 1.8 ETH 或 500 gasDAI），100% 是直接抢劫！</div></li><li><div>如已误点把原生币转了出去，立即去 ER-06/cex-freeze-evidence 追踪黑客归集地址流向；同时去 #/rescue-check 核实是否还连带签了授权。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果刚才在可疑网站签过不花 Gas 的离线签名（Permit / Permit2 / EIP-7702），请立刻转移对应资产并前往 ailgns.dev 风险排查台（#/rescue-check）与授权撤销中心核验！</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">怀疑误签钓鱼报文或 7702？前往 ailgns.dev 排查 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a>
+      <a class="btn btn-quiet" href="/products/scamsniffer-permit/">返回 ER-08 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>为什么钱包模拟有时候还会显示“即将收到 +5000 FakeToken”？</summary><p>高阶钓鱼合约会在你的交易里故意给你转回 5000 个一文不值的同名假币，以此迷惑钱包模拟界面，让你误以为自己是在“花小钱换大奖”！</p></details><details><summary>我点了假 Claim 转走了全部原生币，我的助记词安全吗？</summary><p>如果整个过程你只是确认了一笔带高额 Value 的链上交易，没有输助记词、没签 Approve/Permit/7702，你的助记词本身没漏；但务必去 #/revoke 和 #/rescue-check 双重核查清零才放心。</p></details><details><summary>为什么 Anubis 链上也会出现这种假 Claim 骗局？</summary><p>凡 EVM 兼容链机制完全一致，只要看到陌生网站诱导调 Claim 却要转出你的大额原生 gasDAI，立刻拒绝！</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-08 钓鱼签名拆解门户）</h2>
+        <p>继续排查本科室其余 12 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/scamsniffer-permit/">查看全部 12 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/fake-rpc-node-phish/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">假 RPC 节点欺骗拆解</h3>
+            <code style="margin-top:4px">Malicious Custom RPC · 返回伪造 balanceOf / 掩盖真实交易模拟</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/scamsniffer-permit/address-poisoning-0tx/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">0 额转账地址投毒</h3>
+            <code style="margin-top:4px">0 Value TransferFrom Poisoning · 交易历史插入首尾 4 位相同黑客地址</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/homoglyph-domain-phish/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">同形异义假域名识别</h3>
+            <code style="margin-top:4px">Homoglyph / Punycode xn-- · rn 冒充 m · 西里尔字母 а/е 冒充英文</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/setapprovalforall-blur/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Blur / NFT 批量钓鱼签名</h3>
+            <code style="margin-top:4px">Blur Root / ExecutionDelegate · 默克尔树 Root 一次性签名打包多套 NFT</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/revoke-audit/"><strong>ER-01 高危授权撤销门户</strong><span>对标 Revoke.cash (revoke.cash) · 共 15 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "scamsniffer-permit", "portal_code": "ER-08", "workbench": "permit", "slug": "fake-claim-signature", "short_title": "假 Claim / 安全升级伪装", "level": "red", "steps": ["粘贴可疑弹窗参数或交易详情到下方识别器核查 Value 金额与函数伪装警告。", "铁律：任何“免费领取空投/钱包安全校验/解除风控”弹出非零转出金额（如转出 1.8 ETH 或 500 gasDAI），100% 是直接抢劫！", "如已误点把原生币转了出去，立即去 ER-06/cex-freeze-evidence 追踪黑客归集地址流向；同时去 #/rescue-check 核实是否还连带签了授权。"], "preset": {"sample_text": "{\n  \"action\": \"claimRewards() / securityUpdate()\",\n  \"to\": \"0x0000db5c8B030ae20308ac975898E09741e70000\",\n  \"value\": \"2.485 ETH (账户 98% 原生余额！)\",\n  \"spender\": \"0x0000db5c8B030ae20308ac975898E09741e70000\",\n  \"note\": \"伪装良性函数名但交易附带高额原生币 Value，确认即直接转账给黑客合约！\"\n}", "hint": "防骗铁律：函数名可以随便叫 Claim/Verify/Gift，但区块链只认【转出金额 Value】和【授权参数】！"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">ailgns.dev 钓鱼签名拆解门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

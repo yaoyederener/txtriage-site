@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>隐藏无限增发（Hidden Mint / 后门铸币）代币合约排雷档案 | ER-04 TxTriage 链上急诊室</title>
+<meta name="description" content="哪怕一个新币宣称“LP 永久打入黑洞、总供应固定 1 亿、Owner 已放弃”，只要代码里藏着绕过 onlyOwner 的隐蔽铸币后门（如伪装成营销地址、回调地址或特定签名触发 _balances[dev] += 10^27），骗子就能凭空印出百倍筹码一键把流动性池全部砸空归零！">
+<link rel="canonical" href="https://txtriage.org/products/goplus-honeypot/hidden-mint-token/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="隐藏无限增发（Hidden Mint / 后门铸币）代币合约排雷档案 | TxTriage">
+<meta property="og:description" content="哪怕一个新币宣称“LP 永久打入黑洞、总供应固定 1 亿、Owner 已放弃”，只要代码里藏着绕过 onlyOwner 的隐蔽铸币后门（如伪装成营销地址、回调地址或特定签名触发 _balances[dev] += 10^27），骗子就能凭空印出百倍筹码一键把流动性池全部砸空归零！">
+<meta property="og:url" content="https://txtriage.org/products/goplus-honeypot/hidden-mint-token/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="隐藏增发后门代币 | TxTriage">
+<meta name="twitter:description" content="哪怕一个新币宣称“LP 永久打入黑洞、总供应固定 1 亿、Owner 已放弃”，只要代码里藏着绕过 onlyOwner 的隐蔽铸币后门（如伪装成营销地址、回调地址或特定签名触发 _balances[dev] += 10^27），骗子就能凭空印出百倍筹码一键把流动性池全部砸空归零！">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/goplus-honeypot/hidden-mint-token/#app",
+      "name": "隐藏增发后门代币 | TxTriage ER-04",
+      "url": "https://txtriage.org/products/goplus-honeypot/hidden-mint-token/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "哪怕一个新币宣称“LP 永久打入黑洞、总供应固定 1 亿、Owner 已放弃”，只要代码里藏着绕过 onlyOwner 的隐蔽铸币后门（如伪装成营销地址、回调地址或特定签名触发 _balances[dev] += 10^27），骗子就能凭空印出百倍筹码一键把流动性池全部砸空归零！",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/goplus-honeypot/hidden-mint-token/#howto",
+      "name": "隐藏增发后门代币 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "哪怕一个新币宣称“LP 永久打入黑洞、总供应固定 1 亿、Owner 已放弃”，只要代码里藏着绕过 onlyOwner 的隐蔽铸币后门（如伪装成营销地址、回调地址或特定签名触发 _balances[dev] += 10^27），骗子就能凭空印出百倍筹码一键把流动性池全部砸空归零！",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "将目标合约地址贴入下方检测 is_mintable、hidden_owner 与 is_open_source 状态。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "如果合约未开源验证，立即亮红灯放弃参与，绝不盲赌。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "对于已开源合约，在源码里全局检索 _mint、_totalSupply、_balances[ 与 delegatecall 关键字。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "联动 ER-05/hidden-mint-backdoor 完成 10 维合约权限评分。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "若曾与有增发后门的陌生盘交互，前往 ailgns.dev/#/revoke 清理残留授权。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/goplus-honeypot/hidden-mint-token/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "LP 池子已经 100% 打入 0x...dEaD 黑洞销毁了，为什么还能 Rug Pull？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "烧 LP 只能防止项目方直接撤走池子凭证，完全防不住“无限增发砸池子”！只要手里能印出 100 倍空气币卖进池子，一样可以把池子里的真 ETH/DAI/BNB 换得一干二净。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "所有带 mint 函数的代币都是骗局吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不是。像 USDT、USDC、WBTC、合法跨链映射币因业务需要必须带铸币函数，但它们有透明机构托管或严苛多签 Timelock 约束；无背书匿名新币带无限制 mint 才是极高危。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么有的隐蔽增发连区块浏览器总供应量都不变？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因为黑心开发者直接修改了某个地址的 _balances[hacker] 映射值，故意不加 _totalSupply 也不触发 Transfer 事件，直到砸盘那一秒才暴露。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/goplus-honeypot/hidden-mint-token/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-04 代币安全体检门户",
+          "item": "https://txtriage.org/products/goplus-honeypot/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "隐藏增发后门代币",
+          "item": "https://txtriage.org/products/goplus-honeypot/hidden-mint-token/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="hidden-mint-token" data-portal="goplus-honeypot">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/goplus-honeypot/">ER-04 代币安全体检门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">隐藏增发后门代币</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-04 · 档案 #12 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 GoPlus Security (gopluslabs.io)</span>
+    </div>
+    <h1>隐藏无限增发（Hidden Mint / 后门铸币）代币合约排雷档案</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：is_mintable = 1 · 隐蔽 _mint() / 伪装 airdrop 无限印钞砸盘</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#无限增发</li><li>#Hidden Mint</li><li>#后门铸币</li><li>#砸盘归零</li><li>#合约审计</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>哪怕一个新币宣称“LP 永久打入黑洞、总供应固定 1 亿、Owner 已放弃”，只要代码里藏着绕过 onlyOwner 的隐蔽铸币后门（如伪装成营销地址、回调地址或特定签名触发 _balances[dev] += 10^27），骗子就能凭空印出百倍筹码一键把流动性池全部砸空归零！</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>明面增发</td><td>GoPlus 显示 is_mintable = 1 且 Owner 未放弃，可直接调 mint()</td><td>高度依赖项目方信誉，新土狗极危险</td></tr><tr><td>隐蔽增发变种</td><td>看似放弃了 Owner，但把特权藏在 _marketingWallet 或构造器写死的暗门地址</td><td>直接改 _balances 甚至不发 Transfer 事件</td></tr><tr><td>连环套路</td><td>先烧 LP 制造安全假象，等市值涨起来后印钞 10 倍直接砸干池子</td><td>链上总供应量突然暴增或暗账余额激增</td></tr><tr><td>排查要点</td><td>必须查源码是否开源、搜索 _mint / _balances 写入点、核对 ER-05 审计维度</td><td>不开源的新币一律按有后门处理</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填合约地址实时安全体检（GoPlus / Anubis 官方 RPC）与防仿冒比对器</h2>
+      <span class="tool-mode">实时只读 + 逐位核对</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>将目标合约地址贴入下方检测 is_mintable、hidden_owner 与 is_open_source 状态。</div></li><li><div>如果合约未开源验证，立即亮红灯放弃参与，绝不盲赌。</div></li><li><div>对于已开源合约，在源码里全局检索 _mint、_totalSupply、_balances[ 与 delegatecall 关键字。</div></li><li><div>联动 ER-05/hidden-mint-backdoor 完成 10 维合约权限评分。</div></li><li><div>若曾与有增发后门的陌生盘交互，前往 ailgns.dev/#/revoke 清理残留授权。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果体检发现你误买了高危蜜罐、仿冒假币或曾向可疑代币路由点过授权，立即前往 ailgns.dev 授权撤销中心（#/revoke）把主流币授权全部归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">误碰高危仿冒代币？立即前往 ailgns.dev 撤销授权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/goplus-honeypot/">返回 ER-04 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>LP 池子已经 100% 打入 0x...dEaD 黑洞销毁了，为什么还能 Rug Pull？</summary><p>烧 LP 只能防止项目方直接撤走池子凭证，完全防不住“无限增发砸池子”！只要手里能印出 100 倍空气币卖进池子，一样可以把池子里的真 ETH/DAI/BNB 换得一干二净。</p></details><details><summary>所有带 mint 函数的代币都是骗局吗？</summary><p>不是。像 USDT、USDC、WBTC、合法跨链映射币因业务需要必须带铸币函数，但它们有透明机构托管或严苛多签 Timelock 约束；无背书匿名新币带无限制 mint 才是极高危。</p></details><details><summary>为什么有的隐蔽增发连区块浏览器总供应量都不变？</summary><p>因为黑心开发者直接修改了某个地址的 _balances[hacker] 映射值，故意不加 _totalSupply 也不触发 Transfer 事件，直到砸盘那一秒才暴露。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-04 代币安全体检门户）</h2>
+        <p>继续排查本科室其余 14 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/goplus-honeypot/">查看全部 14 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/goplus-honeypot/blacklist-trap-token/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">黑名单陷阱代币体检</h3>
+            <code style="margin-top:4px">is_blacklisted = 1 · isBot / blocked[addr] 精准锁死赢家</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/goplus-honeypot/proxy-upgradeable-risk/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">可升级代理合约风险</h3>
+            <code style="margin-top:4px">is_proxy = 1 · EIP-1967 implementation() 无 Timelock 一键换逻辑</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="green" href="/products/goplus-honeypot/usdt-erc20/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">USDT (ERC-20) 体检档案</h3>
+            <code style="margin-top:4px">0xdAC17F958D2ee523a2206206994597C13D831ec7 · 6 decimals · Ethereum</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/goplus-honeypot/high-sell-tax-token/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">高卖出税代币体检</h3>
+            <code style="margin-top:4px">sell_tax &gt;= 20% ~ 99% · 动态 setTax() 偷调税率陷阱</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/tokensniffer-rug/"><strong>ER-07 跑路红绿灯门户</strong><span>对标 TokenSniffer (tokensniffer.com) · 共 10 份独立急诊档案</span></a></li><li><a href="/products/certik-contract-check/"><strong>ER-05 合约审计与权限门户</strong><span>对标 CertiK Skynet (skynet.certik.com) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "goplus-honeypot", "portal_code": "ER-04", "workbench": "honeypot", "slug": "hidden-mint-token", "short_title": "隐藏增发后门代币", "level": "red", "steps": ["将目标合约地址贴入下方检测 is_mintable、hidden_owner 与 is_open_source 状态。", "如果合约未开源验证，立即亮红灯放弃参与，绝不盲赌。", "对于已开源合约，在源码里全局检索 _mint、_totalSupply、_balances[ 与 delegatecall 关键字。", "联动 ER-05/hidden-mint-backdoor 完成 10 维合约权限评分。", "若曾与有增发后门的陌生盘交互，前往 ailgns.dev/#/revoke 清理残留授权。"], "preset": {"chain": "56", "address": "0x000000000000000000000000000000000000dead", "symbol": "HIDDEN-MINT-DEMO", "decimals": 18, "buy_tax": "0%", "sell_tax": "0%", "honeypot": false, "risk_note": "红警样本：暗藏非公开铸币函数或暗账改余额后门，就算 LP 已烧毁也能瞬间印钞砸空池子。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 代币安全体检门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uniswap Permit2 批量盗币签名（PermitBatch / PermitTransferFrom）拆解 | ER-08 TxTriage 链上急诊室</title>
+<meta name="description" content="比单币 Permit 更凶狠的是 Permit2 批量钓鱼签名（PermitBatch / PermitBatchTransferFrom）：只要你过去在 Uniswap 等 DEX 给过 Permit2 合约（0x000000000022D473...）多个币种的授权，黑客只需骗你签【一条】PermitBatch">
+<link rel="canonical" href="https://txtriage.org/products/scamsniffer-permit/uniswap-permit2-batch/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Uniswap Permit2 批量盗币签名（PermitBatch / PermitTransferFrom）拆解 | TxTriage">
+<meta property="og:description" content="比单币 Permit 更凶狠的是 Permit2 批量钓鱼签名（PermitBatch / PermitBatchTransferFrom）：只要你过去在 Uniswap 等 DEX 给过 Permit2 合约（0x000000000022D473...）多个币种的授权，黑客只需骗你签【一条】PermitBatch">
+<meta property="og:url" content="https://txtriage.org/products/scamsniffer-permit/uniswap-permit2-batch/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Permit2 批量盗币签名 | TxTriage">
+<meta name="twitter:description" content="比单币 Permit 更凶狠的是 Permit2 批量钓鱼签名（PermitBatch / PermitBatchTransferFrom）：只要你过去在 Uniswap 等 DEX 给过 Permit2 合约（0x000000000022D473...）多个币种的授权，黑客只需骗你签【一条】PermitBatch">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/uniswap-permit2-batch/#app",
+      "name": "Permit2 批量盗币签名 | TxTriage ER-08",
+      "url": "https://txtriage.org/products/scamsniffer-permit/uniswap-permit2-batch/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "比单币 Permit 更凶狠的是 Permit2 批量钓鱼签名（PermitBatch / PermitBatchTransferFrom）：只要你过去在 Uniswap 等 DEX 给过 Permit2 合约（0x000000000022D473...）多个币种的授权，黑客只需骗你签【一条】PermitBatch 离线报文，就能在 1 笔交易里把你钱包里的 USDT、USDC、WETH、DAI 全部一网打尽！",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/uniswap-permit2-batch/#howto",
+      "name": "Permit2 批量盗币签名 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "比单币 Permit 更凶狠的是 Permit2 批量钓鱼签名（PermitBatch / PermitBatchTransferFrom）：只要你过去在 Uniswap 等 DEX 给过 Permit2 合约（0x000000000022D473...）多个币种的授权，黑客只需骗你签【一条】PermitBatch 离线报文，就能在 1 笔交易里把你钱包里的 USDT、USDC、WETH、DAI 全部一网打尽！",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "粘贴可疑的 Permit2 报文到下方透视仪，立刻标红全部被打包的 details[].token 与 spender 地址。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "见到陌生空投/领奖网站弹出 PermitBatch 或 PermitSingle，100% 立即点拒绝！"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "若不慎误签：第一时间将 details 里列出的全部代币转至安全新地址。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "随后前往 ailgns.dev 授权撤销中心（#/revoke）把主力币种对 Permit2 的 ERC-20 授权全部归零，再查 #/rescue-check。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/uniswap-permit2-batch/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么 Permit2 的无限额数字和普通 ERC-20 不一样？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "普通 ERC-20 使用 uint256（最大 2^256-1，78 位数字），而 Permit2 为了压缩存储把额度定义为 uint160（最大 2^160-1 = 1461501637330902918203684832716283019655932542975，49 位数字），本质同样是无限额！"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Permit2 合约本身是正规 Uniswap 合约，为什么黑客能用它来偷我的币？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Permit2 是开放的公共路由中转协议，它只认你的密码学签名——只要黑客把你骗去签了授权给黑客地址的 Permit2 报文，Permit2 合约就会依法把你的币划给黑客。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我没用过 Uniswap，是不是就绝对免疫 Permit2 钓鱼？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "除了 Uniswap，部分其他 DEX/聚合器也集成了 Permit2。最靠谱的验证是用 ER-01 检查你的主力币对 0x000000000022D473... 的 allowance 是否为 0。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/uniswap-permit2-batch/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-08 钓鱼签名拆解门户",
+          "item": "https://txtriage.org/products/scamsniffer-permit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Permit2 批量盗币签名",
+          "item": "https://txtriage.org/products/scamsniffer-permit/uniswap-permit2-batch/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="uniswap-permit2-batch" data-portal="scamsniffer-permit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/scamsniffer-permit/">ER-08 钓鱼签名拆解门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Permit2 批量盗币签名</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-08 · 档案 #02 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 ScamSniffer (scamsniffer.io)</span>
+    </div>
+    <h1>Uniswap Permit2 批量盗币签名（PermitBatch / PermitTransferFrom）拆解</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：primaryType: &#x27;PermitBatch&#x27; / &#x27;PermitWitnessTransferFrom&#x27; · 一次签走多种币</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#Permit2</li><li>#PermitBatch</li><li>#批量盗币</li><li>#Uniswap</li><li>#离线签名</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>比单币 Permit 更凶狠的是 Permit2 批量钓鱼签名（PermitBatch / PermitBatchTransferFrom）：只要你过去在 Uniswap 等 DEX 给过 Permit2 合约（0x000000000022D473...）多个币种的授权，黑客只需骗你签【一条】PermitBatch 离线报文，就能在 1 笔交易里把你钱包里的 USDT、USDC、WETH、DAI 全部一网打尽！</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>致命结构特征</td><td>domain.name 为 &#x27;Permit2&#x27;，message.details 数组一口气列出你钱包里最贵的 3–5 种代币</td><td>签一次 = 多种代币同时归零</td></tr><tr><td>额度与期限</td><td>每个 detail 里的 amount 常为 2^160 - 1（146150163733...），expiration 设到几十年后</td><td>极易与普通交易确认混淆</td></tr><tr><td>前置条件</td><td>你历史曾对 Permit2 主合约 0x000000000022D473... 授过 ERC-20 额度</td><td>若未对 Permit2 授过权，该签名本身无法扣币</td></tr><tr><td>彻底止血招</td><td>立即把涉及代币转离钱包，并去 ER-01/permit2-revoke 把代币对 Permit2 的主授权归零</td><td>双向阻断最稳妥</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填钓鱼报文 / 伪装域名 / 投毒地址危险字段本地透视仪</h2>
+      <span class="tool-mode">本地秒扫 · 危险字段标红</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>粘贴可疑的 Permit2 报文到下方透视仪，立刻标红全部被打包的 details[].token 与 spender 地址。</div></li><li><div>见到陌生空投/领奖网站弹出 PermitBatch 或 PermitSingle，100% 立即点拒绝！</div></li><li><div>若不慎误签：第一时间将 details 里列出的全部代币转至安全新地址。</div></li><li><div>随后前往 ailgns.dev 授权撤销中心（#/revoke）把主力币种对 Permit2 的 ERC-20 授权全部归零，再查 #/rescue-check。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果刚才在可疑网站签过不花 Gas 的离线签名（Permit / Permit2 / EIP-7702），请立刻转移对应资产并前往 ailgns.dev 风险排查台（#/rescue-check）与授权撤销中心核验！</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">怀疑误签钓鱼报文或 7702？前往 ailgns.dev 排查 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a>
+      <a class="btn btn-quiet" href="/products/scamsniffer-permit/">返回 ER-08 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>为什么 Permit2 的无限额数字和普通 ERC-20 不一样？</summary><p>普通 ERC-20 使用 uint256（最大 2^256-1，78 位数字），而 Permit2 为了压缩存储把额度定义为 uint160（最大 2^160-1 = 1461501637330902918203684832716283019655932542975，49 位数字），本质同样是无限额！</p></details><details><summary>Permit2 合约本身是正规 Uniswap 合约，为什么黑客能用它来偷我的币？</summary><p>Permit2 是开放的公共路由中转协议，它只认你的密码学签名——只要黑客把你骗去签了授权给黑客地址的 Permit2 报文，Permit2 合约就会依法把你的币划给黑客。</p></details><details><summary>我没用过 Uniswap，是不是就绝对免疫 Permit2 钓鱼？</summary><p>除了 Uniswap，部分其他 DEX/聚合器也集成了 Permit2。最靠谱的验证是用 ER-01 检查你的主力币对 0x000000000022D473... 的 allowance 是否为 0。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-08 钓鱼签名拆解门户）</h2>
+        <p>继续排查本科室其余 12 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/scamsniffer-permit/">查看全部 12 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/eip7702-authorization/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">EIP-7702 委派签名拆解</h3>
+            <code style="margin-top:4px">EIP-7702 Authorization · { chain_id: 0, address: &lt;drainer&gt;, nonce }</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/eth-sign-blind/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">eth_sign 盲签陷阱</h3>
+            <code style="margin-top:4px">eth_sign(address, 32-byte raw hash) · 无前缀裸哈希签名</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/seaport-zero-order/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Seaport 零元购钓鱼单</h3>
+            <code style="margin-top:4px">primaryType: &#x27;OrderComponents&#x27; · offer=你的NFT / consideration=0 ETH</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/eip2612-permit/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">EIP-2612 Permit 钓鱼</h3>
+            <code style="margin-top:4px">primaryType: &#x27;Permit&#x27; · owner / spender / value: MAX_UINT256 / deadline</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/revoke-audit/"><strong>ER-01 高危授权撤销门户</strong><span>对标 Revoke.cash (revoke.cash) · 共 15 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "scamsniffer-permit", "portal_code": "ER-08", "workbench": "permit", "slug": "uniswap-permit2-batch", "short_title": "Permit2 批量盗币签名", "level": "red", "steps": ["粘贴可疑的 Permit2 报文到下方透视仪，立刻标红全部被打包的 details[].token 与 spender 地址。", "见到陌生空投/领奖网站弹出 PermitBatch 或 PermitSingle，100% 立即点拒绝！", "若不慎误签：第一时间将 details 里列出的全部代币转至安全新地址。", "随后前往 ailgns.dev 授权撤销中心（#/revoke）把主力币种对 Permit2 的 ERC-20 授权全部归零，再查 #/rescue-check。"], "preset": {"sample_text": "{\n  \"domain\": { \"name\": \"Permit2\", \"chainId\": 1, \"verifyingContract\": \"0x000000000022D473030F116dDEE9F6B43aC78BA3\" },\n  \"primaryType\": \"PermitBatch\",\n  \"message\": {\n    \"details\": [\n      { \"token\": \"0xdAC17F958D2ee523a2206206994597C13D831ec7\", \"amount\": \"1461501637330902918203684832716283019655932542975\", \"expiration\": 2800000000, \"nonce\": 0 },\n      { \"token\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"amount\": \"1461501637330902918203684832716283019655932542975\", \"expiration\": 2800000000, \"nonce\": 0 }\n    ],\n    \"spender\": \"0x0000db5c8B030ae20308ac975898E09741e70000\",\n    \"sigDeadline\": 2800000000\n  }\n}", "hint": "Permit2 无限额数值为 2^160 - 1（1461501637330902...），见到此 49 位数字立刻拒签！"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">ailgns.dev 钓鱼签名拆解门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

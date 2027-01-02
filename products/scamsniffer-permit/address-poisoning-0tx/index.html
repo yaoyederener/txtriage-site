@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>0 U 转账地址投毒（Address Poisoning / 首尾雷同假记录陷阱）识别 | ER-08 TxTriage 链上急诊室</title>
+<meta name="description" content="地址投毒（Address Poisoning）不需要任何漏洞或授权：黑客 24 小时盯住链上大额转账，一旦看见你向朋友/交易所 0x71C7...8976F 转了一笔钱，黑客瞬间用显卡算出一个首尾一模一样的假地址 0x71C7...8976F（中间字符完全不同！），并伪造一笔 0 U 转账或极小额假币转账塞进你的交">
+<link rel="canonical" href="https://txtriage.org/products/scamsniffer-permit/address-poisoning-0tx/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="0 U 转账地址投毒（Address Poisoning / 首尾雷同假记录陷阱）识别 | TxTriage">
+<meta property="og:description" content="地址投毒（Address Poisoning）不需要任何漏洞或授权：黑客 24 小时盯住链上大额转账，一旦看见你向朋友/交易所 0x71C7...8976F 转了一笔钱，黑客瞬间用显卡算出一个首尾一模一样的假地址 0x71C7...8976F（中间字符完全不同！），并伪造一笔 0 U 转账或极小额假币转账塞进你的交">
+<meta property="og:url" content="https://txtriage.org/products/scamsniffer-permit/address-poisoning-0tx/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="0 额转账地址投毒 | TxTriage">
+<meta name="twitter:description" content="地址投毒（Address Poisoning）不需要任何漏洞或授权：黑客 24 小时盯住链上大额转账，一旦看见你向朋友/交易所 0x71C7...8976F 转了一笔钱，黑客瞬间用显卡算出一个首尾一模一样的假地址 0x71C7...8976F（中间字符完全不同！），并伪造一笔 0 U 转账或极小额假币转账塞进你的交">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/address-poisoning-0tx/#app",
+      "name": "0 额转账地址投毒 | TxTriage ER-08",
+      "url": "https://txtriage.org/products/scamsniffer-permit/address-poisoning-0tx/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "地址投毒（Address Poisoning）不需要任何漏洞或授权：黑客 24 小时盯住链上大额转账，一旦看见你向朋友/交易所 0x71C7...8976F 转了一笔钱，黑客瞬间用显卡算出一个首尾一模一样的假地址 0x71C7...8976F（中间字符完全不同！），并伪造一笔 0 U 转账或极小额假币转账塞进你的交易记录顶部。等你下次图省事从历史记录复制地址转账时，巨款直接进了黑客口袋！",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/address-poisoning-0tx/#howto",
+      "name": "0 额转账地址投毒 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "地址投毒（Address Poisoning）不需要任何漏洞或授权：黑客 24 小时盯住链上大额转账，一旦看见你向朋友/交易所 0x71C7...8976F 转了一笔钱，黑客瞬间用显卡算出一个首尾一模一样的假地址 0x71C7...8976F（中间字符完全不同！），并伪造一笔 0 U 转账或极小额假币转账塞进你的交易记录顶部。等你下次图省事从历史记录复制地址转账时，巨款直接进了黑客口袋！",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "粘贴你的真实收款地址与交易记录里看到的地址到下方透视仪，立刻做逐位差异标红比对！"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "看到钱包记录里莫名多出 0 U 或 0.0001 假代币转账，不必恐慌（钱包没被盗），直接忽略即可。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "彻底戒掉“去交易历史记录翻上一笔复制地址”的坏习惯！把常用交易所充值地址与好友地址存入钱包内置【地址簿 / 白名单】。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "每笔大额转账坚持先发极小额测试单，且肉眼核对地址首、中、尾三段字符。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/address-poisoning-0tx/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "我交易记录里出现了一笔从我地址转给陌生人的 0 USDT 转账，是不是黑客拿到我私钥了？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不是！先看这笔交易的发起方（From）是不是陌生人：因为多数代币允许任何人发起数量为 0 的 transferFrom 触发事件日志，黑客就是靠这个免费在你的浏览记录里塞毒地址，你的私钥非常安全。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "有没有办法把交易记录里的毒地址屏蔽掉？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "很多主流钱包与浏览器已支持“隐藏零额/垃圾转账”，开启过滤同时坚持只从钱包地址簿选人即可 100% 免疫。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我给交易所充币，为什么特别容易中地址投毒？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因为大家给交易所充币习惯翻上一笔成功的充币记录复制地址——而黑客专门就盯交易所充币地址，几秒内就在你记录最顶部插一个首尾一样的毒地址！"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/scamsniffer-permit/address-poisoning-0tx/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-08 钓鱼签名拆解门户",
+          "item": "https://txtriage.org/products/scamsniffer-permit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "0 额转账地址投毒",
+          "item": "https://txtriage.org/products/scamsniffer-permit/address-poisoning-0tx/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="address-poisoning-0tx" data-portal="scamsniffer-permit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/scamsniffer-permit/">ER-08 钓鱼签名拆解门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">0 额转账地址投毒</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-08 · 档案 #10 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 ScamSniffer (scamsniffer.io)</span>
+    </div>
+    <h1>0 U 转账地址投毒（Address Poisoning / 首尾雷同假记录陷阱）识别</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：0 Value TransferFrom Poisoning · 交易历史插入首尾 4 位相同黑客地址</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#地址投毒</li><li>#0 U 转账</li><li>#首尾相同</li><li>#历史记录复制</li><li>#防骗</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>地址投毒（Address Poisoning）不需要任何漏洞或授权：黑客 24 小时盯住链上大额转账，一旦看见你向朋友/交易所 0x71C7...8976F 转了一笔钱，黑客瞬间用显卡算出一个首尾一模一样的假地址 0x71C7...8976F（中间字符完全不同！），并伪造一笔 0 U 转账或极小额假币转账塞进你的交易记录顶部。等你下次图省事从历史记录复制地址转账时，巨款直接进了黑客口袋！</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>作案手法</td><td>向你的地址发 0 USDT/假币转账，在你的交易记录里种下一条首尾完全雷同的毒地址</td><td>0 成本守株待兔，历史上单笔骗走过数千万美元</td></tr><tr><td>为什么能以你的名义发 0 转账</td><td>很多 ERC-20 合约允许任何人调用 transferFrom(你, 毒地址, 0) 而不报错！</td><td>这不代表你钱包被盗或授权泄露，只是协议允许 0 额事件</td></tr><tr><td>唯一破局铁律</td><td>严禁从交易历史记录里直接复制收款地址！必须从钱包地址簿/交易所充值页重新复制，并核对中间段字符</td><td>核对前 6 + 中间 6 + 后 6 位</td></tr><tr><td>误转补救</td><td>一旦已把真币转入毒地址，立刻走 ER-06/cex-freeze-evidence 追踪毒地址动向</td><td>绝不再信“联系毒地址退还”二次骗局</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填钓鱼报文 / 伪装域名 / 投毒地址危险字段本地透视仪</h2>
+      <span class="tool-mode">本地秒扫 · 危险字段标红</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>粘贴你的真实收款地址与交易记录里看到的地址到下方透视仪，立刻做逐位差异标红比对！</div></li><li><div>看到钱包记录里莫名多出 0 U 或 0.0001 假代币转账，不必恐慌（钱包没被盗），直接忽略即可。</div></li><li><div>彻底戒掉“去交易历史记录翻上一笔复制地址”的坏习惯！把常用交易所充值地址与好友地址存入钱包内置【地址簿 / 白名单】。</div></li><li><div>每笔大额转账坚持先发极小额测试单，且肉眼核对地址首、中、尾三段字符。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果刚才在可疑网站签过不花 Gas 的离线签名（Permit / Permit2 / EIP-7702），请立刻转移对应资产并前往 ailgns.dev 风险排查台（#/rescue-check）与授权撤销中心核验！</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">怀疑误签钓鱼报文或 7702？前往 ailgns.dev 排查 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a>
+      <a class="btn btn-quiet" href="/products/scamsniffer-permit/">返回 ER-08 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>我交易记录里出现了一笔从我地址转给陌生人的 0 USDT 转账，是不是黑客拿到我私钥了？</summary><p>不是！先看这笔交易的发起方（From）是不是陌生人：因为多数代币允许任何人发起数量为 0 的 transferFrom 触发事件日志，黑客就是靠这个免费在你的浏览记录里塞毒地址，你的私钥非常安全。</p></details><details><summary>有没有办法把交易记录里的毒地址屏蔽掉？</summary><p>很多主流钱包与浏览器已支持“隐藏零额/垃圾转账”，开启过滤同时坚持只从钱包地址簿选人即可 100% 免疫。</p></details><details><summary>我给交易所充币，为什么特别容易中地址投毒？</summary><p>因为大家给交易所充币习惯翻上一笔成功的充币记录复制地址——而黑客专门就盯交易所充币地址，几秒内就在你记录最顶部插一个首尾一样的毒地址！</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-08 钓鱼签名拆解门户）</h2>
+        <p>继续排查本科室其余 12 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/scamsniffer-permit/">查看全部 12 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/homoglyph-domain-phish/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">同形异义假域名识别</h3>
+            <code style="margin-top:4px">Homoglyph / Punycode xn-- · rn 冒充 m · 西里尔字母 а/е 冒充英文</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/fake-google-ad-wallet/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">搜索广告假官网陷阱</h3>
+            <code style="margin-top:4px">Sponsored Search Ad Phishing · 假 Revoke / 假 Uniswap / 假钱包置顶广告</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/eip2612-permit/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">EIP-2612 Permit 钓鱼</h3>
+            <code style="margin-top:4px">primaryType: &#x27;Permit&#x27; · owner / spender / value: MAX_UINT256 / deadline</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/scamsniffer-permit/fake-rpc-node-phish/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">假 RPC 节点欺骗拆解</h3>
+            <code style="margin-top:4px">Malicious Custom RPC · 返回伪造 balanceOf / 掩盖真实交易模拟</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/revoke-audit/"><strong>ER-01 高危授权撤销门户</strong><span>对标 Revoke.cash (revoke.cash) · 共 15 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "scamsniffer-permit", "portal_code": "ER-08", "workbench": "permit", "slug": "address-poisoning-0tx", "short_title": "0 额转账地址投毒", "level": "orange", "steps": ["粘贴你的真实收款地址与交易记录里看到的地址到下方透视仪，立刻做逐位差异标红比对！", "看到钱包记录里莫名多出 0 U 或 0.0001 假代币转账，不必恐慌（钱包没被盗），直接忽略即可。", "彻底戒掉“去交易历史记录翻上一笔复制地址”的坏习惯！把常用交易所充值地址与好友地址存入钱包内置【地址簿 / 白名单】。", "每笔大额转账坚持先发极小额测试单，且肉眼核对地址首、中、尾三段字符。"], "preset": {"sample_text": "{\n  \"type\": \"Address Poisoning Comparison\",\n  \"real_target\":    \"0x71C7656EC7ab88b098defB751B7401B5f6d8976F\",\n  \"poison_address\": \"0x71C76a91F204c33e1098aB22c910E441a0d8976F\",\n  \"note\": \"注意看：前 6 位 (0x71C7) 与后 5 位 (8976F) 几乎一模一样，但中间 30 位完全不同！切勿从历史记录直接复制地址！\"\n}", "hint": "血泪教训：只核对前 4 位和后 4 位在现代显卡靓号生成面前形同虚设，务必核对中间段字符并使用地址簿！"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">ailgns.dev 钓鱼签名拆解门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>intrinsic gas too low（基础 Gas Limit 低于 EVM 硬底线）急救指南 | ER-03 TxTriage 链上急诊室</title>
+<meta name="description" content="intrinsic gas too low 说明你设置的 Gas Limit（燃料上限）甚至连 EVM 启动这笔交易的最低入场费都达不到。普通原生转账底线是 21,000，ERC-20 转账通常要 55,000～85,000，DEX 兑换或复杂多步调用往往需要 180,000～400,000。不要强行手动把 Gas">
+<link rel="canonical" href="https://txtriage.org/products/tenderly-revert/intrinsic-gas-too-low/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="intrinsic gas too low（基础 Gas Limit 低于 EVM 硬底线）急救指南 | TxTriage">
+<meta property="og:description" content="intrinsic gas too low 说明你设置的 Gas Limit（燃料上限）甚至连 EVM 启动这笔交易的最低入场费都达不到。普通原生转账底线是 21,000，ERC-20 转账通常要 55,000～85,000，DEX 兑换或复杂多步调用往往需要 180,000～400,000。不要强行手动把 Gas">
+<meta property="og:url" content="https://txtriage.org/products/tenderly-revert/intrinsic-gas-too-low/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="intrinsic gas too low | TxTriage">
+<meta name="twitter:description" content="intrinsic gas too low 说明你设置的 Gas Limit（燃料上限）甚至连 EVM 启动这笔交易的最低入场费都达不到。普通原生转账底线是 21,000，ERC-20 转账通常要 55,000～85,000，DEX 兑换或复杂多步调用往往需要 180,000～400,000。不要强行手动把 Gas">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/tenderly-revert/intrinsic-gas-too-low/#app",
+      "name": "intrinsic gas too low | TxTriage ER-03",
+      "url": "https://txtriage.org/products/tenderly-revert/intrinsic-gas-too-low/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "intrinsic gas too low 说明你设置的 Gas Limit（燃料上限）甚至连 EVM 启动这笔交易的最低入场费都达不到。普通原生转账底线是 21,000，ERC-20 转账通常要 55,000～85,000，DEX 兑换或复杂多步调用往往需要 180,000～400,000。不要强行手动把 Gas Limit 改小，调回自动估算或加宽 30% 即可。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/tenderly-revert/intrinsic-gas-too-low/#howto",
+      "name": "intrinsic gas too low 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "intrinsic gas too low 说明你设置的 Gas Limit（燃料上限）甚至连 EVM 启动这笔交易的最低入场费都达不到。普通原生转账底线是 21,000，ERC-20 转账通常要 55,000～85,000，DEX 兑换或复杂多步调用往往需要 180,000～400,000。不要强行手动把 Gas Limit 改小，调回自动估算或加宽 30% 即可。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "切勿再手动压低 Gas Limit，把钱包的 Gas 选项切回“默认自动估算”。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "如果前端估算异常偏低，手动将 Gas Limit 调整为：普通转账 ≥21,000、代币转账 ≥90,000、DEX/质押 ≥300,000。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "检查账户原生 Gas 币（gasDAI/ETH）余额是否足够支付调高后的最高预算。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "重新提交，未用完的 Gas Limit 将由链自动退还给你。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/tenderly-revert/intrinsic-gas-too-low/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "如果我把 Gas Limit 设成 500,000，会真的扣我 500,000 的手续费吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会！如果交易实际只用了 65,000 Gas，你只按 65,000 付钱，剩下的 435,000 原封不动留在钱包（前提是交易本身不因死循环耗尽）。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么同样是转币，给原生币转账 21,000 够了，转 LGNS 却报 intrinsic gas too low？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因为转 ERC-20 代币本质上是向代币合约发送一段 68 字节的 Calldata 调用 transfer 函数，光携带数据本身就超过了 21,000。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "这个错和 out of gas 有什么区别？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "intrinsic gas too low 连进门门槛都没过，直接被节点拒收零扣费；out of gas 是已经上了链跑了一半油箱见底，会扣光你设的全部 Gas Limit。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/tenderly-revert/intrinsic-gas-too-low/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-03 EVM 报错代码百科门户",
+          "item": "https://txtriage.org/products/tenderly-revert/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "intrinsic gas too low",
+          "item": "https://txtriage.org/products/tenderly-revert/intrinsic-gas-too-low/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="intrinsic-gas-too-low" data-portal="tenderly-revert">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/tenderly-revert/">ER-03 EVM 报错代码百科门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">intrinsic gas too low</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-03 · 档案 #09 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Tenderly (tenderly.co)</span>
+    </div>
+    <h1>intrinsic gas too low（基础 Gas Limit 低于 EVM 硬底线）急救指南</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：intrinsic gas too low · gasLimit &lt; 21000 + calldata 字节成本</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#intrinsic gas too low</li><li>#Gas Limit</li><li>#21000</li><li>#基础燃料</li><li>#合约调用</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>intrinsic gas too low 说明你设置的 Gas Limit（燃料上限）甚至连 EVM 启动这笔交易的最低入场费都达不到。普通原生转账底线是 21,000，ERC-20 转账通常要 55,000～85,000，DEX 兑换或复杂多步调用往往需要 180,000～400,000。不要强行手动把 Gas Limit 改小，调回自动估算或加宽 30% 即可。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>本质原因</td><td>Gas Limit 低于「21,000 + Calldata 字节费（零字节 4 / 非零字节 16）」</td><td>节点直接拒收，未上链零扣费</td></tr><tr><td>常见误操作</td><td>用户想省手续费，把 Gas Limit 手动改成 21,000 去发合约交互</td><td>改小 Gas Limit 省不了钱，只会必失败</td></tr><tr><td>省钱的正确做法</td><td>调的是 Gas Price（单价），而不是强行砍 Gas Limit（油箱容量）</td><td>没用完的 Gas Limit 会自动原额退还</td></tr><tr><td>推荐安全值</td><td>普通转账 21,000；代币转账 90,000；DEX 兑换 300,000+</td><td>留足余量，未耗部分分文不扣</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填报错原文 / ABI Hex 本地解码与急诊修复台</h2>
+      <span class="tool-mode">纯浏览器离线解码 · Error/Panic</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>切勿再手动压低 Gas Limit，把钱包的 Gas 选项切回“默认自动估算”。</div></li><li><div>如果前端估算异常偏低，手动将 Gas Limit 调整为：普通转账 ≥21,000、代币转账 ≥90,000、DEX/质押 ≥300,000。</div></li><li><div>检查账户原生 Gas 币（gasDAI/ETH）余额是否足够支付调高后的最高预算。</div></li><li><div>重新提交，未用完的 Gas Limit 将由链自动退还给你。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果失败交易已经上链（Status 0x0），前往 ailgns.dev 中文区块浏览器核对原始 Input、Gas 消耗比例与事件日志，杜绝盲目重试白花 Gas。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器核查完整回执与日志 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/tenderly-revert/">返回 ER-03 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>如果我把 Gas Limit 设成 500,000，会真的扣我 500,000 的手续费吗？</summary><p>不会！如果交易实际只用了 65,000 Gas，你只按 65,000 付钱，剩下的 435,000 原封不动留在钱包（前提是交易本身不因死循环耗尽）。</p></details><details><summary>为什么同样是转币，给原生币转账 21,000 够了，转 LGNS 却报 intrinsic gas too low？</summary><p>因为转 ERC-20 代币本质上是向代币合约发送一段 68 字节的 Calldata 调用 transfer 函数，光携带数据本身就超过了 21,000。</p></details><details><summary>这个错和 out of gas 有什么区别？</summary><p>intrinsic gas too low 连进门门槛都没过，直接被节点拒收零扣费；out of gas 是已经上了链跑了一半油箱见底，会扣光你设的全部 Gas Limit。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-03 EVM 报错代码百科门户）</h2>
+        <p>继续排查本科室其余 20 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/tenderly-revert/">查看全部 20 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/gas-required-exceeds-allowance/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">gas required exceeds allowance</h3>
+            <code style="margin-top:4px">gas required exceeds allowance (N) / always failing transaction</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/okex-rpc-error-1/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">OKX RPC Error -1</h3>
+            <code style="margin-top:4px">RPC Error -1 / Failed to fetch / Network Error · 节点超时或链配置错配</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/json-rpc-error-32000/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">JSON-RPC -32000</h3>
+            <code style="margin-top:4px">code: -32000 · execution reverted / insufficient funds / underpriced</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/erc20-insufficient-balance/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">ERC20 代币余额不足</h3>
+            <code style="margin-top:4px">ERC20: transfer amount exceeds balance · Custom Error 0xe450d38c</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/etherscan-tx-doctor/"><strong>ER-02 卡单与 Nonce 急救门户</strong><span>对标 Etherscan (etherscan.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 与资金流分析门户</strong><span>对标 Phalcon / Blockscout (explorer.phalcon.xyz) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "tenderly-revert", "portal_code": "ER-03", "workbench": "revert", "slug": "intrinsic-gas-too-low", "short_title": "intrinsic gas too low", "level": "orange", "steps": ["切勿再手动压低 Gas Limit，把钱包的 Gas 选项切回“默认自动估算”。", "如果前端估算异常偏低，手动将 Gas Limit 调整为：普通转账 ≥21,000、代币转账 ≥90,000、DEX/质押 ≥300,000。", "检查账户原生 Gas 币（gasDAI/ETH）余额是否足够支付调高后的最高预算。", "重新提交，未用完的 Gas Limit 将由链自动退还给你。"], "preset": {"raw_error": "intrinsic gas too low: have 21000, want 24680", "hex_sample": "", "error_code": "intrinsic gas too low", "category": "gas", "hint": "黄金铁律：Gas Limit 像汽车油箱，装大一点没关系，用剩的油会自动退钱；装太小连车都打不着火。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev EVM 报错代码百科门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

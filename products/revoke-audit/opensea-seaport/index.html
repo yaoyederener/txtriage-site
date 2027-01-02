@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenSea Seaport 协议与 Conduit 通道授权清理指南 | ER-01 TxTriage 链上急诊室</title>
+<meta name="description" content="在 OpenSea 挂单卖 NFT 或用 WETH 出价时，实际获得你授权的往往不是 Seaport 主合约，而是 OpenSea Conduit 通道合约（0x1E0049783F008A0085193E00003D00cd54003c71）。若曾误签 Seaport 零元钓鱼单，或长期不再交易该系列 NFT，应">
+<link rel="canonical" href="https://txtriage.org/products/revoke-audit/opensea-seaport/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="OpenSea Seaport 协议与 Conduit 通道授权清理指南 | TxTriage">
+<meta property="og:description" content="在 OpenSea 挂单卖 NFT 或用 WETH 出价时，实际获得你授权的往往不是 Seaport 主合约，而是 OpenSea Conduit 通道合约（0x1E0049783F008A0085193E00003D00cd54003c71）。若曾误签 Seaport 零元钓鱼单，或长期不再交易该系列 NFT，应">
+<meta property="og:url" content="https://txtriage.org/products/revoke-audit/opensea-seaport/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="OpenSea Seaport 撤权 | TxTriage">
+<meta name="twitter:description" content="在 OpenSea 挂单卖 NFT 或用 WETH 出价时，实际获得你授权的往往不是 Seaport 主合约，而是 OpenSea Conduit 通道合约（0x1E0049783F008A0085193E00003D00cd54003c71）。若曾误签 Seaport 零元钓鱼单，或长期不再交易该系列 NFT，应">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/revoke-audit/opensea-seaport/#app",
+      "name": "OpenSea Seaport 撤权 | TxTriage ER-01",
+      "url": "https://txtriage.org/products/revoke-audit/opensea-seaport/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "在 OpenSea 挂单卖 NFT 或用 WETH 出价时，实际获得你授权的往往不是 Seaport 主合约，而是 OpenSea Conduit 通道合约（0x1E0049783F008A0085193E00003D00cd54003c71）。若曾误签 Seaport 零元钓鱼单，或长期不再交易该系列 NFT，应立即撤销对 Conduit 的 setApprovalForAll 及 WETH 授权。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/revoke-audit/opensea-seaport/#howto",
+      "name": "OpenSea Seaport 撤权 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "在 OpenSea 挂单卖 NFT 或用 WETH 出价时，实际获得你授权的往往不是 Seaport 主合约，而是 OpenSea Conduit 通道合约（0x1E0049783F008A0085193E00003D00cd54003c71）。若曾误签 Seaport 零元钓鱼单，或长期不再交易该系列 NFT，应立即撤销对 Conduit 的 setApprovalForAll 及 WETH 授权。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "核对钱包是否曾对 OpenSea Conduit 授权过 WETH、DAI 或高价值 ERC-721/1155 系列。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "若怀疑刚误签了伪装成“登录/领奖”的 Seaport 挂单签名，立刻执行撤权或转移对应 NFT。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "在下方选择对应代币/NFT 合约并输入你的地址，只读检查对 Conduit 的授权状态。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "前往 ailgns.dev 授权撤销中心（#/revoke）把不再使用的 Conduit 权限设为 0 / false。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "配合 ER-08/seaport-zero-order 学习识别 Seaport 零元钓鱼挂单报文结构。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/revoke-audit/opensea-seaport/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "我把 NFT 从钱包 A 转给钱包 B 再转回来，旧的 Seaport 挂单还会生效吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "会！只要该挂单还没过期且钱包 A 对 Conduit 的 setApprovalForAll 仍是 true，NFT 一转回钱包 A，套利机器人或黑客立刻就能按旧挂单低价扫走！"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "撤销 OpenSea Conduit 授权和在 OpenSea 点取消挂单有什么区别？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "点取消挂单只是作废那一张订单，而撤销 Conduit 授权是从源头收回合约动用你整套 NFT 和 WETH 的总钥匙。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何检查自己有没有不小心签出 Seaport 零元单？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "把签名 JSON 贴进 ER-08 钓鱼签名识别器，若看到 offer 是你的资产而 consideration 金额极小或接收人不是你自己，就是零元单陷阱。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/revoke-audit/opensea-seaport/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-01 高危授权撤销门户",
+          "item": "https://txtriage.org/products/revoke-audit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "OpenSea Seaport 撤权",
+          "item": "https://txtriage.org/products/revoke-audit/opensea-seaport/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="opensea-seaport" data-portal="revoke-audit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/revoke-audit/">ER-01 高危授权撤销门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">OpenSea Seaport 撤权</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-01 · 档案 #08 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Revoke.cash (revoke.cash)</span>
+    </div>
+    <h1>OpenSea Seaport 协议与 Conduit 通道授权清理指南</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Seaport 1.5/1.6 · OpenSea Conduit 0x1E0049783F008A0085193E00003D00cd54003c71</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#OpenSea</li><li>#Seaport</li><li>#Conduit</li><li>#NFT 授权</li><li>#WETH</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>在 OpenSea 挂单卖 NFT 或用 WETH 出价时，实际获得你授权的往往不是 Seaport 主合约，而是 OpenSea Conduit 通道合约（0x1E0049783F008A0085193E00003D00cd54003c71）。若曾误签 Seaport 零元钓鱼单，或长期不再交易该系列 NFT，应立即撤销对 Conduit 的 setApprovalForAll 及 WETH 授权。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>真实 Spender</td><td>OpenSea Conduit 合约（负责实际划转你的 NFT 与 WETH）</td><td>很多用户只查 Seaport 却漏查 Conduit</td></tr><tr><td>离线挂单陷阱</td><td>黑客诱导签一张 consideration=0 的 Seaport 离线卖单，直接借 Conduit 零元购</td><td>仅取消单笔挂单不够，撤掉 Conduit 更彻底</td></tr><tr><td>ERC-20 连带风险</td><td>曾出价（Make Offer）的钱包会对 Conduit 留有大量 WETH/DAI 授权</td><td>出价过期后授权仍在，需同步检查</td></tr><tr><td>止损顺序</td><td>怀疑误签零元挂单 → 先撤 Conduit 授权或转走 NFT → 再调用 incrementCounter</td><td>速度决定能否保住蓝筹 NFT</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填参数只读 Allowance 体检与撤销 Calldata 生成台</h2>
+      <span class="tool-mode">官方优先 RPC · 0 签名只读</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>核对钱包是否曾对 OpenSea Conduit 授权过 WETH、DAI 或高价值 ERC-721/1155 系列。</div></li><li><div>若怀疑刚误签了伪装成“登录/领奖”的 Seaport 挂单签名，立刻执行撤权或转移对应 NFT。</div></li><li><div>在下方选择对应代币/NFT 合约并输入你的地址，只读检查对 Conduit 的授权状态。</div></li><li><div>前往 ailgns.dev 授权撤销中心（#/revoke）把不再使用的 Conduit 权限设为 0 / false。</div></li><li><div>配合 ER-08/seaport-zero-order 学习识别 Seaport 零元钓鱼挂单报文结构。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果只读体检发现无限授权或陌生 Spender 残留额度，立即前往 ailgns.dev 授权撤销中心执行链上 approve(spender, 0) 或 setApprovalForAll(op, false) 归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 授权撤销中心一键归零 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/revoke-audit/">返回 ER-01 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>我把 NFT 从钱包 A 转给钱包 B 再转回来，旧的 Seaport 挂单还会生效吗？</summary><p>会！只要该挂单还没过期且钱包 A 对 Conduit 的 setApprovalForAll 仍是 true，NFT 一转回钱包 A，套利机器人或黑客立刻就能按旧挂单低价扫走！</p></details><details><summary>撤销 OpenSea Conduit 授权和在 OpenSea 点取消挂单有什么区别？</summary><p>点取消挂单只是作废那一张订单，而撤销 Conduit 授权是从源头收回合约动用你整套 NFT 和 WETH 的总钥匙。</p></details><details><summary>如何检查自己有没有不小心签出 Seaport 零元单？</summary><p>把签名 JSON 贴进 ER-08 钓鱼签名识别器，若看到 offer 是你的资产而 consideration 金额极小或接收人不是你自己，就是零元单陷阱。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-01 高危授权撤销门户）</h2>
+        <p>继续排查本科室其余 15 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/revoke-audit/">查看全部 15 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/revoke-audit/metamask-swap-router/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">MetaMask 闪兑授权清理</h3>
+            <code style="margin-top:4px">MetaMask Swap Router 0x881D40237659C251811CEC9c364ef91dC08D300C</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/revoke-audit/okx-dex-approve/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">OKX DEX 路由授权清理</h3>
+            <code style="margin-top:4px">OKX TokenApprove Proxy · 多链 DEX 聚合授权管理</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/anubis-lgns-approve/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Anubis LGNS 授权体检</h3>
+            <code style="margin-top:4px">LGNS (Anubis 6714) · 0x4D1D808a081FdAc440703b3765FC61f8028C06B8 · 9 decimals</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/revoke-audit/1inch-router-v5/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">1inch 旧路由授权清理</h3>
+            <code style="margin-top:4px">1inch Router v4/v5 (0x1111111254EEB254...) → 升级后旧版撤权</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名拆解门户</strong><span>对标 ScamSniffer (scamsniffer.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "revoke-audit", "portal_code": "ER-01", "workbench": "revoke", "slug": "opensea-seaport", "short_title": "OpenSea Seaport 撤权", "level": "orange", "steps": ["核对钱包是否曾对 OpenSea Conduit 授权过 WETH、DAI 或高价值 ERC-721/1155 系列。", "若怀疑刚误签了伪装成“登录/领奖”的 Seaport 挂单签名，立刻执行撤权或转移对应 NFT。", "在下方选择对应代币/NFT 合约并输入你的地址，只读检查对 Conduit 的授权状态。", "前往 ailgns.dev 授权撤销中心（#/revoke）把不再使用的 Conduit 权限设为 0 / false。", "配合 ER-08/seaport-zero-order 学习识别 Seaport 零元钓鱼挂单报文结构。"], "preset": {"chain": "1", "token": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", "token_symbol": "WETH", "decimals": 18, "spender": "0x1E0049783F008A0085193E00003D00cd54003c71", "spender_label": "OpenSea Conduit 通道合约", "revoke_type": "erc20", "demo_allowance": "limited"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 高危授权撤销门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

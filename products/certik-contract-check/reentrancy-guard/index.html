@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>重入攻击隐患（Reentrancy / 缺少 nonReentrant 锁与 CEI 违规）审计 | ER-05 TxTriage 链上急诊室</title>
+<meta name="description" content="重入漏洞（Reentrancy）是智能合约史上损失金额最惨重的经典漏洞之一：合约在扣除用户账面余额【之前】就通过 call{value:...} 或 ERC-777/ERC-721 回调把钱转了出去，攻击者合约在回调函数里反复再次调用 withdraw()，瞬间把整个资金池抽干。凡涉及提币、借贷与池子交互的合约必须">
+<link rel="canonical" href="https://txtriage.org/products/certik-contract-check/reentrancy-guard/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="重入攻击隐患（Reentrancy / 缺少 nonReentrant 锁与 CEI 违规）审计 | TxTriage">
+<meta property="og:description" content="重入漏洞（Reentrancy）是智能合约史上损失金额最惨重的经典漏洞之一：合约在扣除用户账面余额【之前】就通过 call{value:...} 或 ERC-777/ERC-721 回调把钱转了出去，攻击者合约在回调函数里反复再次调用 withdraw()，瞬间把整个资金池抽干。凡涉及提币、借贷与池子交互的合约必须">
+<meta property="og:url" content="https://txtriage.org/products/certik-contract-check/reentrancy-guard/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="重入漏洞与锁审计 | TxTriage">
+<meta name="twitter:description" content="重入漏洞（Reentrancy）是智能合约史上损失金额最惨重的经典漏洞之一：合约在扣除用户账面余额【之前】就通过 call{value:...} 或 ERC-777/ERC-721 回调把钱转了出去，攻击者合约在回调函数里反复再次调用 withdraw()，瞬间把整个资金池抽干。凡涉及提币、借贷与池子交互的合约必须">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/certik-contract-check/reentrancy-guard/#app",
+      "name": "重入漏洞与锁审计 | TxTriage ER-05",
+      "url": "https://txtriage.org/products/certik-contract-check/reentrancy-guard/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "重入漏洞（Reentrancy）是智能合约史上损失金额最惨重的经典漏洞之一：合约在扣除用户账面余额【之前】就通过 call{value:...} 或 ERC-777/ERC-721 回调把钱转了出去，攻击者合约在回调函数里反复再次调用 withdraw()，瞬间把整个资金池抽干。凡涉及提币、借贷与池子交互的合约必须严格遵循 CEI 模式并挂载 nonReentrant 锁。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/certik-contract-check/reentrancy-guard/#howto",
+      "name": "重入漏洞与锁审计 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "重入漏洞（Reentrancy）是智能合约史上损失金额最惨重的经典漏洞之一：合约在扣除用户账面余额【之前】就通过 call{value:...} 或 ERC-777/ERC-721 回调把钱转了出去，攻击者合约在回调函数里反复再次调用 withdraw()，瞬间把整个资金池抽干。凡涉及提币、借贷与池子交互的合约必须严格遵循 CEI 模式并挂载 nonReentrant 锁。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "检查目标协议是否公开完整第三方审计报告，且报告明确核对过重入与只读重入场景。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "在开源代码里检索 withdraw / claim / swap / borrow 等出金函数，确认全部挂载 nonReentrant 修饰符。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "核对出金逻辑是否严格先扣减内部账本余额，最后才发起外部 transfer/call。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "在下方 10 维合约打分器录入“审计与代码一致性”状态，生成综合安全分。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/certik-contract-check/reentrancy-guard/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "普通 ERC-20 代币转账也会触发重入攻击吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "标准老牌 ERC-20 没有接收回调，但 ERC-777、ERC-721（safeTransferFrom）、ERC-1155、带 Hook 的自定义代币以及原生币（ETH/gasDAI）转账都会触发接收方合约的回调函数，全部可能引发重入。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "加了 OpenZeppelin 的 nonReentrant 就绝对免疫所有重入吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以防住同合约内的单函数和跨函数重入，但如果是“只读重入”（另一个协议在回调瞬间去读本合约未更新的 view 价格函数），仍必须严格遵守先改状态后转账的 CEI 原则。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "普通投资者看不懂代码怎么避开重入爆雷协议？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "避开上线不到 30 天、无公开审计报告、盲目魔改借贷/挖矿逻辑的高息新协议，且不留多余授权（#/revoke）。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/certik-contract-check/reentrancy-guard/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-05 合约审计与权限门户",
+          "item": "https://txtriage.org/products/certik-contract-check/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "重入漏洞与锁审计",
+          "item": "https://txtriage.org/products/certik-contract-check/reentrancy-guard/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="reentrancy-guard" data-portal="certik-contract-check">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/certik-contract-check/">ER-05 合约审计与权限门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">重入漏洞与锁审计</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-05 · 档案 #08 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 CertiK Skynet (skynet.certik.com)</span>
+    </div>
+    <h1>重入攻击隐患（Reentrancy / 缺少 nonReentrant 锁与 CEI 违规）审计</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Missing ReentrancyGuard · 先外部转账后扣余额 (CEI Violation)</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#重入攻击</li><li>#Reentrancy</li><li>#nonReentrant</li><li>#CEI 模式</li><li>#DeFi 漏洞</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>重入漏洞（Reentrancy）是智能合约史上损失金额最惨重的经典漏洞之一：合约在扣除用户账面余额【之前】就通过 call{value:...} 或 ERC-777/ERC-721 回调把钱转了出去，攻击者合约在回调函数里反复再次调用 withdraw()，瞬间把整个资金池抽干。凡涉及提币、借贷与池子交互的合约必须严格遵循 CEI 模式并挂载 nonReentrant 锁。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>致命代码坏味</td><td>先 payable(msg.sender).call{value: bal}(&#x27;&#x27;) 再执行 balances[msg.sender] = 0</td><td>教科书级重入提款机</td></tr><tr><td>隐蔽跨函数/只读重入</td><td>函数 A 转账回调时，攻击者跳进函数 B 读取尚未更新的池子汇率或虚拟价格</td><td>需要全协议级互斥锁与 CEI 顺序</td></tr><tr><td>安全防护基线</td><td>1. Checks-Effects-Interactions（先校验、先改账、最后转钱）；2. OpenZeppelin ReentrancyGuard</td><td>双重保险缺一不可</td></tr><tr><td>用户防踩雷信号</td><td>未经知名安全机构审计的魔改 Fork 质押/借贷/新池子重入事故率极高</td><td>绝不把大额放进刚上线未审计新池</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填审计维度 10 项合约中心化权限打分与风控报告生成台</h2>
+      <span class="tool-mode">10 维权重评分 · A+~D 评级</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>检查目标协议是否公开完整第三方审计报告，且报告明确核对过重入与只读重入场景。</div></li><li><div>在开源代码里检索 withdraw / claim / swap / borrow 等出金函数，确认全部挂载 nonReentrant 修饰符。</div></li><li><div>核对出金逻辑是否严格先扣减内部账本余额，最后才发起外部 transfer/call。</div></li><li><div>在下方 10 维合约打分器录入“审计与代码一致性”状态，生成综合安全分。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>凡评估出单私钥 Owner、无时间锁可升级代理或高权限后门的协议，切勿保留长期无限授权；立即前往 ailgns.dev 授权撤销中心（#/revoke）清理冗余授权。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">对高中心化合约仅限额交互，前往 ailgns.dev 撤权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/certik-contract-check/">返回 ER-05 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>普通 ERC-20 代币转账也会触发重入攻击吗？</summary><p>标准老牌 ERC-20 没有接收回调，但 ERC-777、ERC-721（safeTransferFrom）、ERC-1155、带 Hook 的自定义代币以及原生币（ETH/gasDAI）转账都会触发接收方合约的回调函数，全部可能引发重入。</p></details><details><summary>加了 OpenZeppelin 的 nonReentrant 就绝对免疫所有重入吗？</summary><p>可以防住同合约内的单函数和跨函数重入，但如果是“只读重入”（另一个协议在回调瞬间去读本合约未更新的 view 价格函数），仍必须严格遵守先改状态后转账的 CEI 原则。</p></details><details><summary>普通投资者看不懂代码怎么避开重入爆雷协议？</summary><p>避开上线不到 30 天、无公开审计报告、盲目魔改借贷/挖矿逻辑的高息新协议，且不留多余授权（#/revoke）。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-05 合约审计与权限门户）</h2>
+        <p>继续排查本科室其余 10 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/certik-contract-check/">查看全部 10 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/certik-contract-check/flashloan-oracle-attack/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">闪电贷预言机操纵审计</h3>
+            <code style="margin-top:4px">getReserves() Spot Price Oracle · 单块闪电贷砸穿估值</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/certik-contract-check/unverified-bytecode/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">未开源黑盒合约审计</h3>
+            <code style="margin-top:4px">Contract Source Code Not Verified · 仅有 0x60806040... 机器码</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/certik-contract-check/owner-not-renounced/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Owner 未放弃权限审计</h3>
+            <code style="margin-top:4px">owner() != 0x0000...0000 · 单一私钥掌控管理员函数</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/certik-contract-check/multisig-threshold/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">多签门限安全审计</h3>
+            <code style="margin-top:4px">Safe Multisig · getThreshold() / getOwners() 门限与独立性核查</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/goplus-honeypot/"><strong>ER-04 代币安全体检门户</strong><span>对标 GoPlus Security (gopluslabs.io) · 共 14 份独立急诊档案</span></a></li><li><a href="/products/tokensniffer-rug/"><strong>ER-07 跑路红绿灯门户</strong><span>对标 TokenSniffer (tokensniffer.com) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "certik-contract-check", "portal_code": "ER-05", "workbench": "certik", "slug": "reentrancy-guard", "short_title": "重入漏洞与锁审计", "level": "red", "steps": ["检查目标协议是否公开完整第三方审计报告，且报告明确核对过重入与只读重入场景。", "在开源代码里检索 withdraw / claim / swap / borrow 等出金函数，确认全部挂载 nonReentrant 修饰符。", "核对出金逻辑是否严格先扣减内部账本余额，最后才发起外部 transfer/call。", "在下方 10 维合约打分器录入“审计与代码一致性”状态，生成综合安全分。"], "preset": {"project_name": "待审计 DeFi 池子（重入漏洞排查场景）", "focus_key": "audit", "defaults": {"open": "safe", "owner": "warn", "proxy": "safe", "blacklist": "safe", "mint": "safe", "tax": "safe", "pause": "safe", "multisig": "warn", "audit": "danger", "lp": "warn"}}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 合约审计与权限门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

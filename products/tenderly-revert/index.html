@@ -34,7 +34,11 @@
       "isAccessibleForFree": true,
       "dateModified": "2027-01-02",
       "description": "对标 Tenderly 的中文 EVM 报错诊断词典，支持 28+ 常见 DEX/ERC-20/Gas/Nonce/Solidity Panic 报错搜索与 0x08c379a0 Error(string) 本地 ABI 解码。",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
     },
     {
       "@type": "FAQPage",
@@ -44,45 +48,202 @@
         {
           "@type": "Question",
           "name": "报错只写了 execution reverted 没有任何后续文字怎么办？",
-          "acceptedAnswer": { "@type": "Answer", "text": "execution reverted 只代表合约条件未满足并回滚，不能单独定位病因。请展开钱包 Error Details 复制完整 data（如 0x08c379a0 开头十六进制）贴到本工具解码，或用交易哈希依次核对滑点、授权额度、代币余额与 Gas 上限。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "execution reverted 只代表合约条件未满足并回滚，不能单独定位病因。请展开钱包 Error Details 复制完整 data（如 0x08c379a0 开头十六进制）贴到本工具解码，或用交易哈希依次核对滑点、授权额度、代币余额与 Gas 上限。"
+          }
         },
         {
           "@type": "Question",
           "name": "INSUFFICIENT_OUTPUT_AMOUNT 和 TRANSFER_FROM_FAILED 有什么区别？",
-          "acceptedAnswer": { "@type": "Answer", "text": "INSUFFICIENT_OUTPUT_AMOUNT 是兑换到手量低于滑点保护下限（常见于价格波动或 gLGNS 2% 卖出税）；TRANSFER_FROM_FAILED 是合约无法从你钱包扣走代币（常见于授权额度不足、授权未确认或余额不足）。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "INSUFFICIENT_OUTPUT_AMOUNT 是兑换到手量低于滑点保护下限（常见于价格波动或 gLGNS 2% 卖出税）；TRANSFER_FROM_FAILED 是合约无法从你钱包扣走代币（常见于授权额度不足、授权未确认或余额不足）。"
+          }
         },
         {
           "@type": "Question",
           "name": "Solidity 报错 Panic(0x11) 或 Panic(0x12) 是什么意思？",
-          "acceptedAnswer": { "@type": "Answer", "text": "Panic 是 Solidity 0.8+ 的底层异常：0x11 表示算术溢出/下溢（如减法结果为负或精度越界），0x12 表示除零错误（如空池子储备量为 0），0x32 表示数组越界。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Panic 是 Solidity 0.8+ 的底层异常：0x11 表示算术溢出/下溢（如减法结果为负或精度越界），0x12 表示除零错误（如空池子储备量为 0），0x32 表示数组越界。"
+          }
         }
       ]
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
-        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
-        { "@type": "ListItem", "position": 3, "name": "ER-03 Revert 报错急诊词典", "item": "https://txtriage.org/products/tenderly-revert/" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全与排错工具",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-03 Revert 报错急诊词典",
+          "item": "https://txtriage.org/products/tenderly-revert/"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://txtriage.org/products/tenderly-revert/#entity-list",
+      "name": "ER-03 EVM 报错代码百科门户实体急诊档案库",
+      "numberOfItems": 20,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "execution reverted（无原因泛化回滚）根因排查与解码指南",
+          "url": "https://txtriage.org/products/tenderly-revert/execution-reverted/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "insufficient funds for gas * price + value（原生 Gas 币不足）急诊修复",
+          "url": "https://txtriage.org/products/tenderly-revert/insufficient-funds-for-gas/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "nonce too low（交易序号已被使用）病因解析与安全恢复",
+          "url": "https://txtriage.org/products/tenderly-revert/nonce-too-low/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "replacement transaction underpriced（替换交易出价过低）修复处方",
+          "url": "https://txtriage.org/products/tenderly-revert/replacement-transaction-underpriced/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "INSUFFICIENT_OUTPUT_AMOUNT（滑点不足 / 2% 卖出税拦截）急诊指南",
+          "url": "https://txtriage.org/products/tenderly-revert/insufficient-output-amount/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "TransferHelper: TRANSFER_FROM_FAILED（代扣失败：授权/余额/黑名单）排错",
+          "url": "https://txtriage.org/products/tenderly-revert/transfer-from-failed/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "ERC20InsufficientAllowance / insufficient allowance（授权额度不足）修复",
+          "url": "https://txtriage.org/products/tenderly-revert/erc20-insufficient-allowance/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "ERC20InsufficientBalance / transfer amount exceeds balance（代币余额不足）排错",
+          "url": "https://txtriage.org/products/tenderly-revert/erc20-insufficient-balance/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "intrinsic gas too low（基础 Gas Limit 低于 EVM 硬底线）急救指南",
+          "url": "https://txtriage.org/products/tenderly-revert/intrinsic-gas-too-low/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "gas required exceeds allowance（预估燃料超限或模拟必回滚）排错",
+          "url": "https://txtriage.org/products/tenderly-revert/gas-required-exceeds-allowance/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "name": "OKX / 钱包自定义节点提示 RPC Error -1 / Internal Error 急救",
+          "url": "https://txtriage.org/products/tenderly-revert/okex-rpc-error-1/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "name": "JSON-RPC Error -32000（节点执行与交易池拒绝总错误码）解析",
+          "url": "https://txtriage.org/products/tenderly-revert/json-rpc-error-32000/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 13,
+          "name": "Internal JSON-RPC Error -32603（MetaMask/钱包内部包装错误）急救",
+          "url": "https://txtriage.org/products/tenderly-revert/json-rpc-error-32603/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 14,
+          "name": "Out of Gas（执行中途燃料耗尽回滚）原因分析与修复",
+          "url": "https://txtriage.org/products/tenderly-revert/out-of-gas/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 15,
+          "name": "UniswapV2Router: EXPIRED（交易截止时间已过期）排错指南",
+          "url": "https://txtriage.org/products/tenderly-revert/deadline-expired/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 16,
+          "name": "UniswapV2: K（恒定乘积不变量校验失败 / 含税币路由不匹配）急救",
+          "url": "https://txtriage.org/products/tenderly-revert/k-invariant-failed/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 17,
+          "name": "max fee per gas less than block base fee（EIP-1559 最高气价低于底价）修复",
+          "url": "https://txtriage.org/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 18,
+          "name": "already known（完全相同的交易已在内存池中）解释与处理",
+          "url": "https://txtriage.org/products/tenderly-revert/already-known/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 19,
+          "name": "invalid opcode（0xfe 无效操作码 / 断言崩溃 / Panic 异常）诊断",
+          "url": "https://txtriage.org/products/tenderly-revert/invalid-opcode/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 20,
+          "name": "Ownable: caller is not the owner（无管理员权限 / 调错受限函数）诊断",
+          "url": "https://txtriage.org/products/tenderly-revert/caller-is-not-owner/"
+        }
       ]
     }
   ]
 }
 </script>
 <script type="module" src="/products/tools.js"></script>
+<script type="module" src="/portal-search.js"></script>
 </head>
 <body>
 <a class="skip" href="#tool-main">跳到报错诊断台</a>
 
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
     <nav class="site-nav" aria-label="主导航">
       <a href="/">首页分诊</a>
-      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
       <a href="/#rpc">连接体检</a>
-      <a href="/#cases">常见病例</a>
-      <a href="/#faq">问答</a>
+      <a href="/glossary/">安全术语</a>
     </nav>
   </div>
 </header>
@@ -154,6 +315,295 @@
       </div>
     </div>
   </section>
+
+  <!-- PORTAL_ARCHIVE_START -->
+  <section id="portal-archives" class="section" data-archive-filter aria-labelledby="pa-title">
+    <div class="section-head">
+      <div>
+        <span class="prod-kicker" data-level="orange">ER-03 独立急诊档案库 · 共 20 页</span>
+        <h2 id="pa-title" style="margin-top:10px">EVM 报错代码百科门户：全部 20 个深度实体急诊专页</h2>
+        <p>每个独立专页均内置对应场景的症状诊断表、预填参数交互急诊器、可执行处方、专属 FAQ 与主站安全执行入口。</p>
+      </div>
+      <a class="btn btn-secondary" href="/directory/#tenderly-revert">全站档案总库 →</a>
+    </div>
+    <div class="portal-search-row" style="margin-bottom:12px">
+      <label class="skip" for="af-input">在本科室档案中筛选</label>
+      <input id="af-input" data-af-input type="search" placeholder="在 20 份本科室档案中筛选关键词、报错码或合约…">
+      <label class="skip" for="af-level">按风险等级筛选</label>
+      <select id="af-level" data-af-level>
+        <option value="all">全部风险等级</option>
+        <option value="red">红警 · 立即止损</option>
+        <option value="orange">橙警 · 需要处理</option>
+        <option value="yellow">黄标 · 排错/观察</option>
+        <option value="green">绿标 · 安全/基准</option>
+      </select>
+    </div>
+    <p class="status" data-af-status role="status" aria-live="polite" style="margin-top:0">当前显示 20 / 20 份本科室独立急诊档案</p>
+    <ul class="archive-grid">
+      <li class="archive-item" data-af-item data-af-level="orange" data-af-hay="execution reverted（无原因泛化回滚）根因排查与解码指南 execution reverted execution reverted (no reason string) · Status 0x0 execution reverted 合约回滚 Status 0x0 EVM RocketSwap execution reverted 是 EVM 最常见的总括报错，只代表合约内部的 require/revert 条件没有满足、本次状态修改已全部回滚（代币没丢，已用 Gas 不退）。单看这四个字无法定位具体病因，必须展开钱包 Error Details 提取 0x08c379a0 或 4 字节自定义错误 Hex，并依次核查滑点、授权、余额、税率与 Gas 上限。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/execution-reverted/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#01</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">execution reverted</h3>
+            <code style="margin-top:6px">execution reverted (no reason string) · Status 0x0</code>
+            <p style="margin-top:8px">execution reverted 是 EVM 最常见的总括报错，只代表合约内部的 require/revert 条件没有满足、本次状态修改已全部回滚（代…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="insufficient funds for gas * price + value（原生 Gas 币不足）急诊修复 insufficient funds for gas insufficient funds for gas * price + value · 原生 Gas 余额不足 insufficient funds gasDAI Gas 不足 原生代币 Anubis 6714 insufficient funds for gas * price + value 表示钱包里的【原生 Gas 代币】余额小于「本次预计最高手续费 + 转出的原生币数量」。在 Anubis 链（6714）上原生 Gas 代币是 DAI（gasDAI），在 Polygon 是 POL，在 ETH 是 ETH。钱包里只有 LGNS、AiLGNS 或 ERC-20 代币无法直接付 Gas。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/insufficient-funds-for-gas/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#02</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">insufficient funds for gas</h3>
+            <code style="margin-top:6px">insufficient funds for gas * price + value · 原生 Gas 余额不足</code>
+            <p style="margin-top:8px">insufficient funds for gas * price + value 表示钱包里的【原生 Gas 代币】余额小于「本次预计最高手续费 + 转…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="nonce too low（交易序号已被使用）病因解析与安全恢复 nonce too low nonce too low: next nonce N, tx nonce M nonce too low 交易序号 已确认 多设备冲突 重置缓存 nonce too low 说明你提交的交易序号 M 已经小于链上最新已确认序号 N，也就是这个序号早就用过了。常见于原交易其实已经打包成功、被另一台设备抢先发走，或钱包本地 Nonce 缓存落后。先查区块浏览器确认原交易是不是已经成功，绝不要盲目重发双倍转出！">
+        <a class="archive-card" data-level="yellow" href="/products/tenderly-revert/nonce-too-low/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#03</span>
+              <span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span>
+            </div>
+            <h3 style="margin-top:10px">nonce too low</h3>
+            <code style="margin-top:6px">nonce too low: next nonce N, tx nonce M</code>
+            <p style="margin-top:8px">nonce too low 说明你提交的交易序号 M 已经小于链上最新已确认序号 N，也就是这个序号早就用过了。常见于原交易其实已经打包成功、被另一台设备抢…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="replacement transaction underpriced（替换交易出价过低）修复处方 replacement underpriced replacement transaction underpriced · 同 Nonce 加价不足 10% replacement underpriced 替换交易 加速失败 10% 门槛 Nonce replacement transaction underpriced 表示内存池里已经存在一笔和你当前提交交易【相同 Nonce】的未确认交易，而你这笔新交易的 Gas Price 涨幅没有达到节点的最低替换门槛（通常要求 &gt;= 原交易的 +10%～+15%，EIP-1559 须同时抬高 MaxFee 与 PriorityFee）。调高 30% 即可一次顶替。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/replacement-transaction-underpriced/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#04</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">replacement underpriced</h3>
+            <code style="margin-top:6px">replacement transaction underpriced · 同 Nonce 加价不足 10%</code>
+            <p style="margin-top:8px">replacement transaction underpriced 表示内存池里已经存在一笔和你当前提交交易【相同 Nonce】的未确认交易，而你这笔新…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="INSUFFICIENT_OUTPUT_AMOUNT（滑点不足 / 2% 卖出税拦截）急诊指南 INSUFFICIENT_OUTPUT_AMOUNT UniswapV2Router / RocketSwapRouter: INSUFFICIENT_OUTPUT_AMOUNT INSUFFICIENT_OUTPUT_AMOUNT 滑点 RocketSwap gLGNS 2% 税 DEX INSUFFICIENT_OUTPUT_AMOUNT 是 Uniswap V2 / RocketSwap 路由的滑点保护机制触发：实际能兑换到手的代币数量低于你的最低接收量（amountOutMin）。高发原因有三：一是币价瞬时波动；二是单笔卖量相对池子太大；三是代币本身带转账/卖出税（例如 Anubis gLGNS 有 2% DEX 卖出税，滑点必须高于 2.5%~3.5%）。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/insufficient-output-amount/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#05</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">INSUFFICIENT_OUTPUT_AMOUNT</h3>
+            <code style="margin-top:6px">UniswapV2Router / RocketSwapRouter: INSUFFICIENT_OUTPUT_AMOUNT</code>
+            <p style="margin-top:8px">INSUFFICIENT_OUTPUT_AMOUNT 是 Uniswap V2 / RocketSwap 路由的滑点保护机制触发：实际能兑换到手的代币数量低…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="TransferHelper: TRANSFER_FROM_FAILED（代扣失败：授权/余额/黑名单）排错 TRANSFER_FROM_FAILED TransferHelper: TRANSFER_FROM_FAILED · 合约 transferFrom 返回 false TRANSFER_FROM_FAILED TransferHelper 授权不足 余额不足 蜜罐 TRANSFER_FROM_FAILED 表示路由或业务合约试图调用代币合约的 transferFrom 从你的钱包划扣代币时失败了。90% 是因为你尚未授权（或授权额度低于本次交易额、授权交易还没确认），其次是钱包实际余额小于输入值，最后是代币合约触发了限售/黑名单/暂停转账机制。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/transfer-from-failed/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#06</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">TRANSFER_FROM_FAILED</h3>
+            <code style="margin-top:6px">TransferHelper: TRANSFER_FROM_FAILED · 合约 transferFrom 返回 false</code>
+            <p style="margin-top:8px">TRANSFER_FROM_FAILED 表示路由或业务合约试图调用代币合约的 transferFrom 从你的钱包划扣代币时失败了。90% 是因为你尚未授…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="ERC20InsufficientAllowance / insufficient allowance（授权额度不足）修复 ERC20 授权额度不足 ERC20: insufficient allowance · Custom Error 0xfb8f41b2 ERC20InsufficientAllowance 0xfb8f41b2 allowance OpenZeppelin v5 授权不足 ERC20InsufficientAllowance（OpenZeppelin v5 自定义错误码 0xfb8f41b2，或 v4 字符串 ERC20: insufficient allowance）明确指出：目标合约尝试动用你的代币数量，超过了你当前授予它的 allowance 额度。只需先向该 Spender 发起一笔足够本次使用的 Approve 并等待上链确认即可。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/erc20-insufficient-allowance/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#07</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">ERC20 授权额度不足</h3>
+            <code style="margin-top:6px">ERC20: insufficient allowance · Custom Error 0xfb8f41b2</code>
+            <p style="margin-top:8px">ERC20InsufficientAllowance（OpenZeppelin v5 自定义错误码 0xfb8f41b2，或 v4 字符串 ERC20: i…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="ERC20InsufficientBalance / transfer amount exceeds balance（代币余额不足）排错 ERC20 代币余额不足 ERC20: transfer amount exceeds balance · Custom Error 0xe450d38c ERC20InsufficientBalance 0xe450d38c 余额不足 精度错误 9位精度 ERC20InsufficientBalance（错误码 0xe450d38c，或旧版 ERC20: transfer amount exceeds balance）表示要转出的代币数量超出了该地址在链上的实际代币余额。除了真的余额不够，最隐蔽的坑是“钱包把 9 位精度代币（如 LGNS）显示错了”或“点击 Max 后小数位进位超过实际值”。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/erc20-insufficient-balance/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#08</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">ERC20 代币余额不足</h3>
+            <code style="margin-top:6px">ERC20: transfer amount exceeds balance · Custom Error 0xe450d38c</code>
+            <p style="margin-top:8px">ERC20InsufficientBalance（错误码 0xe450d38c，或旧版 ERC20: transfer amount exceeds bal…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="intrinsic gas too low（基础 Gas Limit 低于 EVM 硬底线）急救指南 intrinsic gas too low intrinsic gas too low · gasLimit &lt; 21000 + calldata 字节成本 intrinsic gas too low Gas Limit 21000 基础燃料 合约调用 intrinsic gas too low 说明你设置的 Gas Limit（燃料上限）甚至连 EVM 启动这笔交易的最低入场费都达不到。普通原生转账底线是 21,000，ERC-20 转账通常要 55,000～85,000，DEX 兑换或复杂多步调用往往需要 180,000～400,000。不要强行手动把 Gas Limit 改小，调回自动估算或加宽 30% 即可。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/intrinsic-gas-too-low/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#09</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">intrinsic gas too low</h3>
+            <code style="margin-top:6px">intrinsic gas too low · gasLimit &lt; 21000 + calldata 字节成本</code>
+            <p style="margin-top:8px">intrinsic gas too low 说明你设置的 Gas Limit（燃料上限）甚至连 EVM 启动这笔交易的最低入场费都达不到。普通原生转账底线是…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="gas required exceeds allowance（预估燃料超限或模拟必回滚）排错 gas required exceeds allowance gas required exceeds allowance (N) / always failing transaction gas required exceeds allowance estimateGas 预演失败 合约回滚 Gas gas required exceeds allowance 看似在抱怨“Gas 不够”，但实战中 80% 其实是因为 eth_estimateGas 预演模拟时交易必然触发合约回滚（如授权不足、余额不足、卖不出去），节点不断试探提高 Gas 直到撞上钱包余额或区块上限！剩下 20% 才是真的原生 Gas 币太少。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/gas-required-exceeds-allowance/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#10</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">gas required exceeds allowance</h3>
+            <code style="margin-top:6px">gas required exceeds allowance (N) / always failing transaction</code>
+            <p style="margin-top:8px">gas required exceeds allowance 看似在抱怨“Gas 不够”，但实战中 80% 其实是因为 eth_estimateGas 预演…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="OKX / 钱包自定义节点提示 RPC Error -1 / Internal Error 急救 OKX RPC Error -1 RPC Error -1 / Failed to fetch / Network Error · 节点超时或链配置错配 OKX RPC Error -1 节点报错 连接超时 Anubis RPC 在 OKX Web3、TP 或小狐狸里遇到“RPC Error -1”“节点异常”“Failed to fetch”，几乎都是当前钱包配置的 RPC 节点超时、被本地网络/代理拦截、CORS 拒绝或节点限流所致。按 Anubis 官方优先顺位（rpc.anubispace.org → rpc4 → rpc2 → rpc3，末位兜底 rpc.ailgns.dev）更换节点即可立解。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/okex-rpc-error-1/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#11</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">OKX RPC Error -1</h3>
+            <code style="margin-top:6px">RPC Error -1 / Failed to fetch / Network Error · 节点超时或链配置错配</code>
+            <p style="margin-top:8px">在 OKX Web3、TP 或小狐狸里遇到“RPC Error -1”“节点异常”“Failed to fetch”，几乎都是当前钱包配置的 RPC 节点超…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="JSON-RPC Error -32000（节点执行与交易池拒绝总错误码）解析 JSON-RPC -32000 code: -32000 · execution reverted / insufficient funds / underpriced JSON-RPC -32000 -32000 Geth 错误码 节点拒绝 排查 JSON-RPC 错误码 -32000 是以太坊及所有 EVM 兼容链（Geth/Erigon 等）的通用服务器业务错误码，后面紧跟的 message 才是真正病因：可能是 execution reverted、insufficient funds for gas、replacement transaction underpriced、nonce too low 或 already known。把整句 message 贴入下方即可精准分诊。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/json-rpc-error-32000/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#12</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">JSON-RPC -32000</h3>
+            <code style="margin-top:6px">code: -32000 · execution reverted / insufficient funds / underpriced</code>
+            <p style="margin-top:8px">JSON-RPC 错误码 -32000 是以太坊及所有 EVM 兼容链（Geth/Erigon 等）的通用服务器业务错误码，后面紧跟的 message 才是…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="Internal JSON-RPC Error -32603（MetaMask/钱包内部包装错误）急救 JSON-RPC -32603 code: -32603 · Internal JSON-RPC error (Wallet / RPC Layer) JSON-RPC -32603 -32603 Internal JSON-RPC error MetaMask 钱包故障 MetaMask 与各大插件钱包弹出 Internal JSON-RPC error (-32603) 时，往往把底层的真正错误包在了内层 data 字段里。四大常见原因：1. 底层合约回滚（滑点/授权/Gas 不足）；2. 钱包连接了错误网络或失效 RPC；3. 多钱包插件抢占 window.ethereum 冲突；4. 本地浏览器缓存过旧。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/json-rpc-error-32603/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#13</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">JSON-RPC -32603</h3>
+            <code style="margin-top:6px">code: -32603 · Internal JSON-RPC error (Wallet / RPC Layer)</code>
+            <p style="margin-top:8px">MetaMask 与各大插件钱包弹出 Internal JSON-RPC error (-32603) 时，往往把底层的真正错误包在了内层 data 字段里…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="Out of Gas（执行中途燃料耗尽回滚）原因分析与修复 Out of Gas 燃料耗尽 Out of Gas · Gas Used == 100% Gas Limit · Status 0x0 Out of Gas 燃料耗尽 Gas Limit Status 0x0 回滚 Out of Gas 表示交易已经上链开始执行，但还没跑到最后一行代码就把你设定的 Gas Limit 全部耗光（区块浏览器显示 Gas Used = 100%）。状态修改全部回滚（代币没丢），但已设定的全部 Gas Limit 已被矿工扣光。重发前先排查：是 Gas Limit 设低了，还是合约触发了 assert/死循环？">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/out-of-gas/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#14</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">Out of Gas 燃料耗尽</h3>
+            <code style="margin-top:6px">Out of Gas · Gas Used == 100% Gas Limit · Status 0x0</code>
+            <p style="margin-top:8px">Out of Gas 表示交易已经上链开始执行，但还没跑到最后一行代码就把你设定的 Gas Limit 全部耗光（区块浏览器显示 Gas Used = 10…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="UniswapV2Router: EXPIRED（交易截止时间已过期）排错指南 DEADLINE / EXPIRED 过期 UniswapV2Router / RocketSwapRouter: EXPIRED · block.timestamp &gt; deadline EXPIRED deadline 交易过期 RocketSwap 滑点保护 EXPIRED（交易截止时间过期）是 DEX 路由保护用户的安全机制：当你提交兑换时前端自动写入了过期时间戳（通常 10–20 分钟），如果交易因为低 Gas 卡在内存池太久，或你打开确认弹窗半天没点、手机系统时间偏差太大，上链时区块时间已超过 deadline，合约就会主动回滚避免按过期旧价成交。">
+        <a class="archive-card" data-level="yellow" href="/products/tenderly-revert/deadline-expired/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#15</span>
+              <span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span>
+            </div>
+            <h3 style="margin-top:10px">DEADLINE / EXPIRED 过期</h3>
+            <code style="margin-top:6px">UniswapV2Router / RocketSwapRouter: EXPIRED · block.timestamp &gt; deadline</code>
+            <p style="margin-top:8px">EXPIRED（交易截止时间过期）是 DEX 路由保护用户的安全机制：当你提交兑换时前端自动写入了过期时间戳（通常 10–20 分钟），如果交易因为低 Ga…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="UniswapV2: K（恒定乘积不变量校验失败 / 含税币路由不匹配）急救 UniswapV2: K 不变量失败 execution reverted: UniswapV2: K · x * y &gt;= k 校验不通过 UniswapV2: K 恒定乘积 含税代币 FeeOnTransfer DEX 报错 UniswapV2: K 表示流动性池合约在兑换收尾时校验恒定乘积公式 x * y &gt;= k 失败。最常见原因是在卖出带转账税/燃烧机制的代币（Fee-On-Transfer Token）时，前端错调了普通 swapExactTokensForTokens 而非支持税费的 swapExactTokensForTokensSupportingFeeOnTransferTokens！">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/k-invariant-failed/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#16</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">UniswapV2: K 不变量失败</h3>
+            <code style="margin-top:6px">execution reverted: UniswapV2: K · x * y &gt;= k 校验不通过</code>
+            <p style="margin-top:8px">UniswapV2: K 表示流动性池合约在兑换收尾时校验恒定乘积公式 x * y &gt;= k 失败。最常见原因是在卖出带转账税/燃烧机制的代币（Fee-On…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="max fee per gas less than block base fee（EIP-1559 最高气价低于底价）修复 maxFee 低于 BaseFee max fee per gas less than block base fee: address ..., maxFeePerGas: X baseFee: Y EIP-1559 maxFeePerGas baseFee Gas 飙升 卡单 max fee per gas less than block base fee 发生在 EIP-1559 网络（ETH、Polygon、Arbitrum、Base 等）的 BaseFee 突然飙升时：你设定的最高愿付气价 X 已经低于当前最新区块的基础燃烧费 Y，矿工依法不能打包。将 Max Fee 调至当前 BaseFee 的 1.5~2 倍即可立即恢复打包。">
+        <a class="archive-card" data-level="orange" href="/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#17</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">maxFee 低于 BaseFee</h3>
+            <code style="margin-top:6px">max fee per gas less than block base fee: address ..., maxFeePerGas: X baseFee: Y</code>
+            <p style="margin-top:8px">max fee per gas less than block base fee 发生在 EIP-1559 网络（ETH、Polygon、Arbitrum、…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="already known（完全相同的交易已在内存池中）解释与处理 already known 已在池中 already known · 节点内存池已有同哈希 Pending 交易 already known 重复广播 内存池 Pending 去重 already known 是一个好消息性质的保护提示：说明你刚才提交的这笔交易（一模一样的 Nonce、参数与 Gas）早就在节点内存池里排队了！你不需要再点提交，耐心等待几秒入块即可；如果等太久想加速，必须把 Gas 提高至少 10%～30% 才会变成一笔新的替换交易。">
+        <a class="archive-card" data-level="yellow" href="/products/tenderly-revert/already-known/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#18</span>
+              <span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span>
+            </div>
+            <h3 style="margin-top:10px">already known 已在池中</h3>
+            <code style="margin-top:6px">already known · 节点内存池已有同哈希 Pending 交易</code>
+            <p style="margin-top:8px">already known 是一个好消息性质的保护提示：说明你刚才提交的这笔交易（一模一样的 Nonce、参数与 Gas）早就在节点内存池里排队了！你不需要…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="invalid opcode（0xfe 无效操作码 / 断言崩溃 / Panic 异常）诊断 invalid opcode 崩溃 invalid opcode (0xfe) · Solidity assert 失败 / 算术溢出 / 字节码损坏 invalid opcode 0xfe assert Panic 合约缺陷 invalid opcode 表示 EVM 在执行合约时撞上了 0xfe 非法指令或严重断言失败（旧版 Solidity 的 assert() 会触发 0xfe 并吃光全部 Gas；新版 Solidity 0.8+ 改为返回 0x4e487b71 Panic 码）。常见于除零（空流动性池）、数组越界、算术溢出或合约本身存在代码缺陷/未初始化代理。">
+        <a class="archive-card" data-level="red" href="/products/tenderly-revert/invalid-opcode/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#19</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">invalid opcode 崩溃</h3>
+            <code style="margin-top:6px">invalid opcode (0xfe) · Solidity assert 失败 / 算术溢出 / 字节码损坏</code>
+            <p style="margin-top:8px">invalid opcode 表示 EVM 在执行合约时撞上了 0xfe 非法指令或严重断言失败（旧版 Solidity 的 assert() 会触发 0x…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="Ownable: caller is not the owner（无管理员权限 / 调错受限函数）诊断 caller is not the owner Ownable: caller is not the owner · 0x118cdaa7 OwnableUnauthorizedAccount Ownable not the owner 0x118cdaa7 权限不足 管理员函数 Ownable: caller is not the owner（或 OpenZeppelin v5 错误码 0x118cdaa7）表示你调用的函数带有 onlyOwner 修饰符，只有合约管理员地址才能执行！普通用户遇到它通常有三种原因：1. 在区块浏览器“写合约”里点错了管理员函数；2. 切换错了钱包地址；3. 陌生项目把正常提币/卖出函数恶意改成了仅限 Owner 调用（硬核貔貅）。">
+        <a class="archive-card" data-level="red" href="/products/tenderly-revert/caller-is-not-owner/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#20</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">caller is not the owner</h3>
+            <code style="margin-top:6px">Ownable: caller is not the owner · 0x118cdaa7 OwnableUnauthorizedAccount</code>
+            <p style="margin-top:8px">Ownable: caller is not the owner（或 OpenZeppelin v5 错误码 0x118cdaa7）表示你调用的函数带有 o…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <!-- PORTAL_ARCHIVE_END -->
 
   <section class="rx-banner" aria-labelledby="rev-rx-title">
     <h2 id="rev-rx-title">处方：结合链上浏览器核对真实回执与事件日志</h2>

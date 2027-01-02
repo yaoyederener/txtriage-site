@@ -34,7 +34,11 @@
       "isAccessibleForFree": true,
       "dateModified": "2027-01-02",
       "description": "对标 Revoke.cash 的只读 ERC-20 授权额度体检工具，支持 Anubis (6714)、Polygon、Ethereum、BSC，通过官方优先 RPC 检测 allowance 无限授权风险并输出标准撤销处方。",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
     },
     {
       "@type": "FAQPage",
@@ -44,45 +48,172 @@
         {
           "@type": "Question",
           "name": "为什么断开 DApp 连接后，代币还是可能被转走？",
-          "acceptedAnswer": { "@type": "Answer", "text": "在钱包里点击“断开连接”只是切断网页读取地址的权限，链上已经写进合约的 allowance 授权额度依然有效。只有发送一笔 approve(spender, 0) 上链交易把额度归零，才能真正撤销代扣权限。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在钱包里点击“断开连接”只是切断网页读取地址的权限，链上已经写进合约的 allowance 授权额度依然有效。只有发送一笔 approve(spender, 0) 上链交易把额度归零，才能真正撤销代扣权限。"
+          }
         },
         {
           "@type": "Question",
           "name": "什么是无限授权（Unlimited Approval），风险有多大？",
-          "acceptedAnswer": { "@type": "Answer", "text": "无限授权指把 allowance 设为 2^256 - 1（或极大值）。一旦被授权的 Spender 合约是钓鱼合约，或未来出现漏洞被黑客接管，攻击者可以把你钱包内当前及未来转入的该代币全部转走，无需你再次确认。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "无限授权指把 allowance 设为 2^256 - 1（或极大值）。一旦被授权的 Spender 合约是钓鱼合约，或未来出现漏洞被黑客接管，攻击者可以把你钱包内当前及未来转入的该代币全部转走，无需你再次确认。"
+          }
         },
         {
           "@type": "Question",
           "name": "在 Anubis 链撤销授权需要消耗什么代币？",
-          "acceptedAnswer": { "@type": "Answer", "text": "撤销授权是一笔标准的链上状态写入交易，需要消耗 Anubis 原生 Gas 代币 gasDAI（DAI）。每条链的授权相互独立，Anubis 与 Polygon 必须分别检查和撤销。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "撤销授权是一笔标准的链上状态写入交易，需要消耗 Anubis 原生 Gas 代币 gasDAI（DAI）。每条链的授权相互独立，Anubis 与 Polygon 必须分别检查和撤销。"
+          }
         }
       ]
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
-        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
-        { "@type": "ListItem", "position": 3, "name": "ER-01 多链高危授权体检", "item": "https://txtriage.org/products/revoke-audit/" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全与排错工具",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-01 多链高危授权体检",
+          "item": "https://txtriage.org/products/revoke-audit/"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://txtriage.org/products/revoke-audit/#entity-list",
+      "name": "ER-01 高危授权撤销门户实体急诊档案库",
+      "numberOfItems": 15,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ERC-20 无限额授权（Unlimited Approval / MAX_UINT256）风险体检与撤销",
+          "url": "https://txtriage.org/products/revoke-audit/unlimited-erc20/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Uniswap Permit2 批量/永久授权撤销与 Lockdown 急救指南",
+          "url": "https://txtriage.org/products/revoke-audit/permit2-revoke/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "NFT 全系列授权 setApprovalForAll 撤销与防盗急诊",
+          "url": "https://txtriage.org/products/revoke-audit/setapprovalforall-nft/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Butter / 跨链桥漏洞历史授权紧急排查与撤销",
+          "url": "https://txtriage.org/products/revoke-audit/butter-bridge-vuln/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Relay / 托管池 Depository 合约大额授权告警与清理",
+          "url": "https://txtriage.org/products/revoke-audit/relay-depository-alert/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "Uniswap Universal Router 历史版本授权体检与撤权",
+          "url": "https://txtriage.org/products/revoke-audit/uniswap-universal-router/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "1inch Aggregation Router v5 / v4 旧版聚合路由授权清理",
+          "url": "https://txtriage.org/products/revoke-audit/1inch-router-v5/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "OpenSea Seaport 协议与 Conduit 通道授权清理指南",
+          "url": "https://txtriage.org/products/revoke-audit/opensea-seaport/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "MetaMask Swap Router 内置闪兑无限授权核查与清理",
+          "url": "https://txtriage.org/products/revoke-audit/metamask-swap-router/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "OKX DEX 聚合路由（TokenApprove）高额授权体检与清理",
+          "url": "https://txtriage.org/products/revoke-audit/okx-dex-approve/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "name": "Anubis 链 LGNS（9 位精度）授权额度体检与安全撤销",
+          "url": "https://txtriage.org/products/revoke-audit/anubis-lgns-approve/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "name": "Anubis 链 AiLGNS（18 位精度）合约授权排查与一键归零",
+          "url": "https://txtriage.org/products/revoke-audit/anubis-ailgns-approve/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 13,
+          "name": "Anubis 链 ERC-20 DAI 与原生 gasDAI 授权风险区分与撤销",
+          "url": "https://txtriage.org/products/revoke-audit/anubis-dai-approve/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 14,
+          "name": "钓鱼 Drainer 恶意授权紧急止血与反抢跑撤权指南",
+          "url": "https://txtriage.org/products/revoke-audit/malicious-drainer-approve/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 15,
+          "name": "僵尸项目与过期 DApp 历史残留授权季度大扫除方案",
+          "url": "https://txtriage.org/products/revoke-audit/expired-dapp-cleanup/"
+        }
       ]
     }
   ]
 }
 </script>
 <script type="module" src="/products/tools.js"></script>
+<script type="module" src="/portal-search.js"></script>
 </head>
 <body>
 <a class="skip" href="#tool-main">跳到授权体检台</a>
 
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
     <nav class="site-nav" aria-label="主导航">
       <a href="/">首页分诊</a>
-      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
       <a href="/#rpc">连接体检</a>
-      <a href="/#cases">常见病例</a>
-      <a href="/#faq">问答</a>
+      <a href="/glossary/">安全术语</a>
     </nav>
   </div>
 </header>
@@ -177,6 +308,230 @@
       </table>
     </div>
   </section>
+
+  <!-- PORTAL_ARCHIVE_START -->
+  <section id="portal-archives" class="section" data-archive-filter aria-labelledby="pa-title">
+    <div class="section-head">
+      <div>
+        <span class="prod-kicker" data-level="red">ER-01 独立急诊档案库 · 共 15 页</span>
+        <h2 id="pa-title" style="margin-top:10px">高危授权撤销门户：全部 15 个深度实体急诊专页</h2>
+        <p>每个独立专页均内置对应场景的症状诊断表、预填参数交互急诊器、可执行处方、专属 FAQ 与主站安全执行入口。</p>
+      </div>
+      <a class="btn btn-secondary" href="/directory/#revoke-audit">全站档案总库 →</a>
+    </div>
+    <div class="portal-search-row" style="margin-bottom:12px">
+      <label class="skip" for="af-input">在本科室档案中筛选</label>
+      <input id="af-input" data-af-input type="search" placeholder="在 15 份本科室档案中筛选关键词、报错码或合约…">
+      <label class="skip" for="af-level">按风险等级筛选</label>
+      <select id="af-level" data-af-level>
+        <option value="all">全部风险等级</option>
+        <option value="red">红警 · 立即止损</option>
+        <option value="orange">橙警 · 需要处理</option>
+        <option value="yellow">黄标 · 排错/观察</option>
+        <option value="green">绿标 · 安全/基准</option>
+      </select>
+    </div>
+    <p class="status" data-af-status role="status" aria-live="polite" style="margin-top:0">当前显示 15 / 15 份本科室独立急诊档案</p>
+    <ul class="archive-grid">
+      <li class="archive-item" data-af-item data-af-level="red" data-af-hay="ERC-20 无限额授权（Unlimited Approval / MAX_UINT256）风险体检与撤销 ERC-20 无限额授权撤销 approve(spender, 2^256 - 1) · 0x095ea7b3...ffff 无限授权 MAX_UINT256 ERC-20 allowance Revoke 无限额授权是指把 ERC-20 代币的 allowance 设为 2^256 - 1（十六进制 64 个 f）。一旦被授权的 Spender 合约是钓鱼合约或未来出现漏洞，攻击者无需你再次确认就能转走当前及未来转入的全部该代币。正确做法是通过 approve(spender, 0) 上链归零，单纯断开 DApp 网页连接无法撤销链上权限。">
+        <a class="archive-card" data-level="red" href="/products/revoke-audit/unlimited-erc20/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#01</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">ERC-20 无限额授权撤销</h3>
+            <code style="margin-top:6px">approve(spender, 2^256 - 1) · 0x095ea7b3...ffff</code>
+            <p style="margin-top:8px">无限额授权是指把 ERC-20 代币的 allowance 设为 2^256 - 1（十六进制 64 个 f）。一旦被授权的 Spender 合约是钓鱼合约…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="Uniswap Permit2 批量/永久授权撤销与 Lockdown 急救指南 Permit2 授权撤销 Permit2 0x000000000022D473030F116dDEE9F6B43aC78BA3 · lockdown() Permit2 Uniswap 离线签名 lockdown allowance Permit2 是两层授权机制：第一层是你对 Permit2 主合约 0x000000000022D473030F116dDEE9F6B43aC78BA3 的无限 ERC-20 授权；第二层是你给具体 Spender 签的 Permit2 子额度或离线签名。若疑遭 Permit2 钓鱼，既要撤销代币对 Permit2 的 ERC-20 授权，也要核查 Permit2 内部 lockdown/nonce 状态，必要时立即转移余额。">
+        <a class="archive-card" data-level="red" href="/products/revoke-audit/permit2-revoke/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#02</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">Permit2 授权撤销</h3>
+            <code style="margin-top:6px">Permit2 0x000000000022D473030F116dDEE9F6B43aC78BA3 · lockdown()</code>
+            <p style="margin-top:8px">Permit2 是两层授权机制：第一层是你对 Permit2 主合约 0x000000000022D473030F116dDEE9F6B43aC78BA3 …</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="NFT 全系列授权 setApprovalForAll 撤销与防盗急诊 NFT setApprovalForAll 撤销 setApprovalForAll(address operator, bool approved) · 0xa22cb465 NFT ERC-721 ERC-1155 setApprovalForAll OpenSea setApprovalForAll(operator, true) 一旦生效，被授权的 Operator 合约即可在无需你再次确认的情况下转走你钱包内该 NFT 系列（ERC-721 / ERC-1155）的全部藏品。遇到陌生空投铸造页或仿冒市场弹出该函数，必须立即拒绝；已误签时需发送 setApprovalForAll(operator, false) 撤销。">
+        <a class="archive-card" data-level="red" href="/products/revoke-audit/setapprovalforall-nft/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#03</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">NFT setApprovalForAll 撤销</h3>
+            <code style="margin-top:6px">setApprovalForAll(address operator, bool approved) · 0xa22cb465</code>
+            <p style="margin-top:8px">setApprovalForAll(operator, true) 一旦生效，被授权的 Operator 合约即可在无需你再次确认的情况下转走你钱包内该 N…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="Butter / 跨链桥漏洞历史授权紧急排查与撤销 跨链桥漏洞授权排查 Cross-Chain Bridge Router · arbitraryCall / approve 漏洞清理 跨链桥 Butter Bridge 桥合约漏洞 紧急撤权 多链 跨链桥路由合约往往持有海量用户授予的 ERC-20 无限额授权。历史上包括 Butter Bridge、LI.FI、Socket 等多座跨链桥均曾因外部调用校验漏洞（arbitrary call）导致攻击者直接调用 transferFrom 划走用户钱包内已授权代币。凡使用过历史跨链桥的地址，务必把旧桥路由授权清零。">
+        <a class="archive-card" data-level="red" href="/products/revoke-audit/butter-bridge-vuln/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#04</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">跨链桥漏洞授权排查</h3>
+            <code style="margin-top:6px">Cross-Chain Bridge Router · arbitraryCall / approve 漏洞清理</code>
+            <p style="margin-top:8px">跨链桥路由合约往往持有海量用户授予的 ERC-20 无限额授权。历史上包括 Butter Bridge、LI.FI、Socket 等多座跨链桥均曾因外部调用…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="Relay / 托管池 Depository 合约大额授权告警与清理 Relay 托管池授权清理 Relay Depository / Solver Vault · ERC-20 Allowance 审计 Relay Depository Intent Solver 授权审计 Intent（意图）跨链与快速结算协议（如 Relay Depository、Solver 托管合约）通常依赖用户向托管合约或 Permit2 授权代币以实现秒级划转。若你在高频跨链或测试新链后不再使用，应及时排查并回收多余的 Depository 授权，防止中继合约升级或权限迁移带来潜在敞口。">
+        <a class="archive-card" data-level="orange" href="/products/revoke-audit/relay-depository-alert/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#05</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">Relay 托管池授权清理</h3>
+            <code style="margin-top:6px">Relay Depository / Solver Vault · ERC-20 Allowance 审计</code>
+            <p style="margin-top:8px">Intent（意图）跨链与快速结算协议（如 Relay Depository、Solver 托管合约）通常依赖用户向托管合约或 Permit2 授权代币以实…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="Uniswap Universal Router 历史版本授权体检与撤权 Uniswap 路由授权体检 Uniswap Universal Router / Router02 · 跨版本冗余授权清理 Uniswap Universal Router DEX 多版本路由 撤权 Uniswap 从 V2 Router02、V3 SwapRouter 到 Universal Router（1.0/1.2/2.0）已迭代多代。老玩家地址往往同时对三四个旧版路由以及 Permit2 保留着无限授权。定期把已停用旧版路由的授权归零，可大幅收窄钱包攻击面。">
+        <a class="archive-card" data-level="orange" href="/products/revoke-audit/uniswap-universal-router/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#06</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">Uniswap 路由授权体检</h3>
+            <code style="margin-top:6px">Uniswap Universal Router / Router02 · 跨版本冗余授权清理</code>
+            <p style="margin-top:8px">Uniswap 从 V2 Router02、V3 SwapRouter 到 Universal Router（1.0/1.2/2.0）已迭代多代。老玩家地址…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="1inch Aggregation Router v5 / v4 旧版聚合路由授权清理 1inch 旧路由授权清理 1inch Router v4/v5 (0x1111111254EEB254...) → 升级后旧版撤权 1inch Router v5 聚合器 旧版撤权 Allowance 1inch 聚合路由已迭代至 v6，历史上 v4、v5（0x1111111254EEB25477B68fb85Ed929f73A960582）曾广泛使用靓号前缀。聚合器路由由于逻辑复杂、接入池子众多，一旦旧版本曝出调用路径漏洞就会成为黑客重点收割对象，强烈建议把已淘汰的 v4/v5 无限授权清零。">
+        <a class="archive-card" data-level="orange" href="/products/revoke-audit/1inch-router-v5/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#07</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">1inch 旧路由授权清理</h3>
+            <code style="margin-top:6px">1inch Router v4/v5 (0x1111111254EEB254...) → 升级后旧版撤权</code>
+            <p style="margin-top:8px">1inch 聚合路由已迭代至 v6，历史上 v4、v5（0x1111111254EEB25477B68fb85Ed929f73A960582）曾广泛使用靓号…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="OpenSea Seaport 协议与 Conduit 通道授权清理指南 OpenSea Seaport 撤权 Seaport 1.5/1.6 · OpenSea Conduit 0x1E0049783F008A0085193E00003D00cd54003c71 OpenSea Seaport Conduit NFT 授权 WETH 在 OpenSea 挂单卖 NFT 或用 WETH 出价时，实际获得你授权的往往不是 Seaport 主合约，而是 OpenSea Conduit 通道合约（0x1E0049783F008A0085193E00003D00cd54003c71）。若曾误签 Seaport 零元钓鱼单，或长期不再交易该系列 NFT，应立即撤销对 Conduit 的 setApprovalForAll 及 WETH 授权。">
+        <a class="archive-card" data-level="orange" href="/products/revoke-audit/opensea-seaport/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#08</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">OpenSea Seaport 撤权</h3>
+            <code style="margin-top:6px">Seaport 1.5/1.6 · OpenSea Conduit 0x1E0049783F008A0085193E00003D00cd54003c71</code>
+            <p style="margin-top:8px">在 OpenSea 挂单卖 NFT 或用 WETH 出价时，实际获得你授权的往往不是 Seaport 主合约，而是 OpenSea Conduit 通道合约…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="MetaMask Swap Router 内置闪兑无限授权核查与清理 MetaMask 闪兑授权清理 MetaMask Swap Router 0x881D40237659C251811CEC9c364ef91dC08D300C MetaMask 小狐狸 Swap Router 内置闪兑 撤权 使用 MetaMask（小狐狸钱包）内置的“兑换 / Swap”功能时，钱包默认会请求向 MetaMask Swap Router（0x881D4023...300C）授予较大或无限额代币权限。尽管官方路由相对稳健，但长期囤币钱包仍建议将闲置币种的路由授权定期清零。">
+        <a class="archive-card" data-level="yellow" href="/products/revoke-audit/metamask-swap-router/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#09</span>
+              <span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span>
+            </div>
+            <h3 style="margin-top:10px">MetaMask 闪兑授权清理</h3>
+            <code style="margin-top:6px">MetaMask Swap Router 0x881D40237659C251811CEC9c364ef91dC08D300C</code>
+            <p style="margin-top:8px">使用 MetaMask（小狐狸钱包）内置的“兑换 / Swap”功能时，钱包默认会请求向 MetaMask Swap Router（0x881D4023..…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="OKX DEX 聚合路由（TokenApprove）高额授权体检与清理 OKX DEX 路由授权清理 OKX TokenApprove Proxy · 多链 DEX 聚合授权管理 OKX Web3 OKX DEX TokenApprove 聚合路由 撤权 OKX Web3 钱包的 DEX 聚合功能通常使用专用的 TokenApprove 代理合约（各链独立部署）来划转代币。由于用户高频跨链闪兑极易在多条链累积大量无限额授权，建议定期逐链核查 TokenApprove 地址是否为官方正版，并清理闲置币种的无限授权。">
+        <a class="archive-card" data-level="orange" href="/products/revoke-audit/okx-dex-approve/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#10</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">OKX DEX 路由授权清理</h3>
+            <code style="margin-top:6px">OKX TokenApprove Proxy · 多链 DEX 聚合授权管理</code>
+            <p style="margin-top:8px">OKX Web3 钱包的 DEX 聚合功能通常使用专用的 TokenApprove 代理合约（各链独立部署）来划转代币。由于用户高频跨链闪兑极易在多条链累积…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="Anubis 链 LGNS（9 位精度）授权额度体检与安全撤销 Anubis LGNS 授权体检 LGNS (Anubis 6714) · 0x4D1D808a081FdAc440703b3765FC61f8028C06B8 · 9 decimals Anubis LGNS 9位精度 RocketSwap 授权撤销 Anubis Chain（Chain ID 6714）官方 LGNS 合约为 0x4D1D808a081FdAc440703b3765FC61f8028C06B8（精度 9 位）。无论是 RocketSwap 兑换、OTC 挂单还是第三方工具交互，一旦发现对陌生 Spender 存在无限额或异常 LGNS 授权，请立刻通过官方优先 RPC 核验，并前往 ailgns.dev 授权撤销中心（#/revoke）归零（消耗极少量 gasDAI）。">
+        <a class="archive-card" data-level="red" href="/products/revoke-audit/anubis-lgns-approve/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#11</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">Anubis LGNS 授权体检</h3>
+            <code style="margin-top:6px">LGNS (Anubis 6714) · 0x4D1D808a081FdAc440703b3765FC61f8028C06B8 · 9 decimals</code>
+            <p style="margin-top:8px">Anubis Chain（Chain ID 6714）官方 LGNS 合约为 0x4D1D808a081FdAc440703b3765FC61f8028C0…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="Anubis 链 AiLGNS（18 位精度）合约授权排查与一键归零 Anubis AiLGNS 授权体检 AiLGNS (Anubis 6714) · 0x256edb652db43e721ec6a12b6b51b6967d3bb8cb · 18 decimals Anubis AiLGNS 18位精度 授权体检 撤权 Anubis 链官方 AiLGNS 合约地址为 0x256edb652db43e721ec6a12b6b51b6967d3bb8cb（18 位精度）。如果你曾在 DEX、陌生质押站或仿冒领奖页面给过 AiLGNS 授权，请立刻使用下方只读工具通过官方优先 RPC 核对 allowance，并前往 ailgns.dev 授权撤销中心（#/revoke）把多余授权归零。">
+        <a class="archive-card" data-level="red" href="/products/revoke-audit/anubis-ailgns-approve/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#12</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">Anubis AiLGNS 授权体检</h3>
+            <code style="margin-top:6px">AiLGNS (Anubis 6714) · 0x256edb652db43e721ec6a12b6b51b6967d3bb8cb · 18 decimals</code>
+            <p style="margin-top:8px">Anubis 链官方 AiLGNS 合约地址为 0x256edb652db43e721ec6a12b6b51b6967d3bb8cb（18 位精度）。如果你…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="Anubis 链 ERC-20 DAI 与原生 gasDAI 授权风险区分与撤销 Anubis DAI 授权体检 DAI (ERC-20, 6714) · 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14 · 18 decimals Anubis DAI gasDAI 稳定币授权 撤权 在 Anubis 链（6714）上存在两种 DAI 形态：一是原生 Gas 币 gasDAI（像 ETH 一样无需 ERC-20 approve，只有发交易或 EIP-7702 才能动用）；二是封装/ERC-20 形态的 DAI（合约 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14，精度 18 位），它可以被无限授权并被 transferFrom 划走。请务必重点排查 ERC-20 DAI 授权！">
+        <a class="archive-card" data-level="red" href="/products/revoke-audit/anubis-dai-approve/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#13</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">Anubis DAI 授权体检</h3>
+            <code style="margin-top:6px">DAI (ERC-20, 6714) · 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14 · 18 decimals</code>
+            <p style="margin-top:8px">在 Anubis 链（6714）上存在两种 DAI 形态：一是原生 Gas 币 gasDAI（像 ETH 一样无需 ERC-20 approve，只有发交易…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="钓鱼 Drainer 恶意授权紧急止血与反抢跑撤权指南 恶意 Drainer 授权急救 Pink / Inferno / Angel Drainer · approve / increaseAllowance 紧急止血 Drainer 钓鱼合约 紧急止血 恶意授权 撤权 Drainer（盗币脚本）一旦拿到你的 approve 或 increaseAllowance 授权，通常会在几秒到几分钟内自动发起 transferFrom 抽干对应代币。如果你刚意识到误签且代币尚未被划走，抢在黑客机器人之前立即把代币转入安全新地址，或高 Gas 提交 approve(drainer, 0) 是唯一保币窗口。">
+        <a class="archive-card" data-level="red" href="/products/revoke-audit/malicious-drainer-approve/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#14</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">恶意 Drainer 授权急救</h3>
+            <code style="margin-top:6px">Pink / Inferno / Angel Drainer · approve / increaseAllowance 紧急止血</code>
+            <p style="margin-top:8px">Drainer（盗币脚本）一旦拿到你的 approve 或 increaseAllowance 授权，通常会在几秒到几分钟内自动发起 transferFro…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="僵尸项目与过期 DApp 历史残留授权季度大扫除方案 过期 DApp 授权大扫除 Deprecated DeFi / Sunset Protocols · 季度授权卫生清理 僵尸项目 过期DApp 授权大扫除 钱包卫生 定期撤权 无数链上被盗事件并非发生在互动当天，而是发生在 1–2 年后：曾经红极一时的矿池、桥、质押或 NFT 合约停止运营后，其管理员私钥泄露或域名被黑客买下，攻击者翻出历史无限授权名单一次性收割老用户。按季度清理所有过期 DApp 授权是最低成本的资产保险。">
+        <a class="archive-card" data-level="yellow" href="/products/revoke-audit/expired-dapp-cleanup/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#15</span>
+              <span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span>
+            </div>
+            <h3 style="margin-top:10px">过期 DApp 授权大扫除</h3>
+            <code style="margin-top:6px">Deprecated DeFi / Sunset Protocols · 季度授权卫生清理</code>
+            <p style="margin-top:8px">无数链上被盗事件并非发生在互动当天，而是发生在 1–2 年后：曾经红极一时的矿池、桥、质押或 NFT 合约停止运营后，其管理员私钥泄露或域名被黑客买下，攻击…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <!-- PORTAL_ARCHIVE_END -->
 
   <section class="rx-banner" aria-labelledby="rv-rx-title">
     <h2 id="rv-rx-title">处方：前往 ailgns.dev 授权撤销中心一键归零</h2>

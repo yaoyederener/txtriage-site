@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>手机钱包防盗加固清单（安卓/iOS 权限收紧与 WebView 防坑指南） | ER-09 TxTriage 链上急诊室</title>
+<meta name="description" content="超过一半的个人被盗发生在手机端：装了假安装包、把助记词截屏留在相册被其他 App 读取、给陌生小游戏开了无障碍辅助权限、或在钱包内置浏览器点开了群里的钓鱼链接。这份 6 步加固清单帮你 5 分钟把手机钱包安全度拉满。">
+<link rel="canonical" href="https://txtriage.org/products/defi-wallet-score/mobile-wallet-hardening/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="手机钱包防盗加固清单（安卓/iOS 权限收紧与 WebView 防坑指南） | TxTriage">
+<meta property="og:description" content="超过一半的个人被盗发生在手机端：装了假安装包、把助记词截屏留在相册被其他 App 读取、给陌生小游戏开了无障碍辅助权限、或在钱包内置浏览器点开了群里的钓鱼链接。这份 6 步加固清单帮你 5 分钟把手机钱包安全度拉满。">
+<meta property="og:url" content="https://txtriage.org/products/defi-wallet-score/mobile-wallet-hardening/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="手机钱包防盗加固 | TxTriage">
+<meta name="twitter:description" content="超过一半的个人被盗发生在手机端：装了假安装包、把助记词截屏留在相册被其他 App 读取、给陌生小游戏开了无障碍辅助权限、或在钱包内置浏览器点开了群里的钓鱼链接。这份 6 步加固清单帮你 5 分钟把手机钱包安全度拉满。">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/defi-wallet-score/mobile-wallet-hardening/#app",
+      "name": "手机钱包防盗加固 | TxTriage ER-09",
+      "url": "https://txtriage.org/products/defi-wallet-score/mobile-wallet-hardening/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "超过一半的个人被盗发生在手机端：装了假安装包、把助记词截屏留在相册被其他 App 读取、给陌生小游戏开了无障碍辅助权限、或在钱包内置浏览器点开了群里的钓鱼链接。这份 6 步加固清单帮你 5 分钟把手机钱包安全度拉满。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/defi-wallet-score/mobile-wallet-hardening/#howto",
+      "name": "手机钱包防盗加固 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "超过一半的个人被盗发生在手机端：装了假安装包、把助记词截屏留在相册被其他 App 读取、给陌生小游戏开了无障碍辅助权限、或在钱包内置浏览器点开了群里的钓鱼链接。这份 6 步加固清单帮你 5 分钟把手机钱包安全度拉满。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "立刻排查手机相册、最近删除相册、微信收藏、苹果备忘录和云盘，彻底删除任何含助记词/私钥的图片或文字（如有过，建议直接换新助记词！）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "检查手机“设置 → 辅助功能 / 无障碍服务”，关闭一切非系统自带的可疑第三方服务。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "确认你的 TP / OKX / MetaMask 等钱包 100% 来自官方应用商店或核对过哈希的官网正版。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "在下方勾选你的安全实践并用公开地址做一次 Anubis EIP-7702 只读探测，确认账户处于绿灯状态。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/defi-wallet-score/mobile-wallet-hardening/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "我把助记词截图藏在手机的“隐藏相册”或加了密码的备忘录里安全吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "依然不安全！只要助记词进入过联网手机的存储或开启了 iCloud/云相册同步，就打破了“永不触网”的铁律；彻底离线纸笔/钢板抄写才安全。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "用一台彻底不插电话卡、不装微信的旧 iPhone 当离线冷钱包行不行？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "完全可行（需恢复出厂设置、仅官方商店装正版钱包后永久断网/仅扫码离线签名），但实操便捷度与安全芯片防护仍不如专用主流硬件钱包。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "在手机钱包内置浏览器里打开陌生网页安全吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "危险度极高！部分钱包内置 WebView 不会显示完整地址栏，很难看出是不是同形异义假域名，高危操作切忌在不明链接里直接签名。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/defi-wallet-score/mobile-wallet-hardening/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-09 钱包体检与防盗门户",
+          "item": "https://txtriage.org/products/defi-wallet-score/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "手机钱包防盗加固",
+          "item": "https://txtriage.org/products/defi-wallet-score/mobile-wallet-hardening/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="mobile-wallet-hardening" data-portal="defi-wallet-score">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/defi-wallet-score/">ER-09 钱包体检与防盗门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">手机钱包防盗加固</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="green">ER-09 · 档案 #05 · 绿标 · 安全/基准</span>
+      <span class="prod-bench">对标 De.Fi Scanner (de.fi/scanner)</span>
+    </div>
+    <h1>手机钱包防盗加固清单（安卓/iOS 权限收紧与 WebView 防坑指南）</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Mobile Hardening · 官方商店正版校验 + 禁剪贴板/相册权限 + 防假安装包</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#手机钱包安全</li><li>#安卓防盗</li><li>#iOS 钱包</li><li>#相册 OCR 木马</li><li>#权限收紧</li></ul>
+    <div class="aeo-card" data-level="green">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>超过一半的个人被盗发生在手机端：装了假安装包、把助记词截屏留在相册被其他 App 读取、给陌生小游戏开了无障碍辅助权限、或在钱包内置浏览器点开了群里的钓鱼链接。这份 6 步加固清单帮你 5 分钟把手机钱包安全度拉满。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>头号雷区：相册截图</td><td>许多用户偷懒把助记词截屏存相册或发微信“文件传输助手”</td><td>恶意 App 与云端同步扫描相册秒偷助记词</td></tr><tr><td>二号雷区：安卓第三方包</td><td>微信群、网盘、浏览器弹出的 APK 极易是高仿盗版钱包或木马</td><td>安卓必须校验官网哈希/Google Play，绝不装野包</td></tr><tr><td>三号雷区：权限过大</td><td>来路不明的 App 申请“无障碍服务 / 悬浮窗 / 剪切板读取”权限</td><td>开启无障碍等于把整个手机屏幕拱手让人</td></tr><tr><td>日常操作铁律</td><td>钱包 App 开启生物识别 + 独立交易密码，不用旧版未更新 App</td><td>并按月用 ailgns.dev/#/revoke 清理链上授权</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">Anubis 链上 EIP-7702 (0xef0100) 只读探针 + 8 项安全基线打分台</h2>
+      <span class="tool-mode">官方优先 RPC + S~D 评级</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>立刻排查手机相册、最近删除相册、微信收藏、苹果备忘录和云盘，彻底删除任何含助记词/私钥的图片或文字（如有过，建议直接换新助记词！）。</div></li><li><div>检查手机“设置 → 辅助功能 / 无障碍服务”，关闭一切非系统自带的可疑第三方服务。</div></li><li><div>确认你的 TP / OKX / MetaMask 等钱包 100% 来自官方应用商店或核对过哈希的官网正版。</div></li><li><div>在下方勾选你的安全实践并用公开地址做一次 Anubis EIP-7702 只读探测，确认账户处于绿灯状态。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>钱包安全不只靠一次体检，更靠日常最小权限习惯：每月通过 ailgns.dev 授权撤销中心（#/revoke）清理冗余授权，并用 #/rescue-check 复核 EIP-7702 干净状态。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 定期清零旧授权，保持 S/A 安全级 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/defi-wallet-score/">返回 ER-09 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>我把助记词截图藏在手机的“隐藏相册”或加了密码的备忘录里安全吗？</summary><p>依然不安全！只要助记词进入过联网手机的存储或开启了 iCloud/云相册同步，就打破了“永不触网”的铁律；彻底离线纸笔/钢板抄写才安全。</p></details><details><summary>用一台彻底不插电话卡、不装微信的旧 iPhone 当离线冷钱包行不行？</summary><p>完全可行（需恢复出厂设置、仅官方商店装正版钱包后永久断网/仅扫码离线签名），但实操便捷度与安全芯片防护仍不如专用主流硬件钱包。</p></details><details><summary>在手机钱包内置浏览器里打开陌生网页安全吗？</summary><p>危险度极高！部分钱包内置 WebView 不会显示完整地址栏，很难看出是不是同形异义假域名，高危操作切忌在不明链接里直接签名。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-09 钱包体检与防盗门户）</h2>
+        <p>继续排查本科室其余 10 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/defi-wallet-score/">查看全部 10 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="green" href="/products/defi-wallet-score/multisig-personal-vault/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">个人多签金库防护方案</h3>
+            <code style="margin-top:4px">2-of-3 Personal Vault · 任意单把私钥泄露或丢失均 0 资产损失</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/defi-wallet-score/allowance-hygiene/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">授权卫生周期管理</h3>
+            <code style="margin-top:4px">Least Privilege Approval · Exact Amount Only + Monthly Revoke Routine</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/defi-wallet-score/dns-phishing-shield/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">DNS 与前端劫持防御</h3>
+            <code style="margin-top:4px">DNS Hijack / Compromised Frontend Shield · 交易模拟 + Calldata 复核</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="green" href="/products/defi-wallet-score/browser-isolation/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">浏览器专用隔离方案</h3>
+            <code style="margin-top:4px">Dedicated Chrome Profile · 零多余插件 + 仅装单一钱包 + 书签白名单</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/revoke-audit/"><strong>ER-01 高危授权撤销门户</strong><span>对标 Revoke.cash (revoke.cash) · 共 15 份独立急诊档案</span></a></li><li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "defi-wallet-score", "portal_code": "ER-09", "workbench": "wallet", "slug": "mobile-wallet-hardening", "short_title": "手机钱包防盗加固", "level": "green", "steps": ["立刻排查手机相册、最近删除相册、微信收藏、苹果备忘录和云盘，彻底删除任何含助记词/私钥的图片或文字（如有过，建议直接换新助记词！）。", "检查手机“设置 → 辅助功能 / 无障碍服务”，关闭一切非系统自带的可疑第三方服务。", "确认你的 TP / OKX / MetaMask 等钱包 100% 来自官方应用商店或核对过哈希的官网正版。", "在下方勾选你的安全实践并用公开地址做一次 Anubis EIP-7702 只读探测，确认账户处于绿灯状态。"], "preset": {"focus_habit": "h_no_cloud", "checked": ["h_offline", "h_no_cloud", "h_bookmark", "h_revoke"], "plan_note": "聚焦方案：清零相册助记词、严禁第三方野包、收紧无障碍与剪贴板权限，堵死手机端最大失血口。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 钱包体检与防盗门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

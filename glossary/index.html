@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Web3 链上安全、EVM 报错与钓鱼签名 36 项核心术语速查词典 | TxTriage</title>
+<meta name="description" content="大白话速查 Allowance、Permit2、EIP-7702 (0xef0100)、Nonce Gap、INSUFFICIENT_OUTPUT_AMOUNT、Sweeper Bot、Rug Pull、CREATE2、Multicall 等 36 项 Web3 链上安全与报错核心术语，直达对应交互式急诊页。">
+<link rel="canonical" href="https://txtriage.org/glossary/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Web3 链上安全与 EVM 报错 36 项术语词典 | TxTriage">
+<meta property="og:description" content="36 项高频 Web3 安全、授权、签名与报错术语大白话速查，直连对应独立急诊档案。">
+<meta property="og:url" content="https://txtriage.org/glossary/">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTermSet",
+      "@id": "https://txtriage.org/glossary/#terms",
+      "name": "TxTriage Web3 链上安全、EVM 报错与钓鱼签名术语快查词典",
+      "url": "https://txtriage.org/glossary/",
+      "inLanguage": "zh-CN",
+      "hasDefinedTerm": [
+        {
+          "@type": "DefinedTerm",
+          "name": "Allowance（授权额度）",
+          "description": "ERC-20 合约记录某 Spender 合约最多可从你钱包划走多少代币的数值；无限授权为 2^256-1。",
+          "url": "https://txtriage.org/products/revoke-audit/unlimited-erc20/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "approve(spender, 0)",
+          "description": "链上撤销 ERC-20 授权的标准调用，将对应 Spender 额度归零，选择器 0x095ea7b3。",
+          "url": "https://txtriage.org/products/phalcon-trace/approve-max-decode/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "setApprovalForAll",
+          "description": "ERC-721/1155 NFT 全系列授权函数（0xa22cb465），true 代表交出整套 NFT 划转权。",
+          "url": "https://txtriage.org/products/revoke-audit/setapprovalforall-nft/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "EIP-2612 Permit",
+          "description": "支持免 Gas 离线签名的代币授权标准，被钓鱼团伙高频用于 0 Gas 盗取 USDC/DAI。",
+          "url": "https://txtriage.org/products/scamsniffer-permit/eip2612-permit/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Permit2",
+          "description": "Uniswap 推出的两层授权中转合约（0x000000000022D473...），支持单笔与批量离线 PermitBatch。",
+          "url": "https://txtriage.org/products/revoke-audit/permit2-revoke/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "EIP-7702 Delegation",
+          "description": "允许普通 EOA 钱包委托指向智能合约代码的标准，链上 eth_getCode 以 0xef0100 开头。",
+          "url": "https://txtriage.org/products/misttrack-rescue/eip7702-hijacked/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "0xef0100 魔数前缀",
+          "description": "EIP-7702 生效的唯一链上标识（3 字节前缀 + 20 字节受托合约地址），正常 EOA 返回 0x。",
+          "url": "https://txtriage.org/products/defi-wallet-score/eip7702-code-check/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "eth_sign 盲签",
+          "description": "不带安全消息前缀的 32 字节裸哈希签名接口，签完可直接伪造任意转账交易，极度危险。",
+          "url": "https://txtriage.org/products/scamsniffer-permit/eth-sign-blind/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Nonce（交易序号）",
+          "description": "每个 EVM 地址从 0 开始严格连续递增的发单编号，决定了交易打包顺序与唯一性。",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/nonce-gap-stuck/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Nonce Gap（序号断层）",
+          "description": "某中间序号未确认导致后面更高序号交易全部永久排队卡死的现象，须先补最小缺口。",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/nonce-gap-stuck/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "0 币同 Nonce 自转取消",
+          "description": "向自己地址发 0 原生币、锁定卡单 Nonce 且提价 >=10%～30% 覆盖取消旧 Pending 交易。",
+          "url": "https://txtriage.org/products/etherscan-tx-doctor/cancel-0-self-tx/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Gas Limit vs Gas Price",
+          "description": "Gas Limit 是最多愿消耗的燃料上限（未用完退还），Gas Price 是单价（决定打包快慢）。",
+          "url": "https://txtriage.org/products/tenderly-revert/intrinsic-gas-too-low/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "EIP-1559 BaseFee / Tip",
+          "description": "动态区块基础燃烧费（BaseFee）加矿工优先小费（Priority Fee），MaxFee 须大于 BaseFee。",
+          "url": "https://txtriage.org/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "gasDAI（Anubis 原生币）",
+          "description": "Anubis Chain（Chain ID 6714 / 0x1a3a）用于支付链上手续费的原生 DAI，与 ERC-20 DAI 形态不同。",
+          "url": "https://txtriage.org/products/revoke-audit/anubis-dai-approve/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "9 位精度（LGNS）",
+          "description": "LGNS 的最小整数换算位数为 10^9；误填 18 位会使钱包显示余额缩小十亿倍，链上资产不变。",
+          "url": "https://txtriage.org/products/goplus-honeypot/lgns-anubis/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "INSUFFICIENT_OUTPUT_AMOUNT",
+          "description": "DEX 路由滑点保护报错：实际换出量低于最低保底量，常见于波动、浅池或 2% 卖出税。",
+          "url": "https://txtriage.org/products/tenderly-revert/insufficient-output-amount/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "TRANSFER_FROM_FAILED",
+          "description": "合约调用代币 transferFrom 扣币失败，主因为未授权、授权未确认、余额略超或代币禁售。",
+          "url": "https://txtriage.org/products/tenderly-revert/transfer-from-failed/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "UniswapV2: K",
+          "description": "池子恒定乘积 x*y>=k 校验失败，高发于用不支持收税的普通 swap 接口卖出带税代币。",
+          "url": "https://txtriage.org/products/tenderly-revert/k-invariant-failed/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Solidity Panic(0x4e487b71)",
+          "description": "Solidity 0.8+ 底层崩溃错误，0x11 算术溢出、0x12 除零（空池）、0x32 数组越界。",
+          "url": "https://txtriage.org/products/tenderly-revert/invalid-opcode/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Custom Error 0xfb8f41b2",
+          "description": "OpenZeppelin v5 标准自定义错误 ERC20InsufficientAllowance，提示授权额度低于本次需求。",
+          "url": "https://txtriage.org/products/tenderly-revert/erc20-insufficient-allowance/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "JSON-RPC -32000 / -32603",
+          "description": "EVM 节点通用拒绝码（-32000）与钱包/RPC 内部包装错误（-32603），须展开内层 message 看真因。",
+          "url": "https://txtriage.org/products/tenderly-revert/json-rpc-error-32000/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Honeypot（蜜罐/貔貅盘）",
+          "description": "恶意代币只允许散户买进却锁死卖出（或设为 99% 卖税/白名单限售），买进即无法变现。",
+          "url": "https://txtriage.org/products/tokensniffer-rug/honeypot-whitelist/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Rug Pull（撤池/软砸盘跑路）",
+          "description": "项目方未锁 LP 一键撤空底池（Hard Rug），或靠老鼠仓/隐藏增发瞬间把池子砸干（Soft Rug）。",
+          "url": "https://txtriage.org/products/tokensniffer-rug/lp-not-locked/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "UUPS / EIP-1967 Proxy",
+          "description": "可升级代理合约架构，若升级权握在单 EOA 手里且无 Timelock，可 1 秒换芯变盗币合约。",
+          "url": "https://txtriage.org/products/certik-contract-check/uups-proxy-rug/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Timelock（链上时间锁）",
+          "description": "要求敏感合约升级或参数修改必须公示排队 24–72 小时后才能执行，为用户保留逃生窗口。",
+          "url": "https://txtriage.org/products/certik-contract-check/timelock-missing/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Reentrancy（重入漏洞）",
+          "description": "合约在扣减内部余额前先发外部转账，攻击者在回调中循环递归提空资金池。",
+          "url": "https://txtriage.org/products/certik-contract-check/reentrancy-guard/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Sweeper Bot（自动扫币脚本）",
+          "description": "私钥泄露或 7702 劫持后潜伏的自动化程序，转入的 Gas 币会在 1–3 秒内自动被抽走。",
+          "url": "https://txtriage.org/products/misttrack-rescue/sweeper-bot-active/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Drainer（盗币脚本套件）",
+          "description": "钓鱼网页背后的自动化资产评估与连环弹窗盗窃脚本，常见通过 Approve/Permit/7702 作案。",
+          "url": "https://txtriage.org/products/revoke-audit/malicious-drainer-approve/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Address Poisoning（地址投毒）",
+          "description": "向你发 0 额转账在历史记录里塞进首尾 4 位雷同的假地址，诱骗你从历史记录复制转错巨款。",
+          "url": "https://txtriage.org/products/scamsniffer-permit/address-poisoning-0tx/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Homoglyph / Punycode (xn--)",
+          "description": "利用西里尔/希腊字母或形近字符伪装正规官网域名的钓鱼手法，浏览器底层以 xn-- 表示。",
+          "url": "https://txtriage.org/products/scamsniffer-permit/homoglyph-domain-phish/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Seaport 零元购钓鱼单",
+          "description": "诱导用户在离线 OrderComponents 报文里把蓝筹 NFT 以 0 回款上架卖给黑客的骗局。",
+          "url": "https://txtriage.org/products/scamsniffer-permit/seaport-zero-order/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Calldata & 4-Byte Selector",
+          "description": "发送给合约的十六进制输入数据，前 4 字节为函数签名哈希（如 0xa9059cbb），后每 32 字节为参数。",
+          "url": "https://txtriage.org/products/phalcon-trace/erc20-transfer-decode/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "multicall(bytes[])",
+          "description": "选择器 0xac9650d8，在一笔交易内嵌套打包多条子调用；需递归展开防夹带恶意授权。",
+          "url": "https://txtriage.org/products/phalcon-trace/multicall-batch-trace/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "CREATE2 预计算地址钓鱼",
+          "description": "黑客预先算出零历史空白地址诱骗授权，等你确认后再用 CREATE2 瞬间部署盗币合约提走余额。",
+          "url": "https://txtriage.org/products/phalcon-trace/contract-create2-trace/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Burner Wallet（炮灰隔离钱包）",
+          "description": "使用完全独立助记词、仅存极少 Gas 的一次性交互钱包，专门用来测试新盘与领空投防连坐。",
+          "url": "https://txtriage.org/products/defi-wallet-score/burner-wallet-setup/"
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "2/3 多签金库（Safe Multisig）",
+          "description": "由 3 把物理隔离密钥组成、动用资金须任意 2 把联合签名的金库，同时防单点被盗与单点丢失。",
+          "url": "https://txtriage.org/products/defi-wallet-score/multisig-personal-vault/"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "链上安全与报错术语词典",
+          "item": "https://txtriage.org/glossary/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/portal-search.js"></script>
+</head>
+<body>
+<a class="skip" href="#gl-main">跳到术语词典</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/" class="is-active" aria-current="page">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="gl-main" class="wrap prod-page">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">TxTriage 链上急诊室</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">链上安全与报错术语词典</span>
+  </nav>
+
+  <header class="hub-hero">
+    <div class="prod-head-meta">
+      <span class="prod-kicker">📖 术语急诊词典 · 36 项高频链上概念</span>
+      <span class="prod-bench">DefinedTermSet 结构化知识库</span>
+    </div>
+    <h1>Web3 链上安全、EVM 报错与钓鱼签名术语快查词典</h1>
+    <div class="aeo-card" style="margin-top:16px">
+      <p class="aeo-label">位置零直答 · 看懂钱包弹窗里的每个黑话</p>
+      <p>看不懂钱包弹窗里的 <code>Permit2</code>、<code>0xef0100</code>、<code>Nonce Gap</code>、<code>multicall</code> 或 <code>TRANSFER_FROM_FAILED</code>？本词典用一句大白话讲清 36 个高频概念，并直接关联到带预填急诊器的独立排错专页。</p>
+    </div>
+  </header>
+
+  <section class="section" data-archive-filter aria-label="术语筛选与词典卡片">
+    <div class="portal-search-row" style="margin-bottom:12px">
+      <label class="skip" for="gl-filter">检索术语关键词</label>
+      <input id="gl-filter" data-af-input type="search" placeholder="输入术语关键词（如 Permit、7702、Nonce、gasDAI、Sweeper、CREATE2）">
+    </div>
+    <p class="status" data-af-status role="status" aria-live="polite" style="margin-top:0">共收录 36 项核心链上安全与排错术语</p>
+    <ul class="archive-grid">
+      <li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Allowance（授权额度） ERC-20 合约记录某 Spender 合约最多可从你钱包划走多少代币的数值；无限授权为 2^256-1。">
+          <a class="archive-card" data-level="yellow" href="/products/revoke-audit/unlimited-erc20/">
+            <div>
+              <h3>Allowance（授权额度）</h3>
+              <p style="margin-top:8px">ERC-20 合约记录某 Spender 合约最多可从你钱包划走多少代币的数值；无限授权为 2^256-1。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="approve(spender, 0) 链上撤销 ERC-20 授权的标准调用，将对应 Spender 额度归零，选择器 0x095ea7b3。">
+          <a class="archive-card" data-level="yellow" href="/products/phalcon-trace/approve-max-decode/">
+            <div>
+              <h3>approve(spender, 0)</h3>
+              <p style="margin-top:8px">链上撤销 ERC-20 授权的标准调用，将对应 Spender 额度归零，选择器 0x095ea7b3。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="setApprovalForAll ERC-721/1155 NFT 全系列授权函数（0xa22cb465），true 代表交出整套 NFT 划转权。">
+          <a class="archive-card" data-level="yellow" href="/products/revoke-audit/setapprovalforall-nft/">
+            <div>
+              <h3>setApprovalForAll</h3>
+              <p style="margin-top:8px">ERC-721/1155 NFT 全系列授权函数（0xa22cb465），true 代表交出整套 NFT 划转权。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="EIP-2612 Permit 支持免 Gas 离线签名的代币授权标准，被钓鱼团伙高频用于 0 Gas 盗取 USDC/DAI。">
+          <a class="archive-card" data-level="yellow" href="/products/scamsniffer-permit/eip2612-permit/">
+            <div>
+              <h3>EIP-2612 Permit</h3>
+              <p style="margin-top:8px">支持免 Gas 离线签名的代币授权标准，被钓鱼团伙高频用于 0 Gas 盗取 USDC/DAI。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Permit2 Uniswap 推出的两层授权中转合约（0x000000000022D473...），支持单笔与批量离线 PermitBatch。">
+          <a class="archive-card" data-level="yellow" href="/products/revoke-audit/permit2-revoke/">
+            <div>
+              <h3>Permit2</h3>
+              <p style="margin-top:8px">Uniswap 推出的两层授权中转合约（0x000000000022D473...），支持单笔与批量离线 PermitBatch。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="EIP-7702 Delegation 允许普通 EOA 钱包委托指向智能合约代码的标准，链上 eth_getCode 以 0xef0100 开头。">
+          <a class="archive-card" data-level="yellow" href="/products/misttrack-rescue/eip7702-hijacked/">
+            <div>
+              <h3>EIP-7702 Delegation</h3>
+              <p style="margin-top:8px">允许普通 EOA 钱包委托指向智能合约代码的标准，链上 eth_getCode 以 0xef0100 开头。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="0xef0100 魔数前缀 EIP-7702 生效的唯一链上标识（3 字节前缀 + 20 字节受托合约地址），正常 EOA 返回 0x。">
+          <a class="archive-card" data-level="yellow" href="/products/defi-wallet-score/eip7702-code-check/">
+            <div>
+              <h3>0xef0100 魔数前缀</h3>
+              <p style="margin-top:8px">EIP-7702 生效的唯一链上标识（3 字节前缀 + 20 字节受托合约地址），正常 EOA 返回 0x。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="eth_sign 盲签 不带安全消息前缀的 32 字节裸哈希签名接口，签完可直接伪造任意转账交易，极度危险。">
+          <a class="archive-card" data-level="yellow" href="/products/scamsniffer-permit/eth-sign-blind/">
+            <div>
+              <h3>eth_sign 盲签</h3>
+              <p style="margin-top:8px">不带安全消息前缀的 32 字节裸哈希签名接口，签完可直接伪造任意转账交易，极度危险。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Nonce（交易序号） 每个 EVM 地址从 0 开始严格连续递增的发单编号，决定了交易打包顺序与唯一性。">
+          <a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/nonce-gap-stuck/">
+            <div>
+              <h3>Nonce（交易序号）</h3>
+              <p style="margin-top:8px">每个 EVM 地址从 0 开始严格连续递增的发单编号，决定了交易打包顺序与唯一性。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Nonce Gap（序号断层） 某中间序号未确认导致后面更高序号交易全部永久排队卡死的现象，须先补最小缺口。">
+          <a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/nonce-gap-stuck/">
+            <div>
+              <h3>Nonce Gap（序号断层）</h3>
+              <p style="margin-top:8px">某中间序号未确认导致后面更高序号交易全部永久排队卡死的现象，须先补最小缺口。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="0 币同 Nonce 自转取消 向自己地址发 0 原生币、锁定卡单 Nonce 且提价 &gt;=10%～30% 覆盖取消旧 Pending 交易。">
+          <a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/cancel-0-self-tx/">
+            <div>
+              <h3>0 币同 Nonce 自转取消</h3>
+              <p style="margin-top:8px">向自己地址发 0 原生币、锁定卡单 Nonce 且提价 &gt;=10%～30% 覆盖取消旧 Pending 交易。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Gas Limit vs Gas Price Gas Limit 是最多愿消耗的燃料上限（未用完退还），Gas Price 是单价（决定打包快慢）。">
+          <a class="archive-card" data-level="yellow" href="/products/tenderly-revert/intrinsic-gas-too-low/">
+            <div>
+              <h3>Gas Limit vs Gas Price</h3>
+              <p style="margin-top:8px">Gas Limit 是最多愿消耗的燃料上限（未用完退还），Gas Price 是单价（决定打包快慢）。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="EIP-1559 BaseFee / Tip 动态区块基础燃烧费（BaseFee）加矿工优先小费（Priority Fee），MaxFee 须大于 BaseFee。">
+          <a class="archive-card" data-level="yellow" href="/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/">
+            <div>
+              <h3>EIP-1559 BaseFee / Tip</h3>
+              <p style="margin-top:8px">动态区块基础燃烧费（BaseFee）加矿工优先小费（Priority Fee），MaxFee 须大于 BaseFee。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="gasDAI（Anubis 原生币） Anubis Chain（Chain ID 6714 / 0x1a3a）用于支付链上手续费的原生 DAI，与 ERC-20 DAI 形态不同。">
+          <a class="archive-card" data-level="yellow" href="/products/revoke-audit/anubis-dai-approve/">
+            <div>
+              <h3>gasDAI（Anubis 原生币）</h3>
+              <p style="margin-top:8px">Anubis Chain（Chain ID 6714 / 0x1a3a）用于支付链上手续费的原生 DAI，与 ERC-20 DAI 形态不同。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="9 位精度（LGNS） LGNS 的最小整数换算位数为 10^9；误填 18 位会使钱包显示余额缩小十亿倍，链上资产不变。">
+          <a class="archive-card" data-level="yellow" href="/products/goplus-honeypot/lgns-anubis/">
+            <div>
+              <h3>9 位精度（LGNS）</h3>
+              <p style="margin-top:8px">LGNS 的最小整数换算位数为 10^9；误填 18 位会使钱包显示余额缩小十亿倍，链上资产不变。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="INSUFFICIENT_OUTPUT_AMOUNT DEX 路由滑点保护报错：实际换出量低于最低保底量，常见于波动、浅池或 2% 卖出税。">
+          <a class="archive-card" data-level="yellow" href="/products/tenderly-revert/insufficient-output-amount/">
+            <div>
+              <h3>INSUFFICIENT_OUTPUT_AMOUNT</h3>
+              <p style="margin-top:8px">DEX 路由滑点保护报错：实际换出量低于最低保底量，常见于波动、浅池或 2% 卖出税。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="TRANSFER_FROM_FAILED 合约调用代币 transferFrom 扣币失败，主因为未授权、授权未确认、余额略超或代币禁售。">
+          <a class="archive-card" data-level="yellow" href="/products/tenderly-revert/transfer-from-failed/">
+            <div>
+              <h3>TRANSFER_FROM_FAILED</h3>
+              <p style="margin-top:8px">合约调用代币 transferFrom 扣币失败，主因为未授权、授权未确认、余额略超或代币禁售。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="UniswapV2: K 池子恒定乘积 x*y&gt;=k 校验失败，高发于用不支持收税的普通 swap 接口卖出带税代币。">
+          <a class="archive-card" data-level="yellow" href="/products/tenderly-revert/k-invariant-failed/">
+            <div>
+              <h3>UniswapV2: K</h3>
+              <p style="margin-top:8px">池子恒定乘积 x*y&gt;=k 校验失败，高发于用不支持收税的普通 swap 接口卖出带税代币。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Solidity Panic(0x4e487b71) Solidity 0.8+ 底层崩溃错误，0x11 算术溢出、0x12 除零（空池）、0x32 数组越界。">
+          <a class="archive-card" data-level="yellow" href="/products/tenderly-revert/invalid-opcode/">
+            <div>
+              <h3>Solidity Panic(0x4e487b71)</h3>
+              <p style="margin-top:8px">Solidity 0.8+ 底层崩溃错误，0x11 算术溢出、0x12 除零（空池）、0x32 数组越界。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Custom Error 0xfb8f41b2 OpenZeppelin v5 标准自定义错误 ERC20InsufficientAllowance，提示授权额度低于本次需求。">
+          <a class="archive-card" data-level="yellow" href="/products/tenderly-revert/erc20-insufficient-allowance/">
+            <div>
+              <h3>Custom Error 0xfb8f41b2</h3>
+              <p style="margin-top:8px">OpenZeppelin v5 标准自定义错误 ERC20InsufficientAllowance，提示授权额度低于本次需求。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="JSON-RPC -32000 / -32603 EVM 节点通用拒绝码（-32000）与钱包/RPC 内部包装错误（-32603），须展开内层 message 看真因。">
+          <a class="archive-card" data-level="yellow" href="/products/tenderly-revert/json-rpc-error-32000/">
+            <div>
+              <h3>JSON-RPC -32000 / -32603</h3>
+              <p style="margin-top:8px">EVM 节点通用拒绝码（-32000）与钱包/RPC 内部包装错误（-32603），须展开内层 message 看真因。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Honeypot（蜜罐/貔貅盘） 恶意代币只允许散户买进却锁死卖出（或设为 99% 卖税/白名单限售），买进即无法变现。">
+          <a class="archive-card" data-level="yellow" href="/products/tokensniffer-rug/honeypot-whitelist/">
+            <div>
+              <h3>Honeypot（蜜罐/貔貅盘）</h3>
+              <p style="margin-top:8px">恶意代币只允许散户买进却锁死卖出（或设为 99% 卖税/白名单限售），买进即无法变现。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Rug Pull（撤池/软砸盘跑路） 项目方未锁 LP 一键撤空底池（Hard Rug），或靠老鼠仓/隐藏增发瞬间把池子砸干（Soft Rug）。">
+          <a class="archive-card" data-level="yellow" href="/products/tokensniffer-rug/lp-not-locked/">
+            <div>
+              <h3>Rug Pull（撤池/软砸盘跑路）</h3>
+              <p style="margin-top:8px">项目方未锁 LP 一键撤空底池（Hard Rug），或靠老鼠仓/隐藏增发瞬间把池子砸干（Soft Rug）。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="UUPS / EIP-1967 Proxy 可升级代理合约架构，若升级权握在单 EOA 手里且无 Timelock，可 1 秒换芯变盗币合约。">
+          <a class="archive-card" data-level="yellow" href="/products/certik-contract-check/uups-proxy-rug/">
+            <div>
+              <h3>UUPS / EIP-1967 Proxy</h3>
+              <p style="margin-top:8px">可升级代理合约架构，若升级权握在单 EOA 手里且无 Timelock，可 1 秒换芯变盗币合约。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Timelock（链上时间锁） 要求敏感合约升级或参数修改必须公示排队 24–72 小时后才能执行，为用户保留逃生窗口。">
+          <a class="archive-card" data-level="yellow" href="/products/certik-contract-check/timelock-missing/">
+            <div>
+              <h3>Timelock（链上时间锁）</h3>
+              <p style="margin-top:8px">要求敏感合约升级或参数修改必须公示排队 24–72 小时后才能执行，为用户保留逃生窗口。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Reentrancy（重入漏洞） 合约在扣减内部余额前先发外部转账，攻击者在回调中循环递归提空资金池。">
+          <a class="archive-card" data-level="yellow" href="/products/certik-contract-check/reentrancy-guard/">
+            <div>
+              <h3>Reentrancy（重入漏洞）</h3>
+              <p style="margin-top:8px">合约在扣减内部余额前先发外部转账，攻击者在回调中循环递归提空资金池。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Sweeper Bot（自动扫币脚本） 私钥泄露或 7702 劫持后潜伏的自动化程序，转入的 Gas 币会在 1–3 秒内自动被抽走。">
+          <a class="archive-card" data-level="yellow" href="/products/misttrack-rescue/sweeper-bot-active/">
+            <div>
+              <h3>Sweeper Bot（自动扫币脚本）</h3>
+              <p style="margin-top:8px">私钥泄露或 7702 劫持后潜伏的自动化程序，转入的 Gas 币会在 1–3 秒内自动被抽走。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Drainer（盗币脚本套件） 钓鱼网页背后的自动化资产评估与连环弹窗盗窃脚本，常见通过 Approve/Permit/7702 作案。">
+          <a class="archive-card" data-level="yellow" href="/products/revoke-audit/malicious-drainer-approve/">
+            <div>
+              <h3>Drainer（盗币脚本套件）</h3>
+              <p style="margin-top:8px">钓鱼网页背后的自动化资产评估与连环弹窗盗窃脚本，常见通过 Approve/Permit/7702 作案。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Address Poisoning（地址投毒） 向你发 0 额转账在历史记录里塞进首尾 4 位雷同的假地址，诱骗你从历史记录复制转错巨款。">
+          <a class="archive-card" data-level="yellow" href="/products/scamsniffer-permit/address-poisoning-0tx/">
+            <div>
+              <h3>Address Poisoning（地址投毒）</h3>
+              <p style="margin-top:8px">向你发 0 额转账在历史记录里塞进首尾 4 位雷同的假地址，诱骗你从历史记录复制转错巨款。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Homoglyph / Punycode (xn--) 利用西里尔/希腊字母或形近字符伪装正规官网域名的钓鱼手法，浏览器底层以 xn-- 表示。">
+          <a class="archive-card" data-level="yellow" href="/products/scamsniffer-permit/homoglyph-domain-phish/">
+            <div>
+              <h3>Homoglyph / Punycode (xn--)</h3>
+              <p style="margin-top:8px">利用西里尔/希腊字母或形近字符伪装正规官网域名的钓鱼手法，浏览器底层以 xn-- 表示。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Seaport 零元购钓鱼单 诱导用户在离线 OrderComponents 报文里把蓝筹 NFT 以 0 回款上架卖给黑客的骗局。">
+          <a class="archive-card" data-level="yellow" href="/products/scamsniffer-permit/seaport-zero-order/">
+            <div>
+              <h3>Seaport 零元购钓鱼单</h3>
+              <p style="margin-top:8px">诱导用户在离线 OrderComponents 报文里把蓝筹 NFT 以 0 回款上架卖给黑客的骗局。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Calldata &amp; 4-Byte Selector 发送给合约的十六进制输入数据，前 4 字节为函数签名哈希（如 0xa9059cbb），后每 32 字节为参数。">
+          <a class="archive-card" data-level="yellow" href="/products/phalcon-trace/erc20-transfer-decode/">
+            <div>
+              <h3>Calldata &amp; 4-Byte Selector</h3>
+              <p style="margin-top:8px">发送给合约的十六进制输入数据，前 4 字节为函数签名哈希（如 0xa9059cbb），后每 32 字节为参数。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="multicall(bytes[]) 选择器 0xac9650d8，在一笔交易内嵌套打包多条子调用；需递归展开防夹带恶意授权。">
+          <a class="archive-card" data-level="yellow" href="/products/phalcon-trace/multicall-batch-trace/">
+            <div>
+              <h3>multicall(bytes[])</h3>
+              <p style="margin-top:8px">选择器 0xac9650d8，在一笔交易内嵌套打包多条子调用；需递归展开防夹带恶意授权。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="CREATE2 预计算地址钓鱼 黑客预先算出零历史空白地址诱骗授权，等你确认后再用 CREATE2 瞬间部署盗币合约提走余额。">
+          <a class="archive-card" data-level="yellow" href="/products/phalcon-trace/contract-create2-trace/">
+            <div>
+              <h3>CREATE2 预计算地址钓鱼</h3>
+              <p style="margin-top:8px">黑客预先算出零历史空白地址诱骗授权，等你确认后再用 CREATE2 瞬间部署盗币合约提走余额。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Burner Wallet（炮灰隔离钱包） 使用完全独立助记词、仅存极少 Gas 的一次性交互钱包，专门用来测试新盘与领空投防连坐。">
+          <a class="archive-card" data-level="yellow" href="/products/defi-wallet-score/burner-wallet-setup/">
+            <div>
+              <h3>Burner Wallet（炮灰隔离钱包）</h3>
+              <p style="margin-top:8px">使用完全独立助记词、仅存极少 Gas 的一次性交互钱包，专门用来测试新盘与领空投防连坐。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="2/3 多签金库（Safe Multisig） 由 3 把物理隔离密钥组成、动用资金须任意 2 把联合签名的金库，同时防单点被盗与单点丢失。">
+          <a class="archive-card" data-level="yellow" href="/products/defi-wallet-score/multisig-personal-vault/">
+            <div>
+              <h3>2/3 多签金库（Safe Multisig）</h3>
+              <p style="margin-top:8px">由 3 把物理隔离密钥组成、动用资金须任意 2 把联合签名的金库，同时防单点被盗与单点丢失。</p>
+            </div>
+            <div class="archive-card-foot"><span>关联实操急诊页</span><span>查看详情 →</span></div>
+          </a>
+        </li>
+    </ul>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="gl-rx">
+    <h2 id="gl-rx">查完术语需要真实链上排查与安全执行？</h2>
+    <p>前往 <strong>ailgns.dev</strong> 一站式非托管安全工作台执行授权撤销、EIP-7702 委托排查与中文区块账本查询。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a>
+      <a class="btn btn-secondary" href="/directory/">查看全站 146 页总目录</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage" target="_blank" rel="noopener">ailgns.dev 主站</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

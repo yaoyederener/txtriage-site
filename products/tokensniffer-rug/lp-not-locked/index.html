@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LP 流动性未锁仓（LP Not Locked / 随时一键撤池归零）红绿灯拆解 | ER-07 TxTriage 链上急诊室</title>
+<meta name="description" content="“硬撤池（Hard Rug）”是土狗盘最粗暴的跑路手法：项目方建完 DEX 池子后，把代表池子所有权的 LP Token 留在自己个人钱包里（既没打入 0x...dEaD 黑洞销毁，也没锁进 Unicrypt/PinkLock 等正规时间锁）。只要散户买进把池子里的 ETH/BNB/DAI 垫高，项目方一笔 rem">
+<link rel="canonical" href="https://txtriage.org/products/tokensniffer-rug/lp-not-locked/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="LP 流动性未锁仓（LP Not Locked / 随时一键撤池归零）红绿灯拆解 | TxTriage">
+<meta property="og:description" content="“硬撤池（Hard Rug）”是土狗盘最粗暴的跑路手法：项目方建完 DEX 池子后，把代表池子所有权的 LP Token 留在自己个人钱包里（既没打入 0x...dEaD 黑洞销毁，也没锁进 Unicrypt/PinkLock 等正规时间锁）。只要散户买进把池子里的 ETH/BNB/DAI 垫高，项目方一笔 rem">
+<meta property="og:url" content="https://txtriage.org/products/tokensniffer-rug/lp-not-locked/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="LP 未锁仓随时撤池 | TxTriage">
+<meta name="twitter:description" content="“硬撤池（Hard Rug）”是土狗盘最粗暴的跑路手法：项目方建完 DEX 池子后，把代表池子所有权的 LP Token 留在自己个人钱包里（既没打入 0x...dEaD 黑洞销毁，也没锁进 Unicrypt/PinkLock 等正规时间锁）。只要散户买进把池子里的 ETH/BNB/DAI 垫高，项目方一笔 rem">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/lp-not-locked/#app",
+      "name": "LP 未锁仓随时撤池 | TxTriage ER-07",
+      "url": "https://txtriage.org/products/tokensniffer-rug/lp-not-locked/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "“硬撤池（Hard Rug）”是土狗盘最粗暴的跑路手法：项目方建完 DEX 池子后，把代表池子所有权的 LP Token 留在自己个人钱包里（既没打入 0x...dEaD 黑洞销毁，也没锁进 Unicrypt/PinkLock 等正规时间锁）。只要散户买进把池子里的 ETH/BNB/DAI 垫高，项目方一笔 removeLiquidity() 就能把池子里的真钱连根拔起，币价 1 秒跌去 99.9%！",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/lp-not-locked/#howto",
+      "name": "LP 未锁仓随时撤池 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "“硬撤池（Hard Rug）”是土狗盘最粗暴的跑路手法：项目方建完 DEX 池子后，把代表池子所有权的 LP Token 留在自己个人钱包里（既没打入 0x...dEaD 黑洞销毁，也没锁进 Unicrypt/PinkLock 等正规时间锁）。只要散户买进把池子里的 ETH/BNB/DAI 垫高，项目方一笔 removeLiquidity() 就能把池子里的真钱连根拔起，币价 1 秒跌去 99.9%！",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "在区块浏览器打开该代币的 DEX 交易对（Pair）合约页面，点开 Holders 查看 LP Token 持仓前 5 名。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "确认最大持仓地址是不是 0x000...dEaD 黑洞或公认知名锁仓合约，并核查实际解锁倒计时天数。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "将查到的 LP 锁仓比例与天数填入下方【7 维红绿灯测算台】，查看综合跑路风险预警。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "凡 LP 未锁且匿名发盘的新币，直接红灯一票否决绝不入场。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/lp-not-locked/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "LP 锁了 90%，剩下的 10% 没锁，会不会也跑路？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "如果 90% 已打黑洞或锁足 1 年，项目方无法一次性掏空全部底池，风险会明显下降；但仍须检查其余 10% LP 规模以及前 10 持仓/隐蔽增发风险。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "LP 100% 烧毁打进黑洞（0x...dEaD）了，就绝对不可能 Rug Pull 了吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "绝对不是！烧掉 LP 只能防“硬撤池”，项目方依然可以通过“老鼠仓前 10 大户砸盘（Soft Rug）”或“隐蔽增发印钞砸空池子”把池子里的真钱全部换走！"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎么看池子里的 LP 锁在了真锁仓合约还是骗子自己写的假锁仓？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "查 LP 持有合约是否开源且为长期公认锁仓平台地址；如果是一个刚部署 1 小时且未开源的合约拿着 99% LP，100% 是随时能提走的假锁仓！"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/lp-not-locked/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-07 跑路红绿灯门户",
+          "item": "https://txtriage.org/products/tokensniffer-rug/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "LP 未锁仓随时撤池",
+          "item": "https://txtriage.org/products/tokensniffer-rug/lp-not-locked/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="lp-not-locked" data-portal="tokensniffer-rug">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/tokensniffer-rug/">ER-07 跑路红绿灯门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">LP 未锁仓随时撤池</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-07 · 档案 #01 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 TokenSniffer (tokensniffer.com)</span>
+    </div>
+    <h1>LP 流动性未锁仓（LP Not Locked / 随时一键撤池归零）红绿灯拆解</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：LP Locked &lt; 50% · 部署者钱包持有 LP Token · removeLiquidity() 一键清零</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#LP 未锁仓</li><li>#撤池跑路</li><li>#Rug Pull</li><li>#流动性</li><li>#TokenSniffer</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>“硬撤池（Hard Rug）”是土狗盘最粗暴的跑路手法：项目方建完 DEX 池子后，把代表池子所有权的 LP Token 留在自己个人钱包里（既没打入 0x...dEaD 黑洞销毁，也没锁进 Unicrypt/PinkLock 等正规时间锁）。只要散户买进把池子里的 ETH/BNB/DAI 垫高，项目方一笔 removeLiquidity() 就能把池子里的真钱连根拔起，币价 1 秒跌去 99.9%！</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>致命红灯指标</td><td>LP 锁仓/销毁比例 &lt; 50%，且大头 LP 凭证直接躺在 Deployer 或关联 EOA 钱包</td><td>随时可 1 个区块内撤空底池</td></tr><tr><td>常见伪装把戏</td><td>号称“LP 已锁”，一查其实只锁了 7 天，或者锁在自己写的带 unlockNow() 后门锁仓合约里</td><td>必须核验锁仓合约是否知名开源且锁期 &gt;= 180 天</td></tr><tr><td>绿灯参考标准</td><td>核心 LP 销毁打黑洞（0x000...dEaD）或锁仓 &gt;= 85% 且剩余 &gt;= 180 天</td><td>仍须结合铸币与大户持仓综合判断</td></tr><tr><td>已踩雷止损</td><td>底池已被撤空时切勿抄底“归零反弹”，马上清理对陌生交互路由的授权</td><td>去 ailgns.dev/#/revoke 核验主流币</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填跑路手法指标 7 维红绿灯矩阵与安全指数实时测算台</h2>
+      <span class="tool-mode">7 维红绿灯 · 实时微调对比</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>在区块浏览器打开该代币的 DEX 交易对（Pair）合约页面，点开 Holders 查看 LP Token 持仓前 5 名。</div></li><li><div>确认最大持仓地址是不是 0x000...dEaD 黑洞或公认知名锁仓合约，并核查实际解锁倒计时天数。</div></li><li><div>将查到的 LP 锁仓比例与天数填入下方【7 维红绿灯测算台】，查看综合跑路风险预警。</div></li><li><div>凡 LP 未锁且匿名发盘的新币，直接红灯一票否决绝不入场。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>远离红灯新盘！如果你曾在高危土狗新币的前端或陌生路由点过授权，立即前往 ailgns.dev 授权撤销中心（#/revoke）把钱包内所有主流币授权归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">已交互高危跑路新盘？立刻前往 ailgns.dev 撤权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/tokensniffer-rug/">返回 ER-07 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>LP 锁了 90%，剩下的 10% 没锁，会不会也跑路？</summary><p>如果 90% 已打黑洞或锁足 1 年，项目方无法一次性掏空全部底池，风险会明显下降；但仍须检查其余 10% LP 规模以及前 10 持仓/隐蔽增发风险。</p></details><details><summary>LP 100% 烧毁打进黑洞（0x...dEaD）了，就绝对不可能 Rug Pull 了吗？</summary><p>绝对不是！烧掉 LP 只能防“硬撤池”，项目方依然可以通过“老鼠仓前 10 大户砸盘（Soft Rug）”或“隐蔽增发印钞砸空池子”把池子里的真钱全部换走！</p></details><details><summary>怎么看池子里的 LP 锁在了真锁仓合约还是骗子自己写的假锁仓？</summary><p>查 LP 持有合约是否开源且为长期公认锁仓平台地址；如果是一个刚部署 1 小时且未开源的合约拿着 99% LP，100% 是随时能提走的假锁仓！</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-07 跑路红绿灯门户）</h2>
+        <p>继续排查本科室其余 10 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/tokensniffer-rug/">查看全部 10 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/top10-whale-dump/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">前 10 巨鲸砸盘拆解</h3>
+            <code style="margin-top:4px">Top 10 Non-LP Holders &gt; 40% · 老鼠仓分散伪装与联合砸盘</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/honeypot-whitelist/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">白名单貔貅盘拆解</h3>
+            <code style="margin-top:4px">require(isWhitelisted[from] || to != pair) · 只进不出单边拉盘</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/mint-dump-rug/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">印钞砸盘 Rug Pull</h3>
+            <code style="margin-top:4px">mint(hacker, 1e27) → swapExactTokensForETH() · 一笔交易砸干底池</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/presale-rug-pull/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">私募预售卷款跑路</h3>
+            <code style="margin-top:4px">Direct EOA Presale · 募资 500 ETH 却不加池子或仅加 10% 后立刻砸穿</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/goplus-honeypot/"><strong>ER-04 代币安全体检门户</strong><span>对标 GoPlus Security (gopluslabs.io) · 共 14 份独立急诊档案</span></a></li><li><a href="/products/certik-contract-check/"><strong>ER-05 合约审计与权限门户</strong><span>对标 CertiK Skynet (skynet.certik.com) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "tokensniffer-rug", "portal_code": "ER-07", "workbench": "rug", "slug": "lp-not-locked", "short_title": "LP 未锁仓随时撤池", "level": "red", "steps": ["在区块浏览器打开该代币的 DEX 交易对（Pair）合约页面，点开 Holders 查看 LP Token 持仓前 5 名。", "确认最大持仓地址是不是 0x000...dEaD 黑洞或公认知名锁仓合约，并核查实际解锁倒计时天数。", "将查到的 LP 锁仓比例与天数填入下方【7 维红绿灯测算台】，查看综合跑路风险预警。", "凡 LP 未锁且匿名发盘的新币，直接红灯一票否决绝不入场。"], "preset": {"top10": 28, "lplock": 5, "lpdays": 3, "buytax": 1, "selltax": 2, "owner": "eoa", "liq": 42000, "source": "yes", "label": "LP 几乎未锁仓（仅锁 5% / 3 天 · 极高撤池风险）"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 跑路红绿灯门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

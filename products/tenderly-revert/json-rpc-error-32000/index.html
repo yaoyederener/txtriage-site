@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JSON-RPC Error -32000（节点执行与交易池拒绝总错误码）解析 | ER-03 TxTriage 链上急诊室</title>
+<meta name="description" content="JSON-RPC 错误码 -32000 是以太坊及所有 EVM 兼容链（Geth/Erigon 等）的通用服务器业务错误码，后面紧跟的 message 才是真正病因：可能是 execution reverted、insufficient funds for gas、replacement transaction u">
+<link rel="canonical" href="https://txtriage.org/products/tenderly-revert/json-rpc-error-32000/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="JSON-RPC Error -32000（节点执行与交易池拒绝总错误码）解析 | TxTriage">
+<meta property="og:description" content="JSON-RPC 错误码 -32000 是以太坊及所有 EVM 兼容链（Geth/Erigon 等）的通用服务器业务错误码，后面紧跟的 message 才是真正病因：可能是 execution reverted、insufficient funds for gas、replacement transaction u">
+<meta property="og:url" content="https://txtriage.org/products/tenderly-revert/json-rpc-error-32000/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="JSON-RPC -32000 | TxTriage">
+<meta name="twitter:description" content="JSON-RPC 错误码 -32000 是以太坊及所有 EVM 兼容链（Geth/Erigon 等）的通用服务器业务错误码，后面紧跟的 message 才是真正病因：可能是 execution reverted、insufficient funds for gas、replacement transaction u">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/tenderly-revert/json-rpc-error-32000/#app",
+      "name": "JSON-RPC -32000 | TxTriage ER-03",
+      "url": "https://txtriage.org/products/tenderly-revert/json-rpc-error-32000/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "JSON-RPC 错误码 -32000 是以太坊及所有 EVM 兼容链（Geth/Erigon 等）的通用服务器业务错误码，后面紧跟的 message 才是真正病因：可能是 execution reverted、insufficient funds for gas、replacement transaction underpriced、nonce too low 或 already known。把整句 message 贴入下方即可精准分诊。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/tenderly-revert/json-rpc-error-32000/#howto",
+      "name": "JSON-RPC -32000 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "JSON-RPC 错误码 -32000 是以太坊及所有 EVM 兼容链（Geth/Erigon 等）的通用服务器业务错误码，后面紧跟的 message 才是真正病因：可能是 execution reverted、insufficient funds for gas、replacement transaction underpriced、nonce too low 或 already known。把整句 message 贴入下方即可精准分诊。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "复制报错框里 -32000 后面的完整英文 message（不要只截数字 -32000）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "把整句报错粘贴到下方诊断框，自动匹配细分病因与修复步骤。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "若是 header not found 或 missing trie node，直接切换官方优先 RPC 节点。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "若是合约执行回滚，依次排查授权、余额、滑点与代币合约白名单。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "排除病因后再重新发起交易，减少无效试错。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/tenderly-revert/json-rpc-error-32000/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "报错只显示 Internal JSON-RPC error (-32000)，看不到后面的 message 怎么办？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "打开浏览器 F12 开发者工具 Network 面板查看 RPC 响应原文，或在手机钱包点开“查看完整错误日志”；也可以把当前操作的代币与路由信息拿到 ER-01/ER-02 逐项排除。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "节点报 -32000: filter not found 是钱包坏了吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不是，这是部分公共 RPC 为了减负清理了过期日志过滤器，刷新网页重新连接即可。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "-32000 和 -32603 有什么区别？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "-32000 多为链上规则或交易本身未通过节点校验；-32603 则是钱包插件或 RPC 服务端内部异常/包装层报错。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/tenderly-revert/json-rpc-error-32000/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-03 EVM 报错代码百科门户",
+          "item": "https://txtriage.org/products/tenderly-revert/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "JSON-RPC -32000",
+          "item": "https://txtriage.org/products/tenderly-revert/json-rpc-error-32000/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="json-rpc-error-32000" data-portal="tenderly-revert">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/tenderly-revert/">ER-03 EVM 报错代码百科门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">JSON-RPC -32000</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-03 · 档案 #12 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Tenderly (tenderly.co)</span>
+    </div>
+    <h1>JSON-RPC Error -32000（节点执行与交易池拒绝总错误码）解析</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：code: -32000 · execution reverted / insufficient funds / underpriced</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#JSON-RPC -32000</li><li>#-32000</li><li>#Geth 错误码</li><li>#节点拒绝</li><li>#排查</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>JSON-RPC 错误码 -32000 是以太坊及所有 EVM 兼容链（Geth/Erigon 等）的通用服务器业务错误码，后面紧跟的 message 才是真正病因：可能是 execution reverted、insufficient funds for gas、replacement transaction underpriced、nonce too low 或 already known。把整句 message 贴入下方即可精准分诊。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>错误码含义</td><td>-32000 = EVM 节点收到合法请求，但执行或入池校验未通过</td><td>绝不能只看 -32000，要看后面的英文说明</td></tr><tr><td>常见搭配 #1</td><td>-32000: execution reverted → 合约逻辑回滚（滑点/授权/余额/限额）</td><td>转查业务参数与滑点</td></tr><tr><td>常见搭配 #2</td><td>-32000: insufficient funds → 原生 Gas 币不够</td><td>补少量原生 gasDAI / ETH / POL</td></tr><tr><td>常见搭配 #3</td><td>-32000: header not found / missing trie node → 节点未同步或非归档节点</td><td>切换官方首选 RPC 即可解决</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填报错原文 / ABI Hex 本地解码与急诊修复台</h2>
+      <span class="tool-mode">纯浏览器离线解码 · Error/Panic</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>复制报错框里 -32000 后面的完整英文 message（不要只截数字 -32000）。</div></li><li><div>把整句报错粘贴到下方诊断框，自动匹配细分病因与修复步骤。</div></li><li><div>若是 header not found 或 missing trie node，直接切换官方优先 RPC 节点。</div></li><li><div>若是合约执行回滚，依次排查授权、余额、滑点与代币合约白名单。</div></li><li><div>排除病因后再重新发起交易，减少无效试错。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果失败交易已经上链（Status 0x0），前往 ailgns.dev 中文区块浏览器核对原始 Input、Gas 消耗比例与事件日志，杜绝盲目重试白花 Gas。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器核查完整回执与日志 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/tenderly-revert/">返回 ER-03 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>报错只显示 Internal JSON-RPC error (-32000)，看不到后面的 message 怎么办？</summary><p>打开浏览器 F12 开发者工具 Network 面板查看 RPC 响应原文，或在手机钱包点开“查看完整错误日志”；也可以把当前操作的代币与路由信息拿到 ER-01/ER-02 逐项排除。</p></details><details><summary>节点报 -32000: filter not found 是钱包坏了吗？</summary><p>不是，这是部分公共 RPC 为了减负清理了过期日志过滤器，刷新网页重新连接即可。</p></details><details><summary>-32000 和 -32603 有什么区别？</summary><p>-32000 多为链上规则或交易本身未通过节点校验；-32603 则是钱包插件或 RPC 服务端内部异常/包装层报错。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-03 EVM 报错代码百科门户）</h2>
+        <p>继续排查本科室其余 20 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/tenderly-revert/">查看全部 20 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/json-rpc-error-32603/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">JSON-RPC -32603</h3>
+            <code style="margin-top:4px">code: -32603 · Internal JSON-RPC error (Wallet / RPC Layer)</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/out-of-gas/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Out of Gas 燃料耗尽</h3>
+            <code style="margin-top:4px">Out of Gas · Gas Used == 100% Gas Limit · Status 0x0</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/tenderly-revert/deadline-expired/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">DEADLINE / EXPIRED 过期</h3>
+            <code style="margin-top:4px">UniswapV2Router / RocketSwapRouter: EXPIRED · block.timestamp &gt; deadline</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/okex-rpc-error-1/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">OKX RPC Error -1</h3>
+            <code style="margin-top:4px">RPC Error -1 / Failed to fetch / Network Error · 节点超时或链配置错配</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/etherscan-tx-doctor/"><strong>ER-02 卡单与 Nonce 急救门户</strong><span>对标 Etherscan (etherscan.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 与资金流分析门户</strong><span>对标 Phalcon / Blockscout (explorer.phalcon.xyz) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "tenderly-revert", "portal_code": "ER-03", "workbench": "revert", "slug": "json-rpc-error-32000", "short_title": "JSON-RPC -32000", "level": "orange", "steps": ["复制报错框里 -32000 后面的完整英文 message（不要只截数字 -32000）。", "把整句报错粘贴到下方诊断框，自动匹配细分病因与修复步骤。", "若是 header not found 或 missing trie node，直接切换官方优先 RPC 节点。", "若是合约执行回滚，依次排查授权、余额、滑点与代币合约白名单。", "排除病因后再重新发起交易，减少无效试错。"], "preset": {"raw_error": "Internal JSON-RPC error. {\"code\": -32000, \"message\": \"execution reverted: INSUFFICIENT_OUTPUT_AMOUNT\"}", "hex_sample": "", "error_code": "JSON-RPC -32000", "category": "evm", "hint": "排查秘诀：-32000 只是信封编号，真正写着病因的是紧跟在 message 字段里的那句英文。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev EVM 报错代码百科门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

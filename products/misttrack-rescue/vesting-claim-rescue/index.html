@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>600 天线性释放 / 空投 Vesting 锁仓地址泄露应急评估指南 | ER-06 TxTriage 链上急诊室</title>
+<meta name="description" content="许多用户的地址绑定了长期线性释放权益（如 Anubis gLGNS 600 天释放或项目方分期 Vesting 锁仓）。一旦该地址不幸发生异常转出，第一件事是精准区分“仅单一授权泄露”还是“私钥/EIP-7702 沦陷”：若是单授权泄露，立即撤权即可 100% 保住未来全部释放份额！若是私钥泄露，则必须停止注气并评">
+<link rel="canonical" href="https://txtriage.org/products/misttrack-rescue/vesting-claim-rescue/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="600 天线性释放 / 空投 Vesting 锁仓地址泄露应急评估指南 | TxTriage">
+<meta property="og:description" content="许多用户的地址绑定了长期线性释放权益（如 Anubis gLGNS 600 天释放或项目方分期 Vesting 锁仓）。一旦该地址不幸发生异常转出，第一件事是精准区分“仅单一授权泄露”还是“私钥/EIP-7702 沦陷”：若是单授权泄露，立即撤权即可 100% 保住未来全部释放份额！若是私钥泄露，则必须停止注气并评">
+<meta property="og:url" content="https://txtriage.org/products/misttrack-rescue/vesting-claim-rescue/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="线性释放锁仓地址急救 | TxTriage">
+<meta name="twitter:description" content="许多用户的地址绑定了长期线性释放权益（如 Anubis gLGNS 600 天释放或项目方分期 Vesting 锁仓）。一旦该地址不幸发生异常转出，第一件事是精准区分“仅单一授权泄露”还是“私钥/EIP-7702 沦陷”：若是单授权泄露，立即撤权即可 100% 保住未来全部释放份额！若是私钥泄露，则必须停止注气并评">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/misttrack-rescue/vesting-claim-rescue/#app",
+      "name": "线性释放锁仓地址急救 | TxTriage ER-06",
+      "url": "https://txtriage.org/products/misttrack-rescue/vesting-claim-rescue/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "许多用户的地址绑定了长期线性释放权益（如 Anubis gLGNS 600 天释放或项目方分期 Vesting 锁仓）。一旦该地址不幸发生异常转出，第一件事是精准区分“仅单一授权泄露”还是“私钥/EIP-7702 沦陷”：若是单授权泄露，立即撤权即可 100% 保住未来全部释放份额！若是私钥泄露，则必须停止注气并评估官方或安全机制可能性。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/misttrack-rescue/vesting-claim-rescue/#howto",
+      "name": "线性释放锁仓地址急救 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "许多用户的地址绑定了长期线性释放权益（如 Anubis gLGNS 600 天释放或项目方分期 Vesting 锁仓）。一旦该地址不幸发生异常转出，第一件事是精准区分“仅单一授权泄露”还是“私钥/EIP-7702 沦陷”：若是单授权泄露，立即撤权即可 100% 保住未来全部释放份额！若是私钥泄露，则必须停止注气并评估官方或安全机制可能性。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "【0–2 分钟】在下方填入你的公开地址执行只读 eth_getCode 检测，同时前往 ailgns.dev/#/rescue-check 核实有没有 EIP-7702 委托。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "【2–4 分钟】前往 ailgns.dev 中文浏览器（#/scan）查最初那笔异常转出：如果 From 是黑客合约且调用了 transferFrom，说明属情况 A（授权泄露）而非私钥泄露！"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "【4–6 分钟】若属情况 A，立即到 ailgns.dev/#/revoke 将所有授权（特别是 gLGNS / LGNS / AiLGNS / DAI）彻底归零，并持续观察确认不再有异常动账。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "【6–10 分钟】若确认为助记词明文泄露，绝对不要盲目往该地址充入大额 gasDAI；用下方工具留存完整双语取证记录，切勿轻信任何私人付费修改合约骗局。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/misttrack-rescue/vesting-claim-rescue/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "我的地址有 600 天线性释放的 gLGNS，曾经点过一次可疑空投被盗了 USDT，后面的 gLGNS 会不会每次领取都被盗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "先查两件事：1. 是否给钓鱼合约也授过 gLGNS 权限（去 #/revoke 全部清零）；2. 是否中了 EIP-7702 委托（用本页探针或 #/rescue-check 核查）。只要助记词没漏、授权清零且 7702 为 0x，后续释放就是安全的。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如果我的助记词真的泄露了，能不能找项目方把我的 600 天释放改绑到新钱包？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "绝大多数去中心化不可变释放合约没有管理员任意改受益人的后门（如果有反而成了中心化漏洞）。一切规则以官方公开合约代码为准，绝不要相信私信冒充官方收费帮改地址的骗子。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么同样是钱包出事，有的撤完授权就安全了，有的必须彻底扔掉地址？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "核心分水岭就在“助记词/私钥本身有没有交出去”：授权和 7702 委托都可以链上撤销，但私钥一旦泄露就永远无法修改或撤销。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/misttrack-rescue/vesting-claim-rescue/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-06 被盗应急救援门户",
+          "item": "https://txtriage.org/products/misttrack-rescue/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "线性释放锁仓地址急救",
+          "item": "https://txtriage.org/products/misttrack-rescue/vesting-claim-rescue/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="vesting-claim-rescue" data-portal="misttrack-rescue">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/misttrack-rescue/">ER-06 被盗应急救援门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">线性释放锁仓地址急救</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-06 · 档案 #12 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 SlowMist MistTrack (misttrack.io)</span>
+    </div>
+    <h1>600 天线性释放 / 空投 Vesting 锁仓地址泄露应急评估指南</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Vesting / Linear Release Compromised · 不可改收款地址场景风险控制</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#线性释放</li><li>#gLGNS 600天</li><li>#Vesting</li><li>#空投抢救</li><li>#受损地址</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>许多用户的地址绑定了长期线性释放权益（如 Anubis gLGNS 600 天释放或项目方分期 Vesting 锁仓）。一旦该地址不幸发生异常转出，第一件事是精准区分“仅单一授权泄露”还是“私钥/EIP-7702 沦陷”：若是单授权泄露，立即撤权即可 100% 保住未来全部释放份额！若是私钥泄露，则必须停止注气并评估官方或安全机制可能性。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>情况 A：仅误签授权（可完美挽回）</td><td>黑客靠之前某个代币 Approve 划走过余额，但助记词未漏且无 7702 委托</td><td>立刻去 #/revoke 清零全部授权，未来释放安全无忧</td></tr><tr><td>情况 B：误签 EIP-7702 委托（私钥未漏）</td><td>eth_getCode 为 0xef0100...，但助记词从未给过任何人</td><td>立即去 #/rescue-check 核验并安全清除 7702 委托</td></tr><tr><td>情况 C：助记词/私钥明文泄露</td><td>黑客拥有永久同等签名权，未来任何释放都能与你抢跑</td><td>切勿盲目充 Gas，不要找骗子花钱“改底层合约地址”</td></tr><tr><td>防骗红警</td><td>链上不可变 Vesting 合约通常无法由个人私下改收款地址</td><td>凡私信声称“付 500 U 帮你改释放地址”的 100% 是骗子</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">零充值 EIP-7702 链上探针 + 中英双语交易所协查报案取证单生成器</h2>
+      <span class="tool-mode">纯公开数据 · 严禁填私钥</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>【0–2 分钟】在下方填入你的公开地址执行只读 eth_getCode 检测，同时前往 ailgns.dev/#/rescue-check 核实有没有 EIP-7702 委托。</div></li><li><div>【2–4 分钟】前往 ailgns.dev 中文浏览器（#/scan）查最初那笔异常转出：如果 From 是黑客合约且调用了 transferFrom，说明属情况 A（授权泄露）而非私钥泄露！</div></li><li><div>【4–6 分钟】若属情况 A，立即到 ailgns.dev/#/revoke 将所有授权（特别是 gLGNS / LGNS / AiLGNS / DAI）彻底归零，并持续观察确认不再有异常动账。</div></li><li><div>【6–10 分钟】若确认为助记词明文泄露，绝对不要盲目往该地址充入大额 gasDAI；用下方工具留存完整双语取证记录，切勿轻信任何私人付费修改合约骗局。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果怀疑钱包被挂了自动扫 Gas 脚本（EIP-7702 劫持）或私钥泄露，千万不要盲目充值 Gas！直接用公开地址前往 ailgns.dev 风险排查台只读诊断。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">零充值立即前往 ailgns.dev 排查 EIP-7702 恶意委托 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a>
+      <a class="btn btn-quiet" href="/products/misttrack-rescue/">返回 ER-06 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>我的地址有 600 天线性释放的 gLGNS，曾经点过一次可疑空投被盗了 USDT，后面的 gLGNS 会不会每次领取都被盗？</summary><p>先查两件事：1. 是否给钓鱼合约也授过 gLGNS 权限（去 #/revoke 全部清零）；2. 是否中了 EIP-7702 委托（用本页探针或 #/rescue-check 核查）。只要助记词没漏、授权清零且 7702 为 0x，后续释放就是安全的。</p></details><details><summary>如果我的助记词真的泄露了，能不能找项目方把我的 600 天释放改绑到新钱包？</summary><p>绝大多数去中心化不可变释放合约没有管理员任意改受益人的后门（如果有反而成了中心化漏洞）。一切规则以官方公开合约代码为准，绝不要相信私信冒充官方收费帮改地址的骗子。</p></details><details><summary>为什么同样是钱包出事，有的撤完授权就安全了，有的必须彻底扔掉地址？</summary><p>核心分水岭就在“助记词/私钥本身有没有交出去”：授权和 7702 委托都可以链上撤销，但私钥一旦泄露就永远无法修改或撤销。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-06 被盗应急救援门户）</h2>
+        <p>继续排查本科室其余 12 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/misttrack-rescue/">查看全部 12 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/seed-phrase-leaked/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">助记词泄露急救路线</h3>
+            <code style="margin-top:4px">Mnemonic / Seed Phrase Compromised · 同一助记词衍生全地址沦陷</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/private-key-exposed/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">私钥泄露应急方案</h3>
+            <code style="margin-top:4px">Raw Private Key Exposed · 单一 0x 地址在全部 EVM 链永久失控</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/sweeper-bot-active/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Sweeper 自动扫币急救</h3>
+            <code style="margin-top:4px">Sweeper Bot Active · 转入 gasDAI/ETH 1–3 秒内自动转出</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/lp-stuck-compromised/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">受损钱包 LP 质押抢救</h3>
+            <code style="margin-top:4px">Compromised Wallet with Staked LP / Vault · 原子撤池与避坑指南</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/defi-wallet-score/"><strong>ER-09 钱包体检与防盗门户</strong><span>对标 De.Fi Scanner (de.fi/scanner) · 共 10 份独立急诊档案</span></a></li><li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名拆解门户</strong><span>对标 ScamSniffer (scamsniffer.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "misttrack-rescue", "portal_code": "ER-06", "workbench": "rescue", "slug": "vesting-claim-rescue", "short_title": "线性释放锁仓地址急救", "level": "red", "steps": ["【0–2 分钟】在下方填入你的公开地址执行只读 eth_getCode 检测，同时前往 ailgns.dev/#/rescue-check 核实有没有 EIP-7702 委托。", "【2–4 分钟】前往 ailgns.dev 中文浏览器（#/scan）查最初那笔异常转出：如果 From 是黑客合约且调用了 transferFrom，说明属情况 A（授权泄露）而非私钥泄露！", "【4–6 分钟】若属情况 A，立即到 ailgns.dev/#/revoke 将所有授权（特别是 gLGNS / LGNS / AiLGNS / DAI）彻底归零，并持续观察确认不再有异常动账。", "【6–10 分钟】若确认为助记词明文泄露，绝对不要盲目往该地址充入大额 gasDAI；用下方工具留存完整双语取证记录，切勿轻信任何私人付费修改合约骗局。"], "preset": {"symptom": "single-token", "vector": "approve", "remain": "staked", "case_label": "600 天线性释放 / Vesting 地址泄露分诊", "red_alert": "先区分「单授权泄露」与「私钥泄露」！如果是单纯授权泄露，彻底撤权并排查 7702 即可保住后续全部释放份额。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">ailgns.dev 被盗应急救援门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

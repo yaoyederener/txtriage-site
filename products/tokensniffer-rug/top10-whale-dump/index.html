@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>前 10 巨鲸/老鼠仓高度集中（Top 10 &gt; 40% 软砸盘跑路）拆解 | ER-07 TxTriage 链上急诊室</title>
+<meta name="description" content="“软跑路（Soft Rug）”甚至不需要任何合约后门：发盘方在开盘同一区块用几十个关联小号抢走 50%～80% 筹码，然后把合约 Owner 放弃、把 LP 烧进黑洞、把税率做成 0%，让所有自动化工具亮出“100 分全绿”！等散户蜂拥把池子垫厚后，这批老鼠仓集体出货把池子里的真钱换得精光。">
+<link rel="canonical" href="https://txtriage.org/products/tokensniffer-rug/top10-whale-dump/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="前 10 巨鲸/老鼠仓高度集中（Top 10 &gt; 40% 软砸盘跑路）拆解 | TxTriage">
+<meta property="og:description" content="“软跑路（Soft Rug）”甚至不需要任何合约后门：发盘方在开盘同一区块用几十个关联小号抢走 50%～80% 筹码，然后把合约 Owner 放弃、把 LP 烧进黑洞、把税率做成 0%，让所有自动化工具亮出“100 分全绿”！等散户蜂拥把池子垫厚后，这批老鼠仓集体出货把池子里的真钱换得精光。">
+<meta property="og:url" content="https://txtriage.org/products/tokensniffer-rug/top10-whale-dump/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="前 10 巨鲸砸盘拆解 | TxTriage">
+<meta name="twitter:description" content="“软跑路（Soft Rug）”甚至不需要任何合约后门：发盘方在开盘同一区块用几十个关联小号抢走 50%～80% 筹码，然后把合约 Owner 放弃、把 LP 烧进黑洞、把税率做成 0%，让所有自动化工具亮出“100 分全绿”！等散户蜂拥把池子垫厚后，这批老鼠仓集体出货把池子里的真钱换得精光。">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/top10-whale-dump/#app",
+      "name": "前 10 巨鲸砸盘拆解 | TxTriage ER-07",
+      "url": "https://txtriage.org/products/tokensniffer-rug/top10-whale-dump/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "“软跑路（Soft Rug）”甚至不需要任何合约后门：发盘方在开盘同一区块用几十个关联小号抢走 50%～80% 筹码，然后把合约 Owner 放弃、把 LP 烧进黑洞、把税率做成 0%，让所有自动化工具亮出“100 分全绿”！等散户蜂拥把池子垫厚后，这批老鼠仓集体出货把池子里的真钱换得精光。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/top10-whale-dump/#howto",
+      "name": "前 10 巨鲸砸盘拆解 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "“软跑路（Soft Rug）”甚至不需要任何合约后门：发盘方在开盘同一区块用几十个关联小号抢走 50%～80% 筹码，然后把合约 Owner 放弃、把 LP 烧进黑洞、把税率做成 0%，让所有自动化工具亮出“100 分全绿”！等散户蜂拥把池子垫厚后，这批老鼠仓集体出货把池子里的真钱换得精光。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "在区块浏览器打开代币 Holders 列表，先剔除黑洞地址（0x...dEaD）与 DEX 流动性池合约。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "累加剩下普通钱包里前 10 名的持仓百分比，同时抽查前 20 名地址的首笔 Gas 来源是否同源。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "把统计数字填入下方【7 维红绿灯测算台】，观察是否触发红灯高危组合。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "面对 0 区块狙击老鼠仓扎堆的新币，坚决不接高潮拉升盘。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/top10-whale-dump/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "看 Top 10 持仓时，为什么一定要先剔除池子合约和黑洞地址？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因为黑洞里的币永久销毁、DEX 池子里的币供市场买卖，把它们算进“大户持仓”会造成误判；真正要盯死的是随时能一键砸盘的普通 EOA 和未知合约持仓。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "有些项目把 40% 筹码分成了 40 个各占 1% 的地址，怎么识破？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "点开这批地址的交易记录，看它们的首次入账时间（是不是都在开盘同一分钟）以及它们的 Gas 是不是来自同一个中转钱包或同一批交易所同额提现。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如果大户持仓高但宣称“已锁仓在多签”，可信吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "只看链上事实：确认锁仓合约开源不可提前强解、多签透明且有明确分期释放时间表，否则一律按随时可砸盘的高集中筹码对待。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/top10-whale-dump/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-07 跑路红绿灯门户",
+          "item": "https://txtriage.org/products/tokensniffer-rug/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "前 10 巨鲸砸盘拆解",
+          "item": "https://txtriage.org/products/tokensniffer-rug/top10-whale-dump/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="top10-whale-dump" data-portal="tokensniffer-rug">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/tokensniffer-rug/">ER-07 跑路红绿灯门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">前 10 巨鲸砸盘拆解</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-07 · 档案 #02 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 TokenSniffer (tokensniffer.com)</span>
+    </div>
+    <h1>前 10 巨鲸/老鼠仓高度集中（Top 10 &gt; 40% 软砸盘跑路）拆解</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Top 10 Non-LP Holders &gt; 40% · 老鼠仓分散伪装与联合砸盘</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#老鼠仓</li><li>#Top10 持仓</li><li>#巨鲸砸盘</li><li>#筹码集中</li><li>#Soft Rug</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>“软跑路（Soft Rug）”甚至不需要任何合约后门：发盘方在开盘同一区块用几十个关联小号抢走 50%～80% 筹码，然后把合约 Owner 放弃、把 LP 烧进黑洞、把税率做成 0%，让所有自动化工具亮出“100 分全绿”！等散户蜂拥把池子垫厚后，这批老鼠仓集体出货把池子里的真钱换得精光。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>核心红灯线</td><td>剔除黑洞、DEX 池子与锁仓合约后，普通前 10 持仓总和 &gt; 35%–40%</td><td>单一实体随时能一棍子把池子砸穿</td></tr><tr><td>高阶伪装：分仓老鼠仓</td><td>前 10 看着每人只拿 2%，但第 11–60 名全是在开盘第 0 块由同一源头分发 Gas 的关联钱包</td><td>用气泡图/转账溯源一眼现形</td></tr><tr><td>健康筹码结构</td><td>剔除池子和黑洞后前 10 持仓合计 &lt; 18%–20%，且买入时间与资金源分散</td><td>自然市场博弈才有深度</td></tr><tr><td>结合指标看</td><td>高 Top10 占比 + 浅池子（&lt;$30,000）= 极易瞬间腰斩归零</td><td>在下方矩阵实时测算</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填跑路手法指标 7 维红绿灯矩阵与安全指数实时测算台</h2>
+      <span class="tool-mode">7 维红绿灯 · 实时微调对比</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>在区块浏览器打开代币 Holders 列表，先剔除黑洞地址（0x...dEaD）与 DEX 流动性池合约。</div></li><li><div>累加剩下普通钱包里前 10 名的持仓百分比，同时抽查前 20 名地址的首笔 Gas 来源是否同源。</div></li><li><div>把统计数字填入下方【7 维红绿灯测算台】，观察是否触发红灯高危组合。</div></li><li><div>面对 0 区块狙击老鼠仓扎堆的新币，坚决不接高潮拉升盘。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>远离红灯新盘！如果你曾在高危土狗新币的前端或陌生路由点过授权，立即前往 ailgns.dev 授权撤销中心（#/revoke）把钱包内所有主流币授权归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">已交互高危跑路新盘？立刻前往 ailgns.dev 撤权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/tokensniffer-rug/">返回 ER-07 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>看 Top 10 持仓时，为什么一定要先剔除池子合约和黑洞地址？</summary><p>因为黑洞里的币永久销毁、DEX 池子里的币供市场买卖，把它们算进“大户持仓”会造成误判；真正要盯死的是随时能一键砸盘的普通 EOA 和未知合约持仓。</p></details><details><summary>有些项目把 40% 筹码分成了 40 个各占 1% 的地址，怎么识破？</summary><p>点开这批地址的交易记录，看它们的首次入账时间（是不是都在开盘同一分钟）以及它们的 Gas 是不是来自同一个中转钱包或同一批交易所同额提现。</p></details><details><summary>如果大户持仓高但宣称“已锁仓在多签”，可信吗？</summary><p>只看链上事实：确认锁仓合约开源不可提前强解、多签透明且有明确分期释放时间表，否则一律按随时可砸盘的高集中筹码对待。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-07 跑路红绿灯门户）</h2>
+        <p>继续排查本科室其余 10 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/tokensniffer-rug/">查看全部 10 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/honeypot-whitelist/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">白名单貔貅盘拆解</h3>
+            <code style="margin-top:4px">require(isWhitelisted[from] || to != pair) · 只进不出单边拉盘</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/mint-dump-rug/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">印钞砸盘 Rug Pull</h3>
+            <code style="margin-top:4px">mint(hacker, 1e27) → swapExactTokensForETH() · 一笔交易砸干底池</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/fake-renounce-backdoor/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">假放弃权限后门拆解</h3>
+            <code style="margin-top:4px">renounceOwnership() 已调用，但 hiddenAdmin / recoverOwner() 仍存活</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/lp-not-locked/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">LP 未锁仓随时撤池</h3>
+            <code style="margin-top:4px">LP Locked &lt; 50% · 部署者钱包持有 LP Token · removeLiquidity() 一键清零</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/goplus-honeypot/"><strong>ER-04 代币安全体检门户</strong><span>对标 GoPlus Security (gopluslabs.io) · 共 14 份独立急诊档案</span></a></li><li><a href="/products/certik-contract-check/"><strong>ER-05 合约审计与权限门户</strong><span>对标 CertiK Skynet (skynet.certik.com) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "tokensniffer-rug", "portal_code": "ER-07", "workbench": "rug", "slug": "top10-whale-dump", "short_title": "前 10 巨鲸砸盘拆解", "level": "red", "steps": ["在区块浏览器打开代币 Holders 列表，先剔除黑洞地址（0x...dEaD）与 DEX 流动性池合约。", "累加剩下普通钱包里前 10 名的持仓百分比，同时抽查前 20 名地址的首笔 Gas 来源是否同源。", "把统计数字填入下方【7 维红绿灯测算台】，观察是否触发红灯高危组合。", "面对 0 区块狙击老鼠仓扎堆的新币，坚决不接高潮拉升盘。"], "preset": {"top10": 62, "lplock": 100, "lpdays": 365, "buytax": 0, "selltax": 0, "owner": "renounced", "liq": 55000, "source": "yes", "label": "典型软跑路样本：烧 LP + 0 税 + 放弃 Owner，但前 10 持仓高达 62%"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 跑路红绿灯门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

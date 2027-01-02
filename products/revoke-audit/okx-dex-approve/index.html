@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OKX DEX 聚合路由（TokenApprove）高额授权体检与清理 | ER-01 TxTriage 链上急诊室</title>
+<meta name="description" content="OKX Web3 钱包的 DEX 聚合功能通常使用专用的 TokenApprove 代理合约（各链独立部署）来划转代币。由于用户高频跨链闪兑极易在多条链累积大量无限额授权，建议定期逐链核查 TokenApprove 地址是否为官方正版，并清理闲置币种的无限授权。">
+<link rel="canonical" href="https://txtriage.org/products/revoke-audit/okx-dex-approve/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="OKX DEX 聚合路由（TokenApprove）高额授权体检与清理 | TxTriage">
+<meta property="og:description" content="OKX Web3 钱包的 DEX 聚合功能通常使用专用的 TokenApprove 代理合约（各链独立部署）来划转代币。由于用户高频跨链闪兑极易在多条链累积大量无限额授权，建议定期逐链核查 TokenApprove 地址是否为官方正版，并清理闲置币种的无限授权。">
+<meta property="og:url" content="https://txtriage.org/products/revoke-audit/okx-dex-approve/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="OKX DEX 路由授权清理 | TxTriage">
+<meta name="twitter:description" content="OKX Web3 钱包的 DEX 聚合功能通常使用专用的 TokenApprove 代理合约（各链独立部署）来划转代币。由于用户高频跨链闪兑极易在多条链累积大量无限额授权，建议定期逐链核查 TokenApprove 地址是否为官方正版，并清理闲置币种的无限授权。">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/revoke-audit/okx-dex-approve/#app",
+      "name": "OKX DEX 路由授权清理 | TxTriage ER-01",
+      "url": "https://txtriage.org/products/revoke-audit/okx-dex-approve/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "OKX Web3 钱包的 DEX 聚合功能通常使用专用的 TokenApprove 代理合约（各链独立部署）来划转代币。由于用户高频跨链闪兑极易在多条链累积大量无限额授权，建议定期逐链核查 TokenApprove 地址是否为官方正版，并清理闲置币种的无限授权。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/revoke-audit/okx-dex-approve/#howto",
+      "name": "OKX DEX 路由授权清理 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "OKX Web3 钱包的 DEX 聚合功能通常使用专用的 TokenApprove 代理合约（各链独立部署）来划转代币。由于用户高频跨链闪兑极易在多条链累积大量无限额授权，建议定期逐链核查 TokenApprove 地址是否为官方正版，并清理闲置币种的无限授权。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "在下方选择你常用的网络与代币，填写公开地址与实际被授权的 Spender 合约执行只读检查。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "对照官方公开文档核验 Spender 是否为正版 TokenApprove；若地址陌生立即升级为红警撤权。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "前往 ailgns.dev 授权撤销中心（#/revoke）对不再频繁交易的大额代币执行归零。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "在 Anubis 链交易 LGNS / AiLGNS / DAI 时，顺手核查是否对陌生自定义合约留有授权。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "每月做一次全链授权大扫除，确保冷钱包地址零授权。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/revoke-audit/okx-dex-approve/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么 OKX 钱包里显示“授权管理”看到的授权和链上查到的有延迟？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "钱包自带列表依赖索引服务缓存，偶尔会延迟数分钟；最权威的方法是像本工具一样直接向节点 RPC 只读调用 allowance(owner, spender)。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "撤完 OKX DEX 的授权会影响我挂在 OKX 交易所里的币吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "完全不影响！交易所中心化账户与链上 Web3 自托管钱包是两套独立系统，链上撤权只作用于你的链上 0x 地址。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "在手机钱包内撤销授权点不动或一直转圈怎么办？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "先排查是否连错网络或 RPC 卡顿，或存在未确认的前序卡单 Nonce（可去 ER-02 查询）。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/revoke-audit/okx-dex-approve/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-01 高危授权撤销门户",
+          "item": "https://txtriage.org/products/revoke-audit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "OKX DEX 路由授权清理",
+          "item": "https://txtriage.org/products/revoke-audit/okx-dex-approve/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="okx-dex-approve" data-portal="revoke-audit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/revoke-audit/">ER-01 高危授权撤销门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">OKX DEX 路由授权清理</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-01 · 档案 #10 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Revoke.cash (revoke.cash)</span>
+    </div>
+    <h1>OKX DEX 聚合路由（TokenApprove）高额授权体检与清理</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：OKX TokenApprove Proxy · 多链 DEX 聚合授权管理</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#OKX Web3</li><li>#OKX DEX</li><li>#TokenApprove</li><li>#聚合路由</li><li>#撤权</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>OKX Web3 钱包的 DEX 聚合功能通常使用专用的 TokenApprove 代理合约（各链独立部署）来划转代币。由于用户高频跨链闪兑极易在多条链累积大量无限额授权，建议定期逐链核查 TokenApprove 地址是否为官方正版，并清理闲置币种的无限授权。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>架构特征</td><td>前端路由与扣币代理（TokenApprove）分离，实际 Spender 是 TokenApprove 合约</td><td>核对授权时需查对应该链的官方 TokenApprove 地址</td></tr><tr><td>多链累积痛点</td><td>在 BSC、Polygon、ETH、Arbitrum、Base 频繁一键闪兑后遗留十几条无限授权</td><td>时间久了自己都记不清哪些币有授权</td></tr><tr><td>真假识别</td><td>仿冒 OKX 客服或网页版假 DEX 会要求你向陌生个人/恶意合约授权</td><td>只认官方 App 内置模块，绝不点陌生链接</td></tr><tr><td>联动排查</td><td>若在 OKX 钱包遇到交易一直 Pending 假卡单，联动排查 ER-02/okx-pending-ghost</td><td>授权清理前先确认无卡单堵塞 Nonce</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填参数只读 Allowance 体检与撤销 Calldata 生成台</h2>
+      <span class="tool-mode">官方优先 RPC · 0 签名只读</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>在下方选择你常用的网络与代币，填写公开地址与实际被授权的 Spender 合约执行只读检查。</div></li><li><div>对照官方公开文档核验 Spender 是否为正版 TokenApprove；若地址陌生立即升级为红警撤权。</div></li><li><div>前往 ailgns.dev 授权撤销中心（#/revoke）对不再频繁交易的大额代币执行归零。</div></li><li><div>在 Anubis 链交易 LGNS / AiLGNS / DAI 时，顺手核查是否对陌生自定义合约留有授权。</div></li><li><div>每月做一次全链授权大扫除，确保冷钱包地址零授权。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果只读体检发现无限授权或陌生 Spender 残留额度，立即前往 ailgns.dev 授权撤销中心执行链上 approve(spender, 0) 或 setApprovalForAll(op, false) 归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 授权撤销中心一键归零 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/revoke-audit/">返回 ER-01 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>为什么 OKX 钱包里显示“授权管理”看到的授权和链上查到的有延迟？</summary><p>钱包自带列表依赖索引服务缓存，偶尔会延迟数分钟；最权威的方法是像本工具一样直接向节点 RPC 只读调用 allowance(owner, spender)。</p></details><details><summary>撤完 OKX DEX 的授权会影响我挂在 OKX 交易所里的币吗？</summary><p>完全不影响！交易所中心化账户与链上 Web3 自托管钱包是两套独立系统，链上撤权只作用于你的链上 0x 地址。</p></details><details><summary>在手机钱包内撤销授权点不动或一直转圈怎么办？</summary><p>先排查是否连错网络或 RPC 卡顿，或存在未确认的前序卡单 Nonce（可去 ER-02 查询）。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-01 高危授权撤销门户）</h2>
+        <p>继续排查本科室其余 15 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/revoke-audit/">查看全部 15 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/anubis-lgns-approve/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Anubis LGNS 授权体检</h3>
+            <code style="margin-top:4px">LGNS (Anubis 6714) · 0x4D1D808a081FdAc440703b3765FC61f8028C06B8 · 9 decimals</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/anubis-ailgns-approve/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Anubis AiLGNS 授权体检</h3>
+            <code style="margin-top:4px">AiLGNS (Anubis 6714) · 0x256edb652db43e721ec6a12b6b51b6967d3bb8cb · 18 decimals</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/anubis-dai-approve/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Anubis DAI 授权体检</h3>
+            <code style="margin-top:4px">DAI (ERC-20, 6714) · 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14 · 18 decimals</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/revoke-audit/metamask-swap-router/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">MetaMask 闪兑授权清理</h3>
+            <code style="margin-top:4px">MetaMask Swap Router 0x881D40237659C251811CEC9c364ef91dC08D300C</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名拆解门户</strong><span>对标 ScamSniffer (scamsniffer.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "revoke-audit", "portal_code": "ER-01", "workbench": "revoke", "slug": "okx-dex-approve", "short_title": "OKX DEX 路由授权清理", "level": "orange", "steps": ["在下方选择你常用的网络与代币，填写公开地址与实际被授权的 Spender 合约执行只读检查。", "对照官方公开文档核验 Spender 是否为正版 TokenApprove；若地址陌生立即升级为红警撤权。", "前往 ailgns.dev 授权撤销中心（#/revoke）对不再频繁交易的大额代币执行归零。", "在 Anubis 链交易 LGNS / AiLGNS / DAI 时，顺手核查是否对陌生自定义合约留有授权。", "每月做一次全链授权大扫除，确保冷钱包地址零授权。"], "preset": {"chain": "56", "token": "0x55d398326f99059fF775485246999027B3197955", "token_symbol": "USDT (BSC)", "decimals": 18, "spender": "0x2c34A2Fb1d0b4f55de51E1d0bDEfaDDce6b7cDD6", "spender_label": "OKX DEX TokenApprove 代理示例", "revoke_type": "erc20", "demo_allowance": "unlimited"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 高危授权撤销门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

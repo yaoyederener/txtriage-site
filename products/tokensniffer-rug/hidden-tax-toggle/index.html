@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>隐藏税率开关与反狙击超时不关（Hidden Tax Toggle）跑路拆解 | ER-07 TxTriage 链上急诊室</title>
+<meta name="description" content="许多跑路盘在发币头几个小时把买卖税设为 0% 或 1%，轻松通过各类榜单与社区口碑扩散；等资金大量涌入后，项目方触发隐藏在合约里的开关函数，把卖出税悄无声息拉到 35%～99%，或者在每次卖单超过 $100 时触发惩罚高税，持续隐蔽吸血直至池子枯竭。">
+<link rel="canonical" href="https://txtriage.org/products/tokensniffer-rug/hidden-tax-toggle/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="隐藏税率开关与反狙击超时不关（Hidden Tax Toggle）跑路拆解 | TxTriage">
+<meta property="og:description" content="许多跑路盘在发币头几个小时把买卖税设为 0% 或 1%，轻松通过各类榜单与社区口碑扩散；等资金大量涌入后，项目方触发隐藏在合约里的开关函数，把卖出税悄无声息拉到 35%～99%，或者在每次卖单超过 $100 时触发惩罚高税，持续隐蔽吸血直至池子枯竭。">
+<meta property="og:url" content="https://txtriage.org/products/tokensniffer-rug/hidden-tax-toggle/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="隐藏税率开关拆解 | TxTriage">
+<meta name="twitter:description" content="许多跑路盘在发币头几个小时把买卖税设为 0% 或 1%，轻松通过各类榜单与社区口碑扩散；等资金大量涌入后，项目方触发隐藏在合约里的开关函数，把卖出税悄无声息拉到 35%～99%，或者在每次卖单超过 $100 时触发惩罚高税，持续隐蔽吸血直至池子枯竭。">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/hidden-tax-toggle/#app",
+      "name": "隐藏税率开关拆解 | TxTriage ER-07",
+      "url": "https://txtriage.org/products/tokensniffer-rug/hidden-tax-toggle/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "许多跑路盘在发币头几个小时把买卖税设为 0% 或 1%，轻松通过各类榜单与社区口碑扩散；等资金大量涌入后，项目方触发隐藏在合约里的开关函数，把卖出税悄无声息拉到 35%～99%，或者在每次卖单超过 $100 时触发惩罚高税，持续隐蔽吸血直至池子枯竭。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/hidden-tax-toggle/#howto",
+      "name": "隐藏税率开关拆解 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "许多跑路盘在发币头几个小时把买卖税设为 0% 或 1%，轻松通过各类榜单与社区口碑扩散；等资金大量涌入后，项目方触发隐藏在合约里的开关函数，把卖出税悄无声息拉到 35%～99%，或者在每次卖单超过 $100 时触发惩罚高税，持续隐蔽吸血直至池子枯竭。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "买入新币前先查源码中的税率变量是否带不可变硬上限（cap <= 10%）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "观察区块浏览器近期大额卖单（>$500）的实际成交换出金额，对比行情价计算真实隐形扣税率。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "在下方红绿灯矩阵录入买税、卖税与 Owner 状态，核验综合跑路分。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "发现税率异常暗涨时立即停止加仓，并前往 ailgns.dev/#/revoke 清理对该币路由的授权。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/hidden-tax-toggle/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么我测了 10 美元卖单税率只有 2%，卖 2000 美元时突然扣了我 40%？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "这是典型的“按金额触发阶梯暗税”陷阱，代码里判断卖出量超过某个阈值或超过池子 0.5% 就执行惩罚性高税，专门坑用小单试卖的大户。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "发现币的卖出税被项目方调到 40% 了，该不该等他调回来再卖？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "极少有把卖税暗调到 40% 的匿名盘还会良心发现调回去，往往下一步就是调到 99% 或直接撤池；请理性评估残值并绝不继续补仓。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何确认一个代币的税率永远不可能被调高？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "同时满足两项之一即可：1. 源码税率为 constant 常量写死且无代理；2. 源码有硬编码 require(fee <= X) 且 Owner 已放弃。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/tokensniffer-rug/hidden-tax-toggle/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-07 跑路红绿灯门户",
+          "item": "https://txtriage.org/products/tokensniffer-rug/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "隐藏税率开关拆解",
+          "item": "https://txtriage.org/products/tokensniffer-rug/hidden-tax-toggle/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="hidden-tax-toggle" data-portal="tokensniffer-rug">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/tokensniffer-rug/">ER-07 跑路红绿灯门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">隐藏税率开关拆解</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-07 · 档案 #09 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 TokenSniffer (tokensniffer.com)</span>
+    </div>
+    <h1>隐藏税率开关与反狙击超时不关（Hidden Tax Toggle）跑路拆解</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：launchTax / dynamicFee · 开盘低税吸筹、高位突然开启 50%~99% 抽水</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#隐藏税率</li><li>#动态改税</li><li>#高卖税</li><li>#Rug Pull</li><li>#TokenSniffer</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>许多跑路盘在发币头几个小时把买卖税设为 0% 或 1%，轻松通过各类榜单与社区口碑扩散；等资金大量涌入后，项目方触发隐藏在合约里的开关函数，把卖出税悄无声息拉到 35%～99%，或者在每次卖单超过 $100 时触发惩罚高税，持续隐蔽吸血直至池子枯竭。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>常见伪装借口</td><td>“防机器人动态税率”“护盘阶梯税”“大额卖出调节税”</td><td>代码往往允许管理员手动随时调到 99%</td></tr><tr><td>温水煮青蛙手法</td><td>不直接调 99% 怕被立刻发现，而是先悄悄调到 15% → 30% → 60% 慢慢吸干</td><td>散户以为只是滑点大，其实本金被抽走一半</td></tr><tr><td>对比透明税率</td><td>合规带税币（如 gLGNS 2% 卖出税）公开固定透明；恶意盘则动态无上限</td><td>核心差距在“是否可被任意上调”</td></tr><tr><td>一键自检</td><td>在下方 7 维红绿灯中填入实际测得的高卖税，立见红灯警示</td><td>同时配合 ER-05/fee-modifiable-99pct 审源码</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填跑路手法指标 7 维红绿灯矩阵与安全指数实时测算台</h2>
+      <span class="tool-mode">7 维红绿灯 · 实时微调对比</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>买入新币前先查源码中的税率变量是否带不可变硬上限（cap &lt;= 10%）。</div></li><li><div>观察区块浏览器近期大额卖单（&gt;$500）的实际成交换出金额，对比行情价计算真实隐形扣税率。</div></li><li><div>在下方红绿灯矩阵录入买税、卖税与 Owner 状态，核验综合跑路分。</div></li><li><div>发现税率异常暗涨时立即停止加仓，并前往 ailgns.dev/#/revoke 清理对该币路由的授权。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>远离红灯新盘！如果你曾在高危土狗新币的前端或陌生路由点过授权，立即前往 ailgns.dev 授权撤销中心（#/revoke）把钱包内所有主流币授权归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">已交互高危跑路新盘？立刻前往 ailgns.dev 撤权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/tokensniffer-rug/">返回 ER-07 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>为什么我测了 10 美元卖单税率只有 2%，卖 2000 美元时突然扣了我 40%？</summary><p>这是典型的“按金额触发阶梯暗税”陷阱，代码里判断卖出量超过某个阈值或超过池子 0.5% 就执行惩罚性高税，专门坑用小单试卖的大户。</p></details><details><summary>发现币的卖出税被项目方调到 40% 了，该不该等他调回来再卖？</summary><p>极少有把卖税暗调到 40% 的匿名盘还会良心发现调回去，往往下一步就是调到 99% 或直接撤池；请理性评估残值并绝不继续补仓。</p></details><details><summary>如何确认一个代币的税率永远不可能被调高？</summary><p>同时满足两项之一即可：1. 源码税率为 constant 常量写死且无代理；2. 源码有硬编码 require(fee &lt;= X) 且 Owner 已放弃。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-07 跑路红绿灯门户）</h2>
+        <p>继续排查本科室其余 10 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/tokensniffer-rug/">查看全部 10 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/presale-rug-pull/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">私募预售卷款跑路</h3>
+            <code style="margin-top:4px">Direct EOA Presale · 募资 500 ETH 却不加池子或仅加 10% 后立刻砸穿</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/lp-not-locked/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">LP 未锁仓随时撤池</h3>
+            <code style="margin-top:4px">LP Locked &lt; 50% · 部署者钱包持有 LP Token · removeLiquidity() 一键清零</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/top10-whale-dump/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">前 10 巨鲸砸盘拆解</h3>
+            <code style="margin-top:4px">Top 10 Non-LP Holders &gt; 40% · 老鼠仓分散伪装与联合砸盘</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tokensniffer-rug/migrator-code-rug/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Migrator 迁移后门跑路</h3>
+            <code style="margin-top:4px">MasterChef.migrate(pid) · setMigrator() 偷走全部用户质押 LP</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/goplus-honeypot/"><strong>ER-04 代币安全体检门户</strong><span>对标 GoPlus Security (gopluslabs.io) · 共 14 份独立急诊档案</span></a></li><li><a href="/products/certik-contract-check/"><strong>ER-05 合约审计与权限门户</strong><span>对标 CertiK Skynet (skynet.certik.com) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "tokensniffer-rug", "portal_code": "ER-07", "workbench": "rug", "slug": "hidden-tax-toggle", "short_title": "隐藏税率开关拆解", "level": "red", "steps": ["买入新币前先查源码中的税率变量是否带不可变硬上限（cap <= 10%）。", "观察区块浏览器近期大额卖单（>$500）的实际成交换出金额，对比行情价计算真实隐形扣税率。", "在下方红绿灯矩阵录入买税、卖税与 Owner 状态，核验综合跑路分。", "发现税率异常暗涨时立即停止加仓，并前往 ailgns.dev/#/revoke 清理对该币路由的授权。"], "preset": {"top10": 32, "lplock": 70, "lpdays": 45, "buytax": 1, "selltax": 38, "owner": "eoa", "liq": 52000, "source": "yes", "label": "隐蔽高卖税抽水：买税 1%、卖税已偷偷调至 38% 且单 EOA 可继续上调"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 跑路红绿灯门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

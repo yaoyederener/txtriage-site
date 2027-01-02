@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>execution reverted（无原因泛化回滚）根因排查与解码指南 | ER-03 TxTriage 链上急诊室</title>
+<meta name="description" content="execution reverted 是 EVM 最常见的总括报错，只代表合约内部的 require/revert 条件没有满足、本次状态修改已全部回滚（代币没丢，已用 Gas 不退）。单看这四个字无法定位具体病因，必须展开钱包 Error Details 提取 0x08c379a0 或 4 字节自定义错误 Hex">
+<link rel="canonical" href="https://txtriage.org/products/tenderly-revert/execution-reverted/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="execution reverted（无原因泛化回滚）根因排查与解码指南 | TxTriage">
+<meta property="og:description" content="execution reverted 是 EVM 最常见的总括报错，只代表合约内部的 require/revert 条件没有满足、本次状态修改已全部回滚（代币没丢，已用 Gas 不退）。单看这四个字无法定位具体病因，必须展开钱包 Error Details 提取 0x08c379a0 或 4 字节自定义错误 Hex">
+<meta property="og:url" content="https://txtriage.org/products/tenderly-revert/execution-reverted/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="execution reverted | TxTriage">
+<meta name="twitter:description" content="execution reverted 是 EVM 最常见的总括报错，只代表合约内部的 require/revert 条件没有满足、本次状态修改已全部回滚（代币没丢，已用 Gas 不退）。单看这四个字无法定位具体病因，必须展开钱包 Error Details 提取 0x08c379a0 或 4 字节自定义错误 Hex">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/tenderly-revert/execution-reverted/#app",
+      "name": "execution reverted | TxTriage ER-03",
+      "url": "https://txtriage.org/products/tenderly-revert/execution-reverted/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "execution reverted 是 EVM 最常见的总括报错，只代表合约内部的 require/revert 条件没有满足、本次状态修改已全部回滚（代币没丢，已用 Gas 不退）。单看这四个字无法定位具体病因，必须展开钱包 Error Details 提取 0x08c379a0 或 4 字节自定义错误 Hex，并依次核查滑点、授权、余额、税率与 Gas 上限。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/tenderly-revert/execution-reverted/#howto",
+      "name": "execution reverted 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "execution reverted 是 EVM 最常见的总括报错，只代表合约内部的 require/revert 条件没有满足、本次状态修改已全部回滚（代币没丢，已用 Gas 不退）。单看这四个字无法定位具体病因，必须展开钱包 Error Details 提取 0x08c379a0 或 4 字节自定义错误 Hex，并依次核查滑点、授权、余额、税率与 Gas 上限。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "展开钱包报错窗口的“详细信息 / Raw Error”，复制完整报错文本或 0x 开头的十六进制 data 贴入下方解码台。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "若是兑换交易，依次核查：目标代币余额是否够、是否已完成 Approve 授权、滑点是否覆盖卖出税（如 gLGNS 2%）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "若是交互合约功能（质押、领奖、销毁），核对是否满足最低金额、时间窗口与每日额度限制。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "检查目标代币是不是蜜罐/暂停交易合约（可联动 ER-04 体检）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "如果交易已上链失败，去 ailgns.dev 中文浏览器（#/scan）看 Gas Used 是否接近 100%（区分 Out of Gas 与业务回滚）。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/tenderly-revert/execution-reverted/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "钱包在点击确认前就弹出 execution reverted，这时候扣 Gas 了吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "没有！发交易前就弹窗报错说明钱包在做 eth_estimateGas 预演模拟时就被节点拦截了，这其实帮你在上链前省下了冤枉 Gas。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "强制无视警告把 Gas Limit 改大强行发出去能绕过 execution reverted 吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "绝对不能！如果是业务逻辑回滚（如授权不足、滑点过低、限额已满），强行广播只会必然上链失败并白白烧光高额 Gas。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么有些新合约报错不带英文文字，只返回 0x 开头的 10 位编码？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Solidity 0.8.4+ 引入了 Custom Error（4 字节函数选择器）来省 Gas，比如 0xfb8f41b2 代表 ERC20InsufficientAllowance，本工具词典已内置主流自定义错误识别。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/tenderly-revert/execution-reverted/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-03 EVM 报错代码百科门户",
+          "item": "https://txtriage.org/products/tenderly-revert/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "execution reverted",
+          "item": "https://txtriage.org/products/tenderly-revert/execution-reverted/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="execution-reverted" data-portal="tenderly-revert">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/tenderly-revert/">ER-03 EVM 报错代码百科门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">execution reverted</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-03 · 档案 #01 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Tenderly (tenderly.co)</span>
+    </div>
+    <h1>execution reverted（无原因泛化回滚）根因排查与解码指南</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：execution reverted (no reason string) · Status 0x0</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#execution reverted</li><li>#合约回滚</li><li>#Status 0x0</li><li>#EVM</li><li>#RocketSwap</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>execution reverted 是 EVM 最常见的总括报错，只代表合约内部的 require/revert 条件没有满足、本次状态修改已全部回滚（代币没丢，已用 Gas 不退）。单看这四个字无法定位具体病因，必须展开钱包 Error Details 提取 0x08c379a0 或 4 字节自定义错误 Hex，并依次核查滑点、授权、余额、税率与 Gas 上限。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>资金是否丢失</td><td>回执 Status 0x0 时所有代币转移全部撤销回滚，仅消耗已用 Gas</td><td>代币仍在原钱包，不必恐慌</td></tr><tr><td>5 大高频真凶</td><td>1. 滑点不足/税率；2. 未授权/额度不足；3. 余额不足；4. 期限过期；5. 合约黑名单/暂停</td><td>按顺序 60 秒可排查完毕</td></tr><tr><td>提取深层线索</td><td>展开报错详情复制 data（0x08c379a0 / 0x4e487b71 / 自定义 4 字节错误）</td><td>贴进下方解码器直接翻译成中文</td></tr><tr><td>Anubis 高发点</td><td>RocketSwap 卖 gLGNS 未覆盖 2% 卖出税，或 Polygon 销毁未满足 500 起/84,000 上限</td><td>查明原因前绝不原样重试</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填报错原文 / ABI Hex 本地解码与急诊修复台</h2>
+      <span class="tool-mode">纯浏览器离线解码 · Error/Panic</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>展开钱包报错窗口的“详细信息 / Raw Error”，复制完整报错文本或 0x 开头的十六进制 data 贴入下方解码台。</div></li><li><div>若是兑换交易，依次核查：目标代币余额是否够、是否已完成 Approve 授权、滑点是否覆盖卖出税（如 gLGNS 2%）。</div></li><li><div>若是交互合约功能（质押、领奖、销毁），核对是否满足最低金额、时间窗口与每日额度限制。</div></li><li><div>检查目标代币是不是蜜罐/暂停交易合约（可联动 ER-04 体检）。</div></li><li><div>如果交易已上链失败，去 ailgns.dev 中文浏览器（#/scan）看 Gas Used 是否接近 100%（区分 Out of Gas 与业务回滚）。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果失败交易已经上链（Status 0x0），前往 ailgns.dev 中文区块浏览器核对原始 Input、Gas 消耗比例与事件日志，杜绝盲目重试白花 Gas。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器核查完整回执与日志 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/tenderly-revert/">返回 ER-03 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>钱包在点击确认前就弹出 execution reverted，这时候扣 Gas 了吗？</summary><p>没有！发交易前就弹窗报错说明钱包在做 eth_estimateGas 预演模拟时就被节点拦截了，这其实帮你在上链前省下了冤枉 Gas。</p></details><details><summary>强制无视警告把 Gas Limit 改大强行发出去能绕过 execution reverted 吗？</summary><p>绝对不能！如果是业务逻辑回滚（如授权不足、滑点过低、限额已满），强行广播只会必然上链失败并白白烧光高额 Gas。</p></details><details><summary>为什么有些新合约报错不带英文文字，只返回 0x 开头的 10 位编码？</summary><p>Solidity 0.8.4+ 引入了 Custom Error（4 字节函数选择器）来省 Gas，比如 0xfb8f41b2 代表 ERC20InsufficientAllowance，本工具词典已内置主流自定义错误识别。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-03 EVM 报错代码百科门户）</h2>
+        <p>继续排查本科室其余 20 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/tenderly-revert/">查看全部 20 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/insufficient-funds-for-gas/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">insufficient funds for gas</h3>
+            <code style="margin-top:4px">insufficient funds for gas * price + value · 原生 Gas 余额不足</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/tenderly-revert/nonce-too-low/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">nonce too low</h3>
+            <code style="margin-top:4px">nonce too low: next nonce N, tx nonce M</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/replacement-transaction-underpriced/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">replacement underpriced</h3>
+            <code style="margin-top:4px">replacement transaction underpriced · 同 Nonce 加价不足 10%</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tenderly-revert/caller-is-not-owner/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">caller is not the owner</h3>
+            <code style="margin-top:4px">Ownable: caller is not the owner · 0x118cdaa7 OwnableUnauthorizedAccount</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/etherscan-tx-doctor/"><strong>ER-02 卡单与 Nonce 急救门户</strong><span>对标 Etherscan (etherscan.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 与资金流分析门户</strong><span>对标 Phalcon / Blockscout (explorer.phalcon.xyz) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "tenderly-revert", "portal_code": "ER-03", "workbench": "revert", "slug": "execution-reverted", "short_title": "execution reverted", "level": "orange", "steps": ["展开钱包报错窗口的“详细信息 / Raw Error”，复制完整报错文本或 0x 开头的十六进制 data 贴入下方解码台。", "若是兑换交易，依次核查：目标代币余额是否够、是否已完成 Approve 授权、滑点是否覆盖卖出税（如 gLGNS 2%）。", "若是交互合约功能（质押、领奖、销毁），核对是否满足最低金额、时间窗口与每日额度限制。", "检查目标代币是不是蜜罐/暂停交易合约（可联动 ER-04 体检）。", "如果交易已上链失败，去 ailgns.dev 中文浏览器（#/scan）看 Gas Used 是否接近 100%（区分 Out of Gas 与业务回滚）。"], "preset": {"raw_error": "execution reverted", "hex_sample": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001a494e53554646494349454e545f4f55545055545f414d4f554e54000000000000", "error_code": "execution reverted", "category": "evm", "hint": "提示：已预填经典 0x08c379a0 编码样例，点击上方按钮即可查看本地 ABI 解码还原结果。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev EVM 报错代码百科门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -34,7 +34,11 @@
       "isAccessibleForFree": true,
       "dateModified": "2027-01-02",
       "description": "对标 Phalcon / Blockscout 的浏览器本地 EVM Calldata ABI 解码器，支持 approve、transfer、transferFrom、setApprovalForAll、DEX swap 及嵌套 multicall(bytes[]) 中文拆解与 Anubis 白名单合约标注。",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
     },
     {
       "@type": "FAQPage",
@@ -44,45 +48,142 @@
         {
           "@type": "Question",
           "name": "钱包确认页里的“十六进制数据 / Hex Data”到底是什么？",
-          "acceptedAnswer": { "@type": "Answer", "text": "那就是发送给智能合约的 Calldata：最前面 10 个字符（0x 加 8 位十六进制，即 4 字节）是函数选择器（如 0x095ea7b3 代表 approve），后面每 64 个字符（32 字节）为一个参数槽位，包含收款地址、授权数量或截止时间。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "那就是发送给智能合约的 Calldata：最前面 10 个字符（0x 加 8 位十六进制，即 4 字节）是函数选择器（如 0x095ea7b3 代表 approve），后面每 64 个字符（32 字节）为一个参数槽位，包含收款地址、授权数量或截止时间。"
+          }
         },
         {
           "@type": "Question",
           "name": "为什么黑客特别喜欢在 multicall 里夹带恶意调用？",
-          "acceptedAnswer": { "@type": "Answer", "text": "multicall(bytes[]) 可以在一笔交易中顺序执行多条子调用。普通钱包前端有时只显示最外层方法名 multicall，看不到里面嵌套了 approve(无限额) 或 transferFrom。本工具可递归把每一条子调用全部翻出来。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "multicall(bytes[]) 可以在一笔交易中顺序执行多条子调用。普通钱包前端有时只显示最外层方法名 multicall，看不到里面嵌套了 approve(无限额) 或 transferFrom。本工具可递归把每一条子调用全部翻出来。"
+          }
         },
         {
           "@type": "Question",
           "name": "解码 LGNS 与 AiLGNS 数量时为什么精度选错了会差十亿倍？",
-          "acceptedAnswer": { "@type": "Answer", "text": "Calldata 里存的是不带小数点的最小整数单位。LGNS 是 9 位精度（除以 10^9），而 AiLGNS、gLGNS、DAI 是 18 位精度（除以 10^18），选择对应精度即可还原真实数量。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Calldata 里存的是不带小数点的最小整数单位。LGNS 是 9 位精度（除以 10^9），而 AiLGNS、gLGNS、DAI 是 18 位精度（除以 10^18），选择对应精度即可还原真实数量。"
+          }
         }
       ]
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
-        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
-        { "@type": "ListItem", "position": 3, "name": "ER-10 Calldata 中文拆解器", "item": "https://txtriage.org/products/phalcon-trace/" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全与排错工具",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-10 Calldata 中文拆解器",
+          "item": "https://txtriage.org/products/phalcon-trace/"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://txtriage.org/products/phalcon-trace/#entity-list",
+      "name": "ER-10 Calldata 与资金流分析门户实体急诊档案库",
+      "numberOfItems": 10,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ERC-20 transfer(address,uint256) 转账 Calldata 参数拆解模板",
+          "url": "https://txtriage.org/products/phalcon-trace/erc20-transfer-decode/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "approve(address,uint256) 无限授权（MAX_UINT256）Calldata 解剖模板",
+          "url": "https://txtriage.org/products/phalcon-trace/approve-max-decode/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "multicall(bytes[]) 嵌套批量调用递归解剖模板（防夹带恶意子调用）",
+          "url": "https://txtriage.org/products/phalcon-trace/multicall-batch-trace/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "DEX 多跳兑换路由（SupportingFeeOnTransferTokens / Path 路径）拆解",
+          "url": "https://txtriage.org/products/phalcon-trace/dex-router-hops/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "闪电贷交易结构（FlashLoan 借还原子调用）资金流分析模板",
+          "url": "https://txtriage.org/products/phalcon-trace/flashloan-tx-trace/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "跨链桥存入与锁定（Bridge Deposit / Lock）Calldata 核验模板",
+          "url": "https://txtriage.org/products/phalcon-trace/bridge-deposit-trace/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "CREATE2 预计算地址钓鱼与动态部署（先偷再建合约）追踪模板",
+          "url": "https://txtriage.org/products/phalcon-trace/contract-create2-trace/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "delegatecall / EIP-7702 代理执行与权限上下文劫持调用拆解",
+          "url": "https://txtriage.org/products/phalcon-trace/delegatecall-7702-trace/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "非托管 OTC 托管订单簿结算（transferFrom 原子交割）Calldata 拆解",
+          "url": "https://txtriage.org/products/phalcon-trace/otc-escrow-settlement/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "Polygon gLGNS 销毁入口（500 LGNS 起 · 日限 84,000）Calldata 拆解",
+          "url": "https://txtriage.org/products/phalcon-trace/burn-power-calldata/"
+        }
       ]
     }
   ]
 }
 </script>
 <script type="module" src="/products/tools.js"></script>
+<script type="module" src="/portal-search.js"></script>
 </head>
 <body>
 <a class="skip" href="#tool-main">跳到 Calldata 拆解台</a>
 
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
     <nav class="site-nav" aria-label="主导航">
       <a href="/">首页分诊</a>
-      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
       <a href="/#rpc">连接体检</a>
-      <a href="/#cases">常见病例</a>
-      <a href="/#faq">问答</a>
+      <a href="/glossary/">安全术语</a>
     </nav>
   </div>
 </header>
@@ -160,6 +261,165 @@
       </table>
     </div>
   </section>
+
+  <!-- PORTAL_ARCHIVE_START -->
+  <section id="portal-archives" class="section" data-archive-filter aria-labelledby="pa-title">
+    <div class="section-head">
+      <div>
+        <span class="prod-kicker" data-level="yellow">ER-10 独立急诊档案库 · 共 10 页</span>
+        <h2 id="pa-title" style="margin-top:10px">Calldata 与资金流分析门户：全部 10 个深度实体急诊专页</h2>
+        <p>每个独立专页均内置对应场景的症状诊断表、预填参数交互急诊器、可执行处方、专属 FAQ 与主站安全执行入口。</p>
+      </div>
+      <a class="btn btn-secondary" href="/directory/#phalcon-trace">全站档案总库 →</a>
+    </div>
+    <div class="portal-search-row" style="margin-bottom:12px">
+      <label class="skip" for="af-input">在本科室档案中筛选</label>
+      <input id="af-input" data-af-input type="search" placeholder="在 10 份本科室档案中筛选关键词、报错码或合约…">
+      <label class="skip" for="af-level">按风险等级筛选</label>
+      <select id="af-level" data-af-level>
+        <option value="all">全部风险等级</option>
+        <option value="red">红警 · 立即止损</option>
+        <option value="orange">橙警 · 需要处理</option>
+        <option value="yellow">黄标 · 排错/观察</option>
+        <option value="green">绿标 · 安全/基准</option>
+      </select>
+    </div>
+    <p class="status" data-af-status role="status" aria-live="polite" style="margin-top:0">当前显示 10 / 10 份本科室独立急诊档案</p>
+    <ul class="archive-grid">
+      <li class="archive-item" data-af-item data-af-level="green" data-af-hay="ERC-20 transfer(address,uint256) 转账 Calldata 参数拆解模板 ERC-20 transfer 参数拆解 0xa9059cbb · transfer(address to, uint256 amount) transfer 0xa9059cbb Calldata 解码 LGNS 9位 ABI 所有 ERC-20 代币转账的底层 Calldata 均以 4 字节选择器 0xa9059cbb 开头，后跟两个 32 字节（64 位十六进制）槽位：槽位 1 是收款人 20 字节地址（去掉前导 24 个零），槽位 2 是不带小数点的最小整数金额。在 Anubis 链解码 LGNS 务必选 9 位精度，AiLGNS/gLGNS/DAI 选 18 位精度。">
+        <a class="archive-card" data-level="green" href="/products/phalcon-trace/erc20-transfer-decode/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#01</span>
+              <span class="lv-badge" data-level="green">绿标 · 安全/基准</span>
+            </div>
+            <h3 style="margin-top:10px">ERC-20 transfer 参数拆解</h3>
+            <code style="margin-top:6px">0xa9059cbb · transfer(address to, uint256 amount)</code>
+            <p style="margin-top:8px">所有 ERC-20 代币转账的底层 Calldata 均以 4 字节选择器 0xa9059cbb 开头，后跟两个 32 字节（64 位十六进制）槽位：槽位 …</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="approve(address,uint256) 无限授权（MAX_UINT256）Calldata 解剖模板 approve 无限授权解码 0x095ea7b3 · approve(address spender, uint256 0xffff...ffff) approve 0x095ea7b3 MAX_UINT256 无限授权 Calldata 钱包弹窗底层出现 0x095ea7b3 且槽位 2 满屏都是 ffff…ffff（64 个 f = 2^256 - 1）时，说明网页正在向你索要该代币的“无限额代扣权”。而把槽位 2 全部改成 64 个 0（0000…0000），就是标准的撤销授权交易 approve(spender, 0)！">
+        <a class="archive-card" data-level="red" href="/products/phalcon-trace/approve-max-decode/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#02</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">approve 无限授权解码</h3>
+            <code style="margin-top:6px">0x095ea7b3 · approve(address spender, uint256 0xffff...ffff)</code>
+            <p style="margin-top:8px">钱包弹窗底层出现 0x095ea7b3 且槽位 2 满屏都是 ffff…ffff（64 个 f = 2^256 - 1）时，说明网页正在向你索要该代币的“无…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="multicall(bytes[]) 嵌套批量调用递归解剖模板（防夹带恶意子调用） multicall 递归调用解剖 0xac9650d8 · multicall(bytes[] data) · 嵌套子调用逐层剥离 multicall 0xac9650d8 嵌套调用 夹带私货 ABI 递归解码 Uniswap V3、聚合器与现代合约高频使用 multicall(bytes[])（选择器 0xac9650d8）把多条操作塞进同一笔交易打包执行。它既能省 Gas，也常被钓鱼前端用来“掩人耳目”——外层只看到无害的 multicall 字样，里面却夹带了无限授权或盗币转账！本页支持纯本地递归剥出每一条内部子调用。">
+        <a class="archive-card" data-level="red" href="/products/phalcon-trace/multicall-batch-trace/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#03</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">multicall 递归调用解剖</h3>
+            <code style="margin-top:6px">0xac9650d8 · multicall(bytes[] data) · 嵌套子调用逐层剥离</code>
+            <p style="margin-top:8px">Uniswap V3、聚合器与现代合约高频使用 multicall(bytes[])（选择器 0xac9650d8）把多条操作塞进同一笔交易打包执行。它既能…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="DEX 多跳兑换路由（SupportingFeeOnTransferTokens / Path 路径）拆解 DEX 多跳兑换路径拆解 0x5c11d795 · swapExactTokensForTokensSupportingFeeOnTransferTokens DEX 路由 多跳路径 0x5c11d795 amountOutMin 滑点校验 在 RocketSwap 或 Uniswap V2 发起含税代币兑换（如 gLGNS → LGNS → DAI 多跳路由）时，核心选择器是 0x5c11d795。通过拆解 Calldata，你可以亲眼验证五大救命参数：卖出数量（amountIn）、最低保底到手量（amountOutMin，防三明治夹子！）、完整兑换路径数组（path）、最终收币地址（to）以及截止时间（deadline）。">
+        <a class="archive-card" data-level="orange" href="/products/phalcon-trace/dex-router-hops/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#04</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">DEX 多跳兑换路径拆解</h3>
+            <code style="margin-top:6px">0x5c11d795 · swapExactTokensForTokensSupportingFeeOnTransferTokens</code>
+            <p style="margin-top:8px">在 RocketSwap 或 Uniswap V2 发起含税代币兑换（如 gLGNS → LGNS → DAI 多跳路由）时，核心选择器是 0x5c11d7…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="闪电贷交易结构（FlashLoan 借还原子调用）资金流分析模板 闪电贷交易结构分析 0xab9c4b5d · flashLoanSimple(receiver, asset, amount, params, referral) 闪电贷 FlashLoan 0xab9c4b5d MEV 套利 资金流分析 闪电贷（如 Aave V3 的 flashLoanSimple 0xab9c4b5d）允许合约零抵押借出巨额资产，并在同一笔交易的回调函数 executeOperation() 内完成套利/清算/再融资，最后连本带微息归还——若尾声还不上整笔交易自动回滚。看懂闪电贷 Calldata，可瞬间区分正常清算套利与恶意价格预言机攻击。">
+        <a class="archive-card" data-level="orange" href="/products/phalcon-trace/flashloan-tx-trace/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#05</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">闪电贷交易结构分析</h3>
+            <code style="margin-top:6px">0xab9c4b5d · flashLoanSimple(receiver, asset, amount, params, referral)</code>
+            <p style="margin-top:8px">闪电贷（如 Aave V3 的 flashLoanSimple 0xab9c4b5d）允许合约零抵押借出巨额资产，并在同一笔交易的回调函数 executeO…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="跨链桥存入与锁定（Bridge Deposit / Lock）Calldata 核验模板 跨链桥 Deposit 参数核验 0xb6b55f25 · deposit(uint256 amount) / bridgeAsset · 源链存币参数验证 跨链桥 deposit 0xb6b55f25 源链锁定 资金流 跨链桥源链交易的核心是把资金锁进官方桥金库（如 deposit 0xb6b55f25 或各类桥路由锁仓函数），并附带目标链 Chain ID 与目标收款地址。签名前解码 Calldata 核对三大关键项——存入数量、目标链 ID、以及目标收款人没被前端篡改——是防止跨错链或遭假跨链桥截胡的最后一道保险。">
+        <a class="archive-card" data-level="yellow" href="/products/phalcon-trace/bridge-deposit-trace/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#06</span>
+              <span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span>
+            </div>
+            <h3 style="margin-top:10px">跨链桥 Deposit 参数核验</h3>
+            <code style="margin-top:6px">0xb6b55f25 · deposit(uint256 amount) / bridgeAsset · 源链存币参数验证</code>
+            <p style="margin-top:8px">跨链桥源链交易的核心是把资金锁进官方桥金库（如 deposit 0xb6b55f25 或各类桥路由锁仓函数），并附带目标链 Chain ID 与目标收款地址…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="CREATE2 预计算地址钓鱼与动态部署（先偷再建合约）追踪模板 CREATE2 钓鱼合约追踪 CREATE2 Factory · salt + initCode → 绕过黑名单与空白新地址伪装 CREATE2 预计算地址 绕过风控 钓鱼合约 追踪分析 高阶 Drainer 钓鱼团伙早已学会利用 EVM 的 CREATE2 指令绕过钱包安全拦截：先用确定性公式算出一个“此刻链上还没有代码、历史交易为 0、不在任何安全黑名单里”的空白地址，诱骗你给这个空白地址签授权或转币；等你上钩后再用 CREATE2 一瞬间把盗币合约部署到该地址把币提走并销毁！">
+        <a class="archive-card" data-level="red" href="/products/phalcon-trace/contract-create2-trace/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#07</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">CREATE2 钓鱼合约追踪</h3>
+            <code style="margin-top:6px">CREATE2 Factory · salt + initCode → 绕过黑名单与空白新地址伪装</code>
+            <p style="margin-top:8px">高阶 Drainer 钓鱼团伙早已学会利用 EVM 的 CREATE2 指令绕过钱包安全拦截：先用确定性公式算出一个“此刻链上还没有代码、历史交易为 0、不…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="delegatecall / EIP-7702 代理执行与权限上下文劫持调用拆解 delegatecall / 7702 调用拆解 execute(target, value, data) / delegatecall · 以你的地址身份执行任意动作 delegatecall EIP-7702 execute 上下文劫持 Calldata 在普通合约调用（call）中，合约只能动它自己的存储；但在 delegatecall 与 EIP-7702 委托执行中，目标合约代码直接在【你的钱包地址身份与存储上下文】里运行！这意味着一旦你的地址委托给了恶意逻辑，对方调用一条 execute() 就能以你本人身份转走全部原生币、所有 ERC-20 和全部 NFT。">
+        <a class="archive-card" data-level="red" href="/products/phalcon-trace/delegatecall-7702-trace/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#08</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">delegatecall / 7702 调用拆解</h3>
+            <code style="margin-top:6px">execute(target, value, data) / delegatecall · 以你的地址身份执行任意动作</code>
+            <p style="margin-top:8px">在普通合约调用（call）中，合约只能动它自己的存储；但在 delegatecall 与 EIP-7702 委托执行中，目标合约代码直接在【你的钱包地址身份…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="green" data-af-hay="非托管 OTC 托管订单簿结算（transferFrom 原子交割）Calldata 拆解 OTC 托管交割 Calldata 0x23b872dd · transferFrom(from, to, amount) · 非托管原子结算核验 OTC 交割 transferFrom 0x23b872dd 非托管托管 Anubis OTC 正规链上非托管 OTC 订单簿（如 ailgns.dev OTC，挂单 0%、吃单 1%）通过智能合约原子交割：一手扣代币、一手付对手方稳定币，全部在同一笔交易内同时成功或同时回滚，彻底告别场外私下转币跑路风险。本页展示标准 transferFrom / 托管结算参数解码，助你上链前后一眼核清数量与收付双方。">
+        <a class="archive-card" data-level="green" href="/products/phalcon-trace/otc-escrow-settlement/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#09</span>
+              <span class="lv-badge" data-level="green">绿标 · 安全/基准</span>
+            </div>
+            <h3 style="margin-top:10px">OTC 托管交割 Calldata</h3>
+            <code style="margin-top:6px">0x23b872dd · transferFrom(from, to, amount) · 非托管原子结算核验</code>
+            <p style="margin-top:8px">正规链上非托管 OTC 订单簿（如 ailgns.dev OTC，挂单 0%、吃单 1%）通过智能合约原子交割：一手扣代币、一手付对手方稳定币，全部在同一笔…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="yellow" data-af-hay="Polygon gLGNS 销毁入口（500 LGNS 起 · 日限 84,000）Calldata 拆解 gLGNS 销毁 Calldata 拆解 0x42966c68 · burn(uint256 amount) · Polygon 0x0e2B...cdF24 · 9 decimals LGNS 销毁 burn 0x42966c68 Polygon 137 500 LGNS 在 Polygon（Chain ID 137）向官方销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）提交 LGNS 销毁时，因为 LGNS 是 9 位精度，500 LGNS 在底层 Calldata 中的最小整数编码是 500,000,000,000（0x746a528800）。发交易前先核对 4 项硬门槛：Polygon 网络、授权给尾号 cdF24、数量 &gt;= 500 LGNS、当日 84,000 额度未满（UTC 00:00 重置）。">
+        <a class="archive-card" data-level="yellow" href="/products/phalcon-trace/burn-power-calldata/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#10</span>
+              <span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span>
+            </div>
+            <h3 style="margin-top:10px">gLGNS 销毁 Calldata 拆解</h3>
+            <code style="margin-top:6px">0x42966c68 · burn(uint256 amount) · Polygon 0x0e2B...cdF24 · 9 decimals</code>
+            <p style="margin-top:8px">在 Polygon（Chain ID 137）向官方销毁网关（0x0e2B1AD54dfd25D9BB09B6244B5975D1098cdF24）提交 L…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <!-- PORTAL_ARCHIVE_END -->
 
   <section class="rx-banner" aria-labelledby="cd-rx-title">
     <h2 id="cd-rx-title">处方：对照链上真实交易与事件日志交叉复核</h2>

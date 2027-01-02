@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uniswap Permit2 批量/永久授权撤销与 Lockdown 急救指南 | ER-01 TxTriage 链上急诊室</title>
+<meta name="description" content="Permit2 是两层授权机制：第一层是你对 Permit2 主合约 0x000000000022D473030F116dDEE9F6B43aC78BA3 的无限 ERC-20 授权；第二层是你给具体 Spender 签的 Permit2 子额度或离线签名。若疑遭 Permit2 钓鱼，既要撤销代币对 Permit">
+<link rel="canonical" href="https://txtriage.org/products/revoke-audit/permit2-revoke/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Uniswap Permit2 批量/永久授权撤销与 Lockdown 急救指南 | TxTriage">
+<meta property="og:description" content="Permit2 是两层授权机制：第一层是你对 Permit2 主合约 0x000000000022D473030F116dDEE9F6B43aC78BA3 的无限 ERC-20 授权；第二层是你给具体 Spender 签的 Permit2 子额度或离线签名。若疑遭 Permit2 钓鱼，既要撤销代币对 Permit">
+<meta property="og:url" content="https://txtriage.org/products/revoke-audit/permit2-revoke/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Permit2 授权撤销 | TxTriage">
+<meta name="twitter:description" content="Permit2 是两层授权机制：第一层是你对 Permit2 主合约 0x000000000022D473030F116dDEE9F6B43aC78BA3 的无限 ERC-20 授权；第二层是你给具体 Spender 签的 Permit2 子额度或离线签名。若疑遭 Permit2 钓鱼，既要撤销代币对 Permit">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/revoke-audit/permit2-revoke/#app",
+      "name": "Permit2 授权撤销 | TxTriage ER-01",
+      "url": "https://txtriage.org/products/revoke-audit/permit2-revoke/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "Permit2 是两层授权机制：第一层是你对 Permit2 主合约 0x000000000022D473030F116dDEE9F6B43aC78BA3 的无限 ERC-20 授权；第二层是你给具体 Spender 签的 Permit2 子额度或离线签名。若疑遭 Permit2 钓鱼，既要撤销代币对 Permit2 的 ERC-20 授权，也要核查 Permit2 内部 lockdown/nonce 状态，必要时立即转移余额。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/revoke-audit/permit2-revoke/#howto",
+      "name": "Permit2 授权撤销 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "Permit2 是两层授权机制：第一层是你对 Permit2 主合约 0x000000000022D473030F116dDEE9F6B43aC78BA3 的无限 ERC-20 授权；第二层是你给具体 Spender 签的 Permit2 子额度或离线签名。若疑遭 Permit2 钓鱼，既要撤销代币对 Permit2 的 ERC-20 授权，也要核查 Permit2 内部 lockdown/nonce 状态，必要时立即转移余额。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "确认自己是否曾在 Uniswap 或其他 DEX 向 Permit2 合约做过无限额 ERC-20 授权。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "如果怀疑刚在钓鱼网站签了 PermitSingle/PermitBatch，不要等，先立刻将该代币转入干净备用地址。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "使用下方工具只读查询你对 Permit2 合约的 ERC-20 allowance，并生成 approve(Permit2, 0) 撤销数据。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "前往 ailgns.dev 授权撤销中心（#/revoke）把高危代币对 Permit2 的主授权归零，彻底切断通道。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "配合 ER-08（钓鱼签名识别器）复盘当时签署的 Permit2 报文中的 spender 与 sigDeadline。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/revoke-audit/permit2-revoke/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "撤销了代币对 Permit2 的 ERC-20 授权，还能彻底防住之前的 Permit2 钓鱼签名吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "能！只要该代币对 Permit2 的 ERC-20 allowance 变为 0，黑客即便手里握着未上链的 Permit2 签名，提交上链时也会因无法 transferFrom 而回滚失败。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "USDT 等特殊代币撤销 Permit2 授权为什么有时要先设为 0？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "以太坊主网 USDT 要求从非零修改额度时必须先设为 0；撤销本身就是设为 0，因此可以直接调用 approve(Permit2, 0)。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "撤销 Permit2 后以后再用 Uniswap 会受影响吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会坏账，下次需要交易时钱包只会重新向你请求一次授权，届时可仅授权本次所需额度。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/revoke-audit/permit2-revoke/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-01 高危授权撤销门户",
+          "item": "https://txtriage.org/products/revoke-audit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Permit2 授权撤销",
+          "item": "https://txtriage.org/products/revoke-audit/permit2-revoke/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="permit2-revoke" data-portal="revoke-audit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/revoke-audit/">ER-01 高危授权撤销门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Permit2 授权撤销</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-01 · 档案 #02 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 Revoke.cash (revoke.cash)</span>
+    </div>
+    <h1>Uniswap Permit2 批量/永久授权撤销与 Lockdown 急救指南</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Permit2 0x000000000022D473030F116dDEE9F6B43aC78BA3 · lockdown()</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#Permit2</li><li>#Uniswap</li><li>#离线签名</li><li>#lockdown</li><li>#allowance</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>Permit2 是两层授权机制：第一层是你对 Permit2 主合约 0x000000000022D473030F116dDEE9F6B43aC78BA3 的无限 ERC-20 授权；第二层是你给具体 Spender 签的 Permit2 子额度或离线签名。若疑遭 Permit2 钓鱼，既要撤销代币对 Permit2 的 ERC-20 授权，也要核查 Permit2 内部 lockdown/nonce 状态，必要时立即转移余额。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>第一层授权</td><td>代币合约 allowance(你, Permit2) 通常为无限额</td><td>撤销它即可一刀切阻断所有通过 Permit2 的代扣</td></tr><tr><td>第二层子授权</td><td>Permit2.allowance(你, token, spender) 含 amount 与 expiration</td><td>可通过 Permit2.lockdown() 精准清零子 Spender</td></tr><tr><td>离线签名风险</td><td>PermitSingle / PermitBatch 无需 Gas 即可签出，未上链前列表看不到</td><td>若刚误签钓鱼 Permit2，立即转移该代币最快</td></tr><tr><td>合约识别要点</td><td>官方 Permit2 在多条 EVM 链地址统一为 0x000000000022D473...aC78BA3</td><td>核对前导 8 个 0 与尾号 8BA3 防仿冒</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填参数只读 Allowance 体检与撤销 Calldata 生成台</h2>
+      <span class="tool-mode">官方优先 RPC · 0 签名只读</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>确认自己是否曾在 Uniswap 或其他 DEX 向 Permit2 合约做过无限额 ERC-20 授权。</div></li><li><div>如果怀疑刚在钓鱼网站签了 PermitSingle/PermitBatch，不要等，先立刻将该代币转入干净备用地址。</div></li><li><div>使用下方工具只读查询你对 Permit2 合约的 ERC-20 allowance，并生成 approve(Permit2, 0) 撤销数据。</div></li><li><div>前往 ailgns.dev 授权撤销中心（#/revoke）把高危代币对 Permit2 的主授权归零，彻底切断通道。</div></li><li><div>配合 ER-08（钓鱼签名识别器）复盘当时签署的 Permit2 报文中的 spender 与 sigDeadline。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果只读体检发现无限授权或陌生 Spender 残留额度，立即前往 ailgns.dev 授权撤销中心执行链上 approve(spender, 0) 或 setApprovalForAll(op, false) 归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 授权撤销中心一键归零 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/revoke-audit/">返回 ER-01 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>撤销了代币对 Permit2 的 ERC-20 授权，还能彻底防住之前的 Permit2 钓鱼签名吗？</summary><p>能！只要该代币对 Permit2 的 ERC-20 allowance 变为 0，黑客即便手里握着未上链的 Permit2 签名，提交上链时也会因无法 transferFrom 而回滚失败。</p></details><details><summary>USDT 等特殊代币撤销 Permit2 授权为什么有时要先设为 0？</summary><p>以太坊主网 USDT 要求从非零修改额度时必须先设为 0；撤销本身就是设为 0，因此可以直接调用 approve(Permit2, 0)。</p></details><details><summary>撤销 Permit2 后以后再用 Uniswap 会受影响吗？</summary><p>不会坏账，下次需要交易时钱包只会重新向你请求一次授权，届时可仅授权本次所需额度。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-01 高危授权撤销门户）</h2>
+        <p>继续排查本科室其余 15 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/revoke-audit/">查看全部 15 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/setapprovalforall-nft/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">NFT setApprovalForAll 撤销</h3>
+            <code style="margin-top:4px">setApprovalForAll(address operator, bool approved) · 0xa22cb465</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/butter-bridge-vuln/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">跨链桥漏洞授权排查</h3>
+            <code style="margin-top:4px">Cross-Chain Bridge Router · arbitraryCall / approve 漏洞清理</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/revoke-audit/relay-depository-alert/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Relay 托管池授权清理</h3>
+            <code style="margin-top:4px">Relay Depository / Solver Vault · ERC-20 Allowance 审计</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/unlimited-erc20/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">ERC-20 无限额授权撤销</h3>
+            <code style="margin-top:4px">approve(spender, 2^256 - 1) · 0x095ea7b3...ffff</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名拆解门户</strong><span>对标 ScamSniffer (scamsniffer.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "revoke-audit", "portal_code": "ER-01", "workbench": "revoke", "slug": "permit2-revoke", "short_title": "Permit2 授权撤销", "level": "red", "steps": ["确认自己是否曾在 Uniswap 或其他 DEX 向 Permit2 合约做过无限额 ERC-20 授权。", "如果怀疑刚在钓鱼网站签了 PermitSingle/PermitBatch，不要等，先立刻将该代币转入干净备用地址。", "使用下方工具只读查询你对 Permit2 合约的 ERC-20 allowance，并生成 approve(Permit2, 0) 撤销数据。", "前往 ailgns.dev 授权撤销中心（#/revoke）把高危代币对 Permit2 的主授权归零，彻底切断通道。", "配合 ER-08（钓鱼签名识别器）复盘当时签署的 Permit2 报文中的 spender 与 sigDeadline。"], "preset": {"chain": "1", "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7", "token_symbol": "USDT", "decimals": 6, "spender": "0x000000000022D473030F116dDEE9F6B43aC78BA3", "spender_label": "Uniswap Permit2 主合约", "revoke_type": "permit2", "demo_allowance": "unlimited"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 高危授权撤销门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -940,3 +940,387 @@ table{display:block;overflow-x:auto;max-width:100%}
   .prod-card { padding: 16px; }
   .hub-search { max-width: 100%; }
 }
+
+/* ================================================================== */
+/* Mega-Portal Global Search, Entity Archives & Clinical Tables       */
+/* ================================================================== */
+.site-nav { flex-wrap: wrap; }
+
+.portal-search-box {
+  margin-top: 24px;
+  padding: 20px 24px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  display: grid;
+  gap: 12px;
+}
+.portal-search-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.portal-search-head h2, .portal-search-head h3 {
+  font-size: 1.12rem;
+  color: var(--ink);
+}
+.portal-search-count {
+  font-family: var(--mono);
+  font-size: .84rem;
+  color: var(--carbon);
+  font-weight: 700;
+}
+.portal-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.portal-search-row input[type="search"],
+.portal-search-row input[type="text"] {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.portal-search-row select {
+  flex: 0 1 210px;
+  min-width: 0;
+}
+.portal-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.portal-quick-chips .chip {
+  min-height: 38px;
+  padding: 4px 12px;
+  font-size: .86rem;
+}
+.search-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin-top: 4px;
+}
+.search-result-card {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--rule-strong);
+  border-left: 4px solid var(--carbon);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  min-width: 0;
+  transition: border-color .15s, background-color .15s;
+}
+.search-result-card:hover {
+  border-color: var(--ink);
+  background: #fff;
+  color: var(--ink);
+}
+.search-result-card[data-level="red"] { border-left-color: var(--red); }
+.search-result-card[data-level="orange"] { border-left-color: var(--orange); }
+.search-result-card[data-level="yellow"] { border-left-color: #C49A12; }
+.search-result-card[data-level="green"] { border-left-color: var(--green); }
+.search-result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: .8rem;
+  font-family: var(--mono);
+  color: var(--ink-soft);
+}
+.search-result-title {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: .98rem;
+  line-height: 1.4;
+}
+.search-result-card:hover .search-result-title {
+  color: var(--carbon);
+  text-decoration: underline;
+}
+.search-result-sig {
+  font-family: var(--mono);
+  font-size: .8rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* Portal Card Mini Entity Chips */
+.prod-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.mini-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--carbon-dark);
+  font-size: .78rem;
+  font-family: var(--mono);
+  text-decoration: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.mini-pill:hover {
+  border-color: var(--carbon);
+  background: var(--carbon-wash);
+}
+.prod-card-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  transition: border-color .15s, box-shadow .15s;
+}
+.prod-card-wrap:hover {
+  border-color: var(--ink);
+  box-shadow: 0 4px 16px rgba(28, 27, 24, .08);
+}
+.prod-card-wrap[data-level="red"] .prod-code { background: var(--red); }
+.prod-card-wrap[data-level="orange"] .prod-code { background: var(--orange); }
+.prod-card-wrap[data-level="yellow"] .prod-code { background: var(--yellow); color: var(--ink); }
+.prod-card-wrap[data-level="green"] .prod-code { background: var(--green); }
+.prod-card-title-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+.prod-card-title-link:hover {
+  color: var(--carbon);
+  text-decoration: underline;
+}
+.prod-card-wrap p {
+  color: var(--ink-soft);
+  font-size: .93rem;
+  line-height: 1.65;
+}
+
+/* Entity Archive Directory Grid inside Portal & Directory Pages */
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  list-style: none;
+  margin-top: 16px;
+}
+.archive-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.archive-item {
+  display: flex;
+  min-width: 0;
+}
+.archive-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--rule-strong);
+  border-top: 4px solid var(--carbon);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .15s, transform .15s;
+}
+.archive-card:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+  color: var(--ink);
+}
+.archive-card[data-level="red"] { border-top-color: var(--red); }
+.archive-card[data-level="orange"] { border-top-color: var(--orange); }
+.archive-card[data-level="yellow"] { border-top-color: #C49A12; }
+.archive-card[data-level="green"] { border-top-color: var(--green); }
+.archive-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lv-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: .76rem;
+  font-weight: 700;
+  background: var(--carbon-wash);
+  color: var(--carbon-dark);
+}
+.lv-badge[data-level="red"] { background: var(--red-wash); color: var(--red); }
+.lv-badge[data-level="orange"] { background: var(--orange-wash); color: #7A3600; }
+.lv-badge[data-level="yellow"] { background: var(--yellow-wash); color: var(--yellow-ink); }
+.lv-badge[data-level="green"] { background: var(--green-wash); color: var(--green); }
+.archive-card h3 {
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.archive-card:hover h3 {
+  color: var(--carbon);
+  text-decoration: underline;
+}
+.archive-card code {
+  font-size: .8rem;
+  color: var(--ink-soft);
+  display: block;
+  overflow-wrap: anywhere;
+}
+.archive-card p {
+  font-size: .86rem;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+.archive-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule);
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--carbon);
+}
+
+/* Entity Page Clinical Specifics */
+.entity-sig-strip {
+  padding: 12px 16px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: .9rem;
+  color: var(--carbon-dark);
+  overflow-wrap: anywhere;
+}
+.entity-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+.entity-tags li {
+  padding: 3px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--sheet);
+  color: var(--ink-soft);
+  font-size: .82rem;
+}
+.clinical-steps {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  counter-reset: step;
+  margin-top: 16px;
+}
+.clinical-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+.clinical-steps li::before {
+  content: counter(step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--carbon);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: .88rem;
+  font-weight: 700;
+}
+.clinical-table table {
+  display: table;
+  width: 100%;
+  min-width: 640px;
+}
+.clinical-table th, .clinical-table td {
+  white-space: normal;
+  vertical-align: top;
+  padding: 12px 14px;
+  line-height: 1.6;
+}
+.clinical-table td:first-child {
+  font-weight: 700;
+  color: var(--carbon-dark);
+  width: 22%;
+}
+
+/* Directory Anchor Navigation */
+.dir-anchor-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.dir-anchor-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: .88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.dir-anchor-nav a:hover {
+  border-color: var(--carbon);
+  background: var(--carbon-wash);
+  color: var(--carbon-dark);
+}
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 960px) {
+  .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .search-results-grid { grid-template-columns: minmax(0, 1fr); }
+  .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .portal-search-box { padding: 16px; }
+  .archive-grid, .archive-grid.cols-2 { grid-template-columns: minmax(0, 1fr); }
+  .prod-card-wrap { padding: 16px; }
+  .clinical-table table { min-width: 520px; }
+  .clinical-steps li { grid-template-columns: 28px minmax(0, 1fr); padding: 12px; }
+  .clinical-steps li::before { width: 26px; height: 26px; font-size: .82rem; }
+  .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

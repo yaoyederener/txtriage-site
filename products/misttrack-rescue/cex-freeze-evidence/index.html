@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>追踪黑客资金流入交易所（CEX 协查冻结与中英双语报案取证单） | ER-06 TxTriage 链上急诊室</title>
+<meta name="description" content="区块链转账不可逆，被盗后唯一合法有效的追损路径就是追踪黑客地址资金流向：一旦在区块浏览器追踪到被盗资金经过几跳中转最终进入了 Binance、OKX、Bybit、Bitget、Gate 等中心化交易所（CEX）的充值热钱包，必须第一时间向该交易所官方风控提交双语协查单，并同步向当地警方报案出具《立案决定书/协助冻结">
+<link rel="canonical" href="https://txtriage.org/products/misttrack-rescue/cex-freeze-evidence/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="追踪黑客资金流入交易所（CEX 协查冻结与中英双语报案取证单） | TxTriage">
+<meta property="og:description" content="区块链转账不可逆，被盗后唯一合法有效的追损路径就是追踪黑客地址资金流向：一旦在区块浏览器追踪到被盗资金经过几跳中转最终进入了 Binance、OKX、Bybit、Bitget、Gate 等中心化交易所（CEX）的充值热钱包，必须第一时间向该交易所官方风控提交双语协查单，并同步向当地警方报案出具《立案决定书/协助冻结">
+<meta property="og:url" content="https://txtriage.org/products/misttrack-rescue/cex-freeze-evidence/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CEX 协查冻结取证指南 | TxTriage">
+<meta name="twitter:description" content="区块链转账不可逆，被盗后唯一合法有效的追损路径就是追踪黑客地址资金流向：一旦在区块浏览器追踪到被盗资金经过几跳中转最终进入了 Binance、OKX、Bybit、Bitget、Gate 等中心化交易所（CEX）的充值热钱包，必须第一时间向该交易所官方风控提交双语协查单，并同步向当地警方报案出具《立案决定书/协助冻结">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/misttrack-rescue/cex-freeze-evidence/#app",
+      "name": "CEX 协查冻结取证指南 | TxTriage ER-06",
+      "url": "https://txtriage.org/products/misttrack-rescue/cex-freeze-evidence/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "区块链转账不可逆，被盗后唯一合法有效的追损路径就是追踪黑客地址资金流向：一旦在区块浏览器追踪到被盗资金经过几跳中转最终进入了 Binance、OKX、Bybit、Bitget、Gate 等中心化交易所（CEX）的充值热钱包，必须第一时间向该交易所官方风控提交双语协查单，并同步向当地警方报案出具《立案决定书/协助冻结函》。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/misttrack-rescue/cex-freeze-evidence/#howto",
+      "name": "CEX 协查冻结取证指南 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "区块链转账不可逆，被盗后唯一合法有效的追损路径就是追踪黑客地址资金流向：一旦在区块浏览器追踪到被盗资金经过几跳中转最终进入了 Binance、OKX、Bybit、Bitget、Gate 等中心化交易所（CEX）的充值热钱包，必须第一时间向该交易所官方风控提交双语协查单，并同步向当地警方报案出具《立案决定书/协助冻结函》。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "在 ailgns.dev 中文浏览器（#/scan）及目标链浏览器打开第一笔被盗哈希，记下黑客首跳地址与精确时间戳。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "顺着黑客地址的大额 Out 转出逐跳跟踪（重点记录跨链桥哈希与最终进入交易所热钱包的充值哈希）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "在下方【中英双语协查与报案取证单生成器】如实填写所有公开字段（严禁填私钥或助记词），一键复制标准化英文/中文材料。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "通过对应中心化交易所【官网帮助中心/安全紧急响应工单】提交该份双语材料，请求紧急风控标记该笔涉案充值。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "打印链上转账截图、取证单与个人身份证明，前往当地公安机关网安/经侦部门正式报案，将回执编号补交交易所执法通道。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/misttrack-rescue/cex-freeze-evidence/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "如果黑客把被盗资产换成了其他币或跨链桥跨到了以太坊/波场，还能追踪吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "能！把跨链桥的源链哈希记下来，去对应跨链桥公开查询页就能直接看到目标链的收款地址和目标链哈希，顺藤摸瓜继续跟进直到触达交易所。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "交易所客服直接就能帮我把黑客账户里的钱划回给我吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不能单凭个人聊天就划转他人账户资产，但提供完整哈希证据后，大所风控可快速标记可疑资金并配合警方出具的正式协查文书执行冻结与返还。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "金额不大（比如几百 U）值得走取证和报案流程吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "依然建议留存完整双语取证单并向交易所与安全库（如 ScamSniffer/慢雾）举报黑客地址，一旦同一黑客团伙涉案总金额达到立案标准，多起并案就能一网打尽。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/misttrack-rescue/cex-freeze-evidence/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-06 被盗应急救援门户",
+          "item": "https://txtriage.org/products/misttrack-rescue/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "CEX 协查冻结取证指南",
+          "item": "https://txtriage.org/products/misttrack-rescue/cex-freeze-evidence/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="cex-freeze-evidence" data-portal="misttrack-rescue">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/misttrack-rescue/">ER-06 被盗应急救援门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">CEX 协查冻结取证指南</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-06 · 档案 #10 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 SlowMist MistTrack (misttrack.io)</span>
+    </div>
+    <h1>追踪黑客资金流入交易所（CEX 协查冻结与中英双语报案取证单）</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Fund Tracing → CEX Hot Wallet Deposit · 中英双语立案协查模板</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#资金追踪</li><li>#交易所冻结</li><li>#报案取证</li><li>#CEX 协查</li><li>#MistTrack</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>区块链转账不可逆，被盗后唯一合法有效的追损路径就是追踪黑客地址资金流向：一旦在区块浏览器追踪到被盗资金经过几跳中转最终进入了 Binance、OKX、Bybit、Bitget、Gate 等中心化交易所（CEX）的充值热钱包，必须第一时间向该交易所官方风控提交双语协查单，并同步向当地警方报案出具《立案决定书/协助冻结函》。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>追踪黄金法则</td><td>从被盗交易哈希出发，逐跳跟踪大额转出方向，识别标注为 CEX Deposit / Hot Wallet 的终点</td><td>抓住资金刚进 CEX 未提现的黄金窗口</td></tr><tr><td>核心取证 6 要素</td><td>1. 案发精确时间(UTC)；2. 受害地址；3. 黑客地址；4. 涉案全链路哈希；5. 币种与金额；6. 流入 CEX 的充值哈希</td><td>缺哈希交易所风控无法精准定位账户</td></tr><tr><td>交易所处置现实</td><td>正规 CEX 收到真实取证材料通常可先做临时风控预警，正式长冻/返还须由警方执法渠道对接</td><td>只找 CEX 官网内工单/执法门户，勿信私信中介</td></tr><tr><td>严防维权二骗</td><td>凡网上广告“100% 追回、先收 10% 渠道费”的全是黑产二骗</td><td>只走官方风控工单 + 正规报警渠道</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">零充值 EIP-7702 链上探针 + 中英双语交易所协查报案取证单生成器</h2>
+      <span class="tool-mode">纯公开数据 · 严禁填私钥</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>在 ailgns.dev 中文浏览器（#/scan）及目标链浏览器打开第一笔被盗哈希，记下黑客首跳地址与精确时间戳。</div></li><li><div>顺着黑客地址的大额 Out 转出逐跳跟踪（重点记录跨链桥哈希与最终进入交易所热钱包的充值哈希）。</div></li><li><div>在下方【中英双语协查与报案取证单生成器】如实填写所有公开字段（严禁填私钥或助记词），一键复制标准化英文/中文材料。</div></li><li><div>通过对应中心化交易所【官网帮助中心/安全紧急响应工单】提交该份双语材料，请求紧急风控标记该笔涉案充值。</div></li><li><div>打印链上转账截图、取证单与个人身份证明，前往当地公安机关网安/经侦部门正式报案，将回执编号补交交易所执法通道。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果怀疑钱包被挂了自动扫 Gas 脚本（EIP-7702 劫持）或私钥泄露，千万不要盲目充值 Gas！直接用公开地址前往 ailgns.dev 风险排查台只读诊断。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">零充值立即前往 ailgns.dev 排查 EIP-7702 恶意委托 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a>
+      <a class="btn btn-quiet" href="/products/misttrack-rescue/">返回 ER-06 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>如果黑客把被盗资产换成了其他币或跨链桥跨到了以太坊/波场，还能追踪吗？</summary><p>能！把跨链桥的源链哈希记下来，去对应跨链桥公开查询页就能直接看到目标链的收款地址和目标链哈希，顺藤摸瓜继续跟进直到触达交易所。</p></details><details><summary>交易所客服直接就能帮我把黑客账户里的钱划回给我吗？</summary><p>不能单凭个人聊天就划转他人账户资产，但提供完整哈希证据后，大所风控可快速标记可疑资金并配合警方出具的正式协查文书执行冻结与返还。</p></details><details><summary>金额不大（比如几百 U）值得走取证和报案流程吗？</summary><p>依然建议留存完整双语取证单并向交易所与安全库（如 ScamSniffer/慢雾）举报黑客地址，一旦同一黑客团伙涉案总金额达到立案标准，多起并案就能一网打尽。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-06 被盗应急救援门户）</h2>
+        <p>继续排查本科室其余 12 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/misttrack-rescue/">查看全部 12 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/lp-stuck-compromised/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">受损钱包 LP 质押抢救</h3>
+            <code style="margin-top:4px">Compromised Wallet with Staked LP / Vault · 原子撤池与避坑指南</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/vesting-claim-rescue/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">线性释放锁仓地址急救</h3>
+            <code style="margin-top:4px">Vesting / Linear Release Compromised · 不可改收款地址场景风险控制</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/seed-phrase-leaked/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">助记词泄露急救路线</h3>
+            <code style="margin-top:4px">Mnemonic / Seed Phrase Compromised · 同一助记词衍生全地址沦陷</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/telegram-fake-support/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">TG 假客服私信诈骗急救</h3>
+            <code style="margin-top:4px">Fake TG Support / Screen Share / Wallet Validate · 社工盗币急救</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/defi-wallet-score/"><strong>ER-09 钱包体检与防盗门户</strong><span>对标 De.Fi Scanner (de.fi/scanner) · 共 10 份独立急诊档案</span></a></li><li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名拆解门户</strong><span>对标 ScamSniffer (scamsniffer.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "misttrack-rescue", "portal_code": "ER-06", "workbench": "rescue", "slug": "cex-freeze-evidence", "short_title": "CEX 协查冻结取证指南", "level": "orange", "steps": ["在 ailgns.dev 中文浏览器（#/scan）及目标链浏览器打开第一笔被盗哈希，记下黑客首跳地址与精确时间戳。", "顺着黑客地址的大额 Out 转出逐跳跟踪（重点记录跨链桥哈希与最终进入交易所热钱包的充值哈希）。", "在下方【中英双语协查与报案取证单生成器】如实填写所有公开字段（严禁填私钥或助记词），一键复制标准化英文/中文材料。", "通过对应中心化交易所【官网帮助中心/安全紧急响应工单】提交该份双语材料，请求紧急风控标记该笔涉案充值。", "打印链上转账截图、取证单与个人身份证明，前往当地公安机关网安/经侦部门正式报案，将回执编号补交交易所执法通道。"], "preset": {"symptom": "all-drained", "vector": "unknown", "remain": "none", "case_label": "链上资金追踪与中心化交易所（CEX）协查冻结取证", "red_alert": "取证单全程只需公开地址与交易哈希！绝对不要在任何工单或报案群里附带助记词或私钥。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">ailgns.dev 被盗应急救援门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

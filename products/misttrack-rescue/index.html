@@ -34,7 +34,11 @@
       "isAccessibleForFree": true,
       "dateModified": "2027-01-02",
       "description": "对标 SlowMist MistTrack 的链上资产被盗分诊与取证工具，区分助记词泄露、恶意授权与 EIP-7702 委托劫持，提供分步止损预案与中英双语交易所协查取证模板。",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
     },
     {
       "@type": "FAQPage",
@@ -44,45 +48,154 @@
         {
           "@type": "Question",
           "name": "钱包刚发现被盗，为什么千万不要立刻充 Gas 进去救币？",
-          "acceptedAnswer": { "@type": "Answer", "text": "如果泄露的是私钥/助记词，或地址已被 EIP-7702 委托给恶意 Sweeper 脚本，你转入的任何 gasDAI/ETH 都会在几秒内被自动机器人抢先转走，白白增加损失。必须先判断病因并检查 eth_getCode。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "如果泄露的是私钥/助记词，或地址已被 EIP-7702 委托给恶意 Sweeper 脚本，你转入的任何 gasDAI/ETH 都会在几秒内被自动机器人抢先转走，白白增加损失。必须先判断病因并检查 eth_getCode。"
+          }
         },
         {
           "@type": "Question",
           "name": "修改钱包密码或重新安装钱包 App 能阻止黑客继续盗币吗？",
-          "acceptedAnswer": { "@type": "Answer", "text": "不能！钱包密码只加密本地设备文件，只要助记词或私钥已经外泄，黑客在世界任何一台电脑上都能直接控制你的链上资产。唯一做法是在确认干净的设备上新建全新助记词钱包并弃用旧地址。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不能！钱包密码只加密本地设备文件，只要助记词或私钥已经外泄，黑客在世界任何一台电脑上都能直接控制你的链上资产。唯一做法是在确认干净的设备上新建全新助记词钱包并弃用旧地址。"
+          }
         },
         {
           "@type": "Question",
           "name": "有人私信说可以帮我黑回去或“交一笔手续费包追回”，可信吗？",
-          "acceptedAnswer": { "@type": "Answer", "text": "100% 是二次诈骗。区块链已确认转账不可逆，唯一合法有效途径是追踪资金流向中心化交易所后联系交易所风控并同步当地警方立案协查。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "100% 是二次诈骗。区块链已确认转账不可逆，唯一合法有效途径是追踪资金流向中心化交易所后联系交易所风控并同步当地警方立案协查。"
+          }
         }
       ]
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
-        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
-        { "@type": "ListItem", "position": 3, "name": "ER-06 被盗 10 分钟救援", "item": "https://txtriage.org/products/misttrack-rescue/" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全与排错工具",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-06 被盗 10 分钟救援",
+          "item": "https://txtriage.org/products/misttrack-rescue/"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://txtriage.org/products/misttrack-rescue/#entity-list",
+      "name": "ER-06 被盗应急救援门户实体急诊档案库",
+      "numberOfItems": 12,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "助记词泄露（12/24 词外泄）紧急隔离、全链转移与弃用急救路线",
+          "url": "https://txtriage.org/products/misttrack-rescue/seed-phrase-leaked/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "单地址私钥明文泄露（GitHub / 脚本 / 剪贴板暴露）应急止血方案",
+          "url": "https://txtriage.org/products/misttrack-rescue/private-key-exposed/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Sweeper 自动扫 Gas 机器人潜伏中（充气秒被抽走）急救策略",
+          "url": "https://txtriage.org/products/misttrack-rescue/sweeper-bot-active/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "EIP-7702 恶意账户委托劫持（0xef0100）只读诊断与急救方案",
+          "url": "https://txtriage.org/products/misttrack-rescue/eip7702-hijacked/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "恶意合约授权（Approve / TransferFrom）导致单币被盗紧急止损",
+          "url": "https://txtriage.org/products/misttrack-rescue/malicious-approve-drained/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "剪贴板木马劫持（复制地址粘贴后变成黑客地址）排查与清毒急救",
+          "url": "https://txtriage.org/products/misttrack-rescue/clipboard-malware/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "误装假钱包 App / 百度谷歌高仿广告安装包导致助记词回传急救",
+          "url": "https://txtriage.org/products/misttrack-rescue/fake-wallet-app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "假空投 Claim 钓鱼页面连环签名/授权被盗紧急排查",
+          "url": "https://txtriage.org/products/misttrack-rescue/phishing-airdrop-claim/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "电报 Telegram / 推特假客服私信诈骗（屏幕共享/钱包校验）急救",
+          "url": "https://txtriage.org/products/misttrack-rescue/telegram-fake-support/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "追踪黑客资金流入交易所（CEX 协查冻结与中英双语报案取证单）",
+          "url": "https://txtriage.org/products/misttrack-rescue/cex-freeze-evidence/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "name": "受损钱包里还有未撤出的 LP 流动性/质押仓位（被扫币监控）急救",
+          "url": "https://txtriage.org/products/misttrack-rescue/lp-stuck-compromised/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "name": "600 天线性释放 / 空投 Vesting 锁仓地址泄露应急评估指南",
+          "url": "https://txtriage.org/products/misttrack-rescue/vesting-claim-rescue/"
+        }
       ]
     }
   ]
 }
 </script>
 <script type="module" src="/products/tools.js"></script>
+<script type="module" src="/portal-search.js"></script>
 </head>
 <body>
 <a class="skip" href="#tool-main">跳到被盗救援分诊台</a>
 
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
     <nav class="site-nav" aria-label="主导航">
       <a href="/">首页分诊</a>
-      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
       <a href="/#rpc">连接体检</a>
-      <a href="/#cases">常见病例</a>
-      <a href="/#faq">问答</a>
+      <a href="/glossary/">安全术语</a>
     </nav>
   </div>
 </header>
@@ -191,6 +304,191 @@
       </div>
     </div>
   </section>
+
+  <!-- PORTAL_ARCHIVE_START -->
+  <section id="portal-archives" class="section" data-archive-filter aria-labelledby="pa-title">
+    <div class="section-head">
+      <div>
+        <span class="prod-kicker" data-level="red">ER-06 独立急诊档案库 · 共 12 页</span>
+        <h2 id="pa-title" style="margin-top:10px">被盗应急救援门户：全部 12 个深度实体急诊专页</h2>
+        <p>每个独立专页均内置对应场景的症状诊断表、预填参数交互急诊器、可执行处方、专属 FAQ 与主站安全执行入口。</p>
+      </div>
+      <a class="btn btn-secondary" href="/directory/#misttrack-rescue">全站档案总库 →</a>
+    </div>
+    <div class="portal-search-row" style="margin-bottom:12px">
+      <label class="skip" for="af-input">在本科室档案中筛选</label>
+      <input id="af-input" data-af-input type="search" placeholder="在 12 份本科室档案中筛选关键词、报错码或合约…">
+      <label class="skip" for="af-level">按风险等级筛选</label>
+      <select id="af-level" data-af-level>
+        <option value="all">全部风险等级</option>
+        <option value="red">红警 · 立即止损</option>
+        <option value="orange">橙警 · 需要处理</option>
+        <option value="yellow">黄标 · 排错/观察</option>
+        <option value="green">绿标 · 安全/基准</option>
+      </select>
+    </div>
+    <p class="status" data-af-status role="status" aria-live="polite" style="margin-top:0">当前显示 12 / 12 份本科室独立急诊档案</p>
+    <ul class="archive-grid">
+      <li class="archive-item" data-af-item data-af-level="red" data-af-hay="助记词泄露（12/24 词外泄）紧急隔离、全链转移与弃用急救路线 助记词泄露急救路线 Mnemonic / Seed Phrase Compromised · 同一助记词衍生全地址沦陷 助记词泄露 Mnemonic 全链沦陷 资产隔离 被盗急救 12 或 24 位助记词一旦在假网页、云端笔记、截图相册或假客服处泄露，意味着由这组助记词派生的【所有公链、所有子账户】已永久沦陷！修改钱包密码或重装 App 完全没用。黄金第一动作是在另一台确认干净的设备上新建全新助记词钱包，按价值从高到低全链抢转剩余资产，彻底永久弃用旧助记词。">
+        <a class="archive-card" data-level="red" href="/products/misttrack-rescue/seed-phrase-leaked/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#01</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">助记词泄露急救路线</h3>
+            <code style="margin-top:6px">Mnemonic / Seed Phrase Compromised · 同一助记词衍生全地址沦陷</code>
+            <p style="margin-top:8px">12 或 24 位助记词一旦在假网页、云端笔记、截图相册或假客服处泄露，意味着由这组助记词派生的【所有公链、所有子账户】已永久沦陷！修改钱包密码或重装 Ap…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="单地址私钥明文泄露（GitHub / 脚本 / 剪贴板暴露）应急止血方案 私钥泄露应急方案 Raw Private Key Exposed · 单一 0x 地址在全部 EVM 链永久失控 私钥泄露 Private Key GitHub 泄露 EVM 多链 抢转止损 单一私钥（64 位十六进制）泄露虽然不会暴露同一助记词下的其它兄弟子地址，但会导致该【同一个 0x 地址在全部 EVM 公链（ETH / Anubis 6714 / Polygon / BSC / Arbitrum / Base）】永久失控！一旦不慎把 .env 私钥传上 GitHub、粘贴进网页或聊天窗，30 秒内就可能被全球扫描机器人洗劫一空。">
+        <a class="archive-card" data-level="red" href="/products/misttrack-rescue/private-key-exposed/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#02</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">私钥泄露应急方案</h3>
+            <code style="margin-top:6px">Raw Private Key Exposed · 单一 0x 地址在全部 EVM 链永久失控</code>
+            <p style="margin-top:8px">单一私钥（64 位十六进制）泄露虽然不会暴露同一助记词下的其它兄弟子地址，但会导致该【同一个 0x 地址在全部 EVM 公链（ETH / Anubis 67…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="Sweeper 自动扫 Gas 机器人潜伏中（充气秒被抽走）急救策略 Sweeper 自动扫币急救 Sweeper Bot Active · 转入 gasDAI/ETH 1–3 秒内自动转出 Sweeper Bot 自动扫气 秒转走 EIP-7702 急救 如果你往受损钱包刚转入 0.5 gasDAI 或 0.01 ETH 想做手续费，结果 1–3 秒内就被自动转到了陌生地址，说明你的钱包正被 Sweeper 自动扫币机器人 24 小时死盯（私钥泄露或已被绑定 EIP-7702 恶意委托合约）！第一铁律：立刻停止继续往里面充任何一分钱 Gas！">
+        <a class="archive-card" data-level="red" href="/products/misttrack-rescue/sweeper-bot-active/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#03</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">Sweeper 自动扫币急救</h3>
+            <code style="margin-top:6px">Sweeper Bot Active · 转入 gasDAI/ETH 1–3 秒内自动转出</code>
+            <p style="margin-top:8px">如果你往受损钱包刚转入 0.5 gasDAI 或 0.01 ETH 想做手续费，结果 1–3 秒内就被自动转到了陌生地址，说明你的钱包正被 Sweeper …</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="EIP-7702 恶意账户委托劫持（0xef0100）只读诊断与急救方案 EIP-7702 恶意委托劫持 eth_getCode(addr) == 0xef0100 + &lt;malicious_contract&gt; · 智能账户劫持 EIP-7702 0xef0100 账户委托劫持 只读排查 rescue-check EIP-7702 允许普通 EOA 钱包通过一次签名为自己绑定一段合约代码（链上 eth_getCode 会从 0x 变成以 0xef0100 开头的 23 字节委托前缀）。如果黑客诱导你签了恶意 7702 授权，你的地址会被永久挂载自动化抽币逻辑！先用公开地址零充值只读探测 0xef0100，再按私钥是否同时泄露决定清除委托还是彻底弃用地址。">
+        <a class="archive-card" data-level="red" href="/products/misttrack-rescue/eip7702-hijacked/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#04</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">EIP-7702 恶意委托劫持</h3>
+            <code style="margin-top:6px">eth_getCode(addr) == 0xef0100 + &lt;malicious_contract&gt; · 智能账户劫持</code>
+            <p style="margin-top:8px">EIP-7702 允许普通 EOA 钱包通过一次签名为自己绑定一段合约代码（链上 eth_getCode 会从 0x 变成以 0xef0100 开头的 23…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="恶意合约授权（Approve / TransferFrom）导致单币被盗紧急止损 恶意授权被盗止损 ERC-20 transferFrom() 触发单币种划转 · 其余币种与原生币尚存 恶意授权被盗 transferFrom 单币被盗 止损撤权 取证 如果你发现钱包里只有某 1 种代币（如 USDT 或 LGNS）突然被陌生地址划走，而原生 Gas 币与其他代币安然无恙，区块浏览器里该笔盗币交易的方法名是 transferFrom 且发起方（From）不是你自己，这就是典型的“恶意授权被盗”。好消息是你的助记词通常没漏——立刻撤销该 Spender 授权并保住其余资产！">
+        <a class="archive-card" data-level="red" href="/products/misttrack-rescue/malicious-approve-drained/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#05</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">恶意授权被盗止损</h3>
+            <code style="margin-top:6px">ERC-20 transferFrom() 触发单币种划转 · 其余币种与原生币尚存</code>
+            <p style="margin-top:8px">如果你发现钱包里只有某 1 种代币（如 USDT 或 LGNS）突然被陌生地址划走，而原生 Gas 币与其他代币安然无恙，区块浏览器里该笔盗币交易的方法名是…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="剪贴板木马劫持（复制地址粘贴后变成黑客地址）排查与清毒急救 剪贴板木马劫持急救 Clipboard Hijacker Malware · 粘贴时自动篡改 0x 收款地址 剪贴板木马 地址被篡改 盗版软件 电脑中毒 清毒急救 如果你明明复制了正确的收款地址，点击“粘贴”发送后却惊恐地发现链上收款人变成了一个完全陌生（或只有首尾 4 位相同）的黑客地址，这 100% 是电脑或手机中了“剪贴板劫持木马”（常见于盗版软件、免费 VPN、破解插件或群里发的安装包）。立即断网重装系统，并排查同设备其他钱包是否已遭窃密！">
+        <a class="archive-card" data-level="red" href="/products/misttrack-rescue/clipboard-malware/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#06</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">剪贴板木马劫持急救</h3>
+            <code style="margin-top:6px">Clipboard Hijacker Malware · 粘贴时自动篡改 0x 收款地址</code>
+            <p style="margin-top:8px">如果你明明复制了正确的收款地址，点击“粘贴”发送后却惊恐地发现链上收款人变成了一个完全陌生（或只有首尾 4 位相同）的黑客地址，这 100% 是电脑或手机中…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="误装假钱包 App / 百度谷歌高仿广告安装包导致助记词回传急救 假钱包 App 被盗急救 Trojan Wallet APK / Fake TestFlight · 导入瞬间回传助记词 假钱包 假 TP 假小狐狸 假 OKX TestFlight 诈骗 通过搜索引擎置顶广告、微信群二维码、网盘安装包或陌生企业签名下载的假钱包（假 TP / 假 imToken / 假 MetaMask / 假 OKX），界面与正版 100% 一模一样，但在你创建或导入助记词的那一秒就会把明文助记词悄悄发给黑客服务器——往往养几天等你充了大钱才一次性收割！">
+        <a class="archive-card" data-level="red" href="/products/misttrack-rescue/fake-wallet-app/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#07</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">假钱包 App 被盗急救</h3>
+            <code style="margin-top:6px">Trojan Wallet APK / Fake TestFlight · 导入瞬间回传助记词</code>
+            <p style="margin-top:8px">通过搜索引擎置顶广告、微信群二维码、网盘安装包或陌生企业签名下载的假钱包（假 TP / 假 imToken / 假 MetaMask / 假 OKX），界面…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="假空投 Claim 钓鱼页面连环签名/授权被盗紧急排查 钓鱼空投 Claim 急救 Fake Airdrop Claim · 诱导连签 Permit / Approve / EIP-7702 假空投 Claim 钓鱼 钱包被盗 连环弹窗 急救 钓鱼空投页（常见于被盗官方推特推文、评论区置顶、钱包收到的垃圾空投 NFT/代币备注网址）会在你点“Claim 领取”时自动扫描你钱包里最值钱的资产，按价值从高到低连续弹出 Permit、SetApprovalForAll、Approve 或 EIP-7702 弹窗。每点一次确认就丢一项核心资产！">
+        <a class="archive-card" data-level="red" href="/products/misttrack-rescue/phishing-airdrop-claim/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#08</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">钓鱼空投 Claim 急救</h3>
+            <code style="margin-top:6px">Fake Airdrop Claim · 诱导连签 Permit / Approve / EIP-7702</code>
+            <p style="margin-top:8px">钓鱼空投页（常见于被盗官方推特推文、评论区置顶、钱包收到的垃圾空投 NFT/代币备注网址）会在你点“Claim 领取”时自动扫描你钱包里最值钱的资产，按价值…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="电报 Telegram / 推特假客服私信诈骗（屏幕共享/钱包校验）急救 TG 假客服私信诈骗急救 Fake TG Support / Screen Share / Wallet Validate · 社工盗币急救 假客服 Telegram 诈骗 屏幕共享 钱包验证 社工防骗 你在公开电报群或推特刚问完“交易卡单怎么办”，10 秒内主动私信你、头像和名字跟管理员一模一样、自称“官方技术支持”的 100% 是骗子！他们常诱导你去假网页“同步/修复钱包（输入助记词）”、下载恶意“排查脚本”或开启屏幕共享窃取二维码与私钥。如已配合操作，立即按助记词/设备双失控急救！">
+        <a class="archive-card" data-level="red" href="/products/misttrack-rescue/telegram-fake-support/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#09</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">TG 假客服私信诈骗急救</h3>
+            <code style="margin-top:6px">Fake TG Support / Screen Share / Wallet Validate · 社工盗币急救</code>
+            <p style="margin-top:8px">你在公开电报群或推特刚问完“交易卡单怎么办”，10 秒内主动私信你、头像和名字跟管理员一模一样、自称“官方技术支持”的 100% 是骗子！他们常诱导你去假网…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="追踪黑客资金流入交易所（CEX 协查冻结与中英双语报案取证单） CEX 协查冻结取证指南 Fund Tracing → CEX Hot Wallet Deposit · 中英双语立案协查模板 资金追踪 交易所冻结 报案取证 CEX 协查 MistTrack 区块链转账不可逆，被盗后唯一合法有效的追损路径就是追踪黑客地址资金流向：一旦在区块浏览器追踪到被盗资金经过几跳中转最终进入了 Binance、OKX、Bybit、Bitget、Gate 等中心化交易所（CEX）的充值热钱包，必须第一时间向该交易所官方风控提交双语协查单，并同步向当地警方报案出具《立案决定书/协助冻结函》。">
+        <a class="archive-card" data-level="orange" href="/products/misttrack-rescue/cex-freeze-evidence/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#10</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">CEX 协查冻结取证指南</h3>
+            <code style="margin-top:6px">Fund Tracing → CEX Hot Wallet Deposit · 中英双语立案协查模板</code>
+            <p style="margin-top:8px">区块链转账不可逆，被盗后唯一合法有效的追损路径就是追踪黑客地址资金流向：一旦在区块浏览器追踪到被盗资金经过几跳中转最终进入了 Binance、OKX、Byb…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="受损钱包里还有未撤出的 LP 流动性/质押仓位（被扫币监控）急救 受损钱包 LP 质押抢救 Compromised Wallet with Staked LP / Vault · 原子撤池与避坑指南 LP 抢救 质押救援 受损钱包 扫币脚本 原子捆绑 钱包私钥泄露或遭 EIP-7702 劫持后，常见最扎心的情况是：现货币已被扫光，但钱包里还押着一笔正在生息的 LP 流动性凭证或 DeFi 质押仓位，黑客因为没写对应协议脚本暂时没撤走！此时切记绝不能直接充 Gas 慢慢点前端赎回，否则你一撤出解押，黑客脚本瞬间就能连本带 Gas 一锅端！">
+        <a class="archive-card" data-level="red" href="/products/misttrack-rescue/lp-stuck-compromised/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#11</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">受损钱包 LP 质押抢救</h3>
+            <code style="margin-top:6px">Compromised Wallet with Staked LP / Vault · 原子撤池与避坑指南</code>
+            <p style="margin-top:8px">钱包私钥泄露或遭 EIP-7702 劫持后，常见最扎心的情况是：现货币已被扫光，但钱包里还押着一笔正在生息的 LP 流动性凭证或 DeFi 质押仓位，黑客因…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="600 天线性释放 / 空投 Vesting 锁仓地址泄露应急评估指南 线性释放锁仓地址急救 Vesting / Linear Release Compromised · 不可改收款地址场景风险控制 线性释放 gLGNS 600天 Vesting 空投抢救 受损地址 许多用户的地址绑定了长期线性释放权益（如 Anubis gLGNS 600 天释放或项目方分期 Vesting 锁仓）。一旦该地址不幸发生异常转出，第一件事是精准区分“仅单一授权泄露”还是“私钥/EIP-7702 沦陷”：若是单授权泄露，立即撤权即可 100% 保住未来全部释放份额！若是私钥泄露，则必须停止注气并评估官方或安全机制可能性。">
+        <a class="archive-card" data-level="red" href="/products/misttrack-rescue/vesting-claim-rescue/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#12</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">线性释放锁仓地址急救</h3>
+            <code style="margin-top:6px">Vesting / Linear Release Compromised · 不可改收款地址场景风险控制</code>
+            <p style="margin-top:8px">许多用户的地址绑定了长期线性释放权益（如 Anubis gLGNS 600 天释放或项目方分期 Vesting 锁仓）。一旦该地址不幸发生异常转出，第一件事…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <!-- PORTAL_ARCHIVE_END -->
 
   <section class="rx-banner" aria-labelledby="mt-rx-title">
     <h2 id="mt-rx-title">处方：零充值立即排查 EIP-7702 恶意委托与残留授权</h2>

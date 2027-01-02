@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Butter / 跨链桥漏洞历史授权紧急排查与撤销 | ER-01 TxTriage 链上急诊室</title>
+<meta name="description" content="跨链桥路由合约往往持有海量用户授予的 ERC-20 无限额授权。历史上包括 Butter Bridge、LI.FI、Socket 等多座跨链桥均曾因外部调用校验漏洞（arbitrary call）导致攻击者直接调用 transferFrom 划走用户钱包内已授权代币。凡使用过历史跨链桥的地址，务必把旧桥路由授权清零">
+<link rel="canonical" href="https://txtriage.org/products/revoke-audit/butter-bridge-vuln/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Butter / 跨链桥漏洞历史授权紧急排查与撤销 | TxTriage">
+<meta property="og:description" content="跨链桥路由合约往往持有海量用户授予的 ERC-20 无限额授权。历史上包括 Butter Bridge、LI.FI、Socket 等多座跨链桥均曾因外部调用校验漏洞（arbitrary call）导致攻击者直接调用 transferFrom 划走用户钱包内已授权代币。凡使用过历史跨链桥的地址，务必把旧桥路由授权清零">
+<meta property="og:url" content="https://txtriage.org/products/revoke-audit/butter-bridge-vuln/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="跨链桥漏洞授权排查 | TxTriage">
+<meta name="twitter:description" content="跨链桥路由合约往往持有海量用户授予的 ERC-20 无限额授权。历史上包括 Butter Bridge、LI.FI、Socket 等多座跨链桥均曾因外部调用校验漏洞（arbitrary call）导致攻击者直接调用 transferFrom 划走用户钱包内已授权代币。凡使用过历史跨链桥的地址，务必把旧桥路由授权清零">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/revoke-audit/butter-bridge-vuln/#app",
+      "name": "跨链桥漏洞授权排查 | TxTriage ER-01",
+      "url": "https://txtriage.org/products/revoke-audit/butter-bridge-vuln/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "跨链桥路由合约往往持有海量用户授予的 ERC-20 无限额授权。历史上包括 Butter Bridge、LI.FI、Socket 等多座跨链桥均曾因外部调用校验漏洞（arbitrary call）导致攻击者直接调用 transferFrom 划走用户钱包内已授权代币。凡使用过历史跨链桥的地址，务必把旧桥路由授权清零。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/revoke-audit/butter-bridge-vuln/#howto",
+      "name": "跨链桥漏洞授权排查 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "跨链桥路由合约往往持有海量用户授予的 ERC-20 无限额授权。历史上包括 Butter Bridge、LI.FI、Socket 等多座跨链桥均曾因外部调用校验漏洞（arbitrary call）导致攻击者直接调用 transferFrom 划走用户钱包内已授权代币。凡使用过历史跨链桥的地址，务必把旧桥路由授权清零。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "梳理自己过去 12 个月使用过的所有跨链桥，记录源链与跨过的核心代币合约。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "在下方输入钱包地址、常用稳定币/主币合约及桥路由地址，只读核查是否仍残余 allowance。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "一旦发现任何非零授权（尤其是无限额），立即通过 ailgns.dev 授权撤销中心（#/revoke）提交归零交易。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "优先按资产价值从高到低、按链逐一清理：先清大额稳定币与主币，再清小额治理代币。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "今后使用任何跨链桥坚持“本次跨多少就只授权多少”，绝不开启无限授权。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/revoke-audit/butter-bridge-vuln/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "我半年前只用过一次跨链桥，现在还会有风险吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "会！链上授权不会自动过期。只要当年你授权过无限额且之后没撤销，只要该桥合约今天爆出漏洞，你钱包里今天新充进去的同款代币依然会被秒盗。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "跨链桥漏洞发生时，目标链的钱包需要撤销授权吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "如果目标链你只负责接收币、没有点击过 approve，则目标链无授权风险；真正需要紧急撤权的是你曾经点击过授权并把币发出的“源链”。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何区分正规跨链桥公告和趁火打劫的假撤权链接？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "切勿点击推特评论区或私信发的“一键紧急撤权”链接，一律手动打开可信书签（如 ailgns.dev/#/revoke）或直接核对 approve(spender, 0) 的原始 Calldata。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/revoke-audit/butter-bridge-vuln/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-01 高危授权撤销门户",
+          "item": "https://txtriage.org/products/revoke-audit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "跨链桥漏洞授权排查",
+          "item": "https://txtriage.org/products/revoke-audit/butter-bridge-vuln/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="butter-bridge-vuln" data-portal="revoke-audit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/revoke-audit/">ER-01 高危授权撤销门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">跨链桥漏洞授权排查</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-01 · 档案 #04 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 Revoke.cash (revoke.cash)</span>
+    </div>
+    <h1>Butter / 跨链桥漏洞历史授权紧急排查与撤销</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Cross-Chain Bridge Router · arbitraryCall / approve 漏洞清理</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#跨链桥</li><li>#Butter Bridge</li><li>#桥合约漏洞</li><li>#紧急撤权</li><li>#多链</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>跨链桥路由合约往往持有海量用户授予的 ERC-20 无限额授权。历史上包括 Butter Bridge、LI.FI、Socket 等多座跨链桥均曾因外部调用校验漏洞（arbitrary call）导致攻击者直接调用 transferFrom 划走用户钱包内已授权代币。凡使用过历史跨链桥的地址，务必把旧桥路由授权清零。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>漏洞爆发机制</td><td>黑客利用桥合约缺乏 calldata 白名单校验的漏洞，构造恶意 transferFrom 调用</td><td>用户即使当天没操作钱包，余额仍可能被静默划走</td></tr><tr><td>高危资产类型</td><td>曾通过跨链桥跨过 USDT / USDC / DAI / WETH / WBTC 的地址</td><td>桥合约通常在源链留有无限额 allowance</td></tr><tr><td>多链传染特点</td><td>同一桥协议在 ETH、BSC、Polygon、Arbitrum、Base 往往都有同源部署</td><td>必须逐链检查，绝不能只撤一条链</td></tr><tr><td>黄金处置动作</td><td>第一时间将源链对旧桥路由的 allowance 设为 0</td><td>撤销前不要把该授权代币继续留在热钱包</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填参数只读 Allowance 体检与撤销 Calldata 生成台</h2>
+      <span class="tool-mode">官方优先 RPC · 0 签名只读</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>梳理自己过去 12 个月使用过的所有跨链桥，记录源链与跨过的核心代币合约。</div></li><li><div>在下方输入钱包地址、常用稳定币/主币合约及桥路由地址，只读核查是否仍残余 allowance。</div></li><li><div>一旦发现任何非零授权（尤其是无限额），立即通过 ailgns.dev 授权撤销中心（#/revoke）提交归零交易。</div></li><li><div>优先按资产价值从高到低、按链逐一清理：先清大额稳定币与主币，再清小额治理代币。</div></li><li><div>今后使用任何跨链桥坚持“本次跨多少就只授权多少”，绝不开启无限授权。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果只读体检发现无限授权或陌生 Spender 残留额度，立即前往 ailgns.dev 授权撤销中心执行链上 approve(spender, 0) 或 setApprovalForAll(op, false) 归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 授权撤销中心一键归零 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/revoke-audit/">返回 ER-01 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>我半年前只用过一次跨链桥，现在还会有风险吗？</summary><p>会！链上授权不会自动过期。只要当年你授权过无限额且之后没撤销，只要该桥合约今天爆出漏洞，你钱包里今天新充进去的同款代币依然会被秒盗。</p></details><details><summary>跨链桥漏洞发生时，目标链的钱包需要撤销授权吗？</summary><p>如果目标链你只负责接收币、没有点击过 approve，则目标链无授权风险；真正需要紧急撤权的是你曾经点击过授权并把币发出的“源链”。</p></details><details><summary>如何区分正规跨链桥公告和趁火打劫的假撤权链接？</summary><p>切勿点击推特评论区或私信发的“一键紧急撤权”链接，一律手动打开可信书签（如 ailgns.dev/#/revoke）或直接核对 approve(spender, 0) 的原始 Calldata。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-01 高危授权撤销门户）</h2>
+        <p>继续排查本科室其余 15 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/revoke-audit/">查看全部 15 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="orange" href="/products/revoke-audit/relay-depository-alert/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Relay 托管池授权清理</h3>
+            <code style="margin-top:4px">Relay Depository / Solver Vault · ERC-20 Allowance 审计</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/revoke-audit/uniswap-universal-router/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Uniswap 路由授权体检</h3>
+            <code style="margin-top:4px">Uniswap Universal Router / Router02 · 跨版本冗余授权清理</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/revoke-audit/1inch-router-v5/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">1inch 旧路由授权清理</h3>
+            <code style="margin-top:4px">1inch Router v4/v5 (0x1111111254EEB254...) → 升级后旧版撤权</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/revoke-audit/setapprovalforall-nft/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">NFT setApprovalForAll 撤销</h3>
+            <code style="margin-top:4px">setApprovalForAll(address operator, bool approved) · 0xa22cb465</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名拆解门户</strong><span>对标 ScamSniffer (scamsniffer.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "revoke-audit", "portal_code": "ER-01", "workbench": "revoke", "slug": "butter-bridge-vuln", "short_title": "跨链桥漏洞授权排查", "level": "red", "steps": ["梳理自己过去 12 个月使用过的所有跨链桥，记录源链与跨过的核心代币合约。", "在下方输入钱包地址、常用稳定币/主币合约及桥路由地址，只读核查是否仍残余 allowance。", "一旦发现任何非零授权（尤其是无限额），立即通过 ailgns.dev 授权撤销中心（#/revoke）提交归零交易。", "优先按资产价值从高到低、按链逐一清理：先清大额稳定币与主币，再清小额治理代币。", "今后使用任何跨链桥坚持“本次跨多少就只授权多少”，绝不开启无限授权。"], "preset": {"chain": "137", "token": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", "token_symbol": "USDC (Polygon)", "decimals": 6, "spender": "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE", "spender_label": "跨链桥聚合路由 Spender 示例", "revoke_type": "erc20", "demo_allowance": "unlimited"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 高危授权撤销门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

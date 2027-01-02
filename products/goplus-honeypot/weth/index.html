@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WETH（Wrapped Ether 封装以太币）正版合约安全基准档案 | ER-04 TxTriage 链上急诊室</title>
+<meta name="description" content="以太坊主网经典 WETH9（0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2，18 位精度）是全 Web3 最接近“完美零后门”的标杆合约：开源极简、无 Owner、无铸币后门、不可升级、无黑名单、0 买卖税，100% 由原生 ETH 1:1 封装与赎回。但它仍受 ERC-20 ">
+<link rel="canonical" href="https://txtriage.org/products/goplus-honeypot/weth/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="WETH（Wrapped Ether 封装以太币）正版合约安全基准档案 | TxTriage">
+<meta property="og:description" content="以太坊主网经典 WETH9（0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2，18 位精度）是全 Web3 最接近“完美零后门”的标杆合约：开源极简、无 Owner、无铸币后门、不可升级、无黑名单、0 买卖税，100% 由原生 ETH 1:1 封装与赎回。但它仍受 ERC-20 ">
+<meta property="og:url" content="https://txtriage.org/products/goplus-honeypot/weth/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="WETH 官方基准档案 | TxTriage">
+<meta name="twitter:description" content="以太坊主网经典 WETH9（0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2，18 位精度）是全 Web3 最接近“完美零后门”的标杆合约：开源极简、无 Owner、无铸币后门、不可升级、无黑名单、0 买卖税，100% 由原生 ETH 1:1 封装与赎回。但它仍受 ERC-20 ">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/goplus-honeypot/weth/#app",
+      "name": "WETH 官方基准档案 | TxTriage ER-04",
+      "url": "https://txtriage.org/products/goplus-honeypot/weth/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "以太坊主网经典 WETH9（0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2，18 位精度）是全 Web3 最接近“完美零后门”的标杆合约：开源极简、无 Owner、无铸币后门、不可升级、无黑名单、0 买卖税，100% 由原生 ETH 1:1 封装与赎回。但它仍受 ERC-20 approve 授权影响，需严防恶意授权盗走 WETH。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/goplus-honeypot/weth/#howto",
+      "name": "WETH 官方基准档案 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "以太坊主网经典 WETH9（0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2，18 位精度）是全 Web3 最接近“完美零后门”的标杆合约：开源极简、无 Owner、无铸币后门、不可升级、无黑名单、0 买卖税，100% 由原生 ETH 1:1 封装与赎回。但它仍受 ERC-20 approve 授权影响，需严防恶意授权盗走 WETH。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "点击下方“实时体检”直连 GoPlus API 查看 WETH9 的教科书级全绿指标。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "收款或交互前核对主网 WETH 尾号 6Cc2（Polygon WETH 为 0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "如果你曾用 WETH 在 OpenSea/Blur 批量出价，记得定期去 ailgns.dev/#/revoke 清理闲置授权。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/goplus-honeypot/weth/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "WETH 和原生 ETH 为什么还要多此一举做一层封装？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "原生 ETH 诞生早于 ERC-20 标准，不支持 approve/transferFrom 统一接口；封装成 WETH 后即可直接参与 DEX 路由、限价单与 NFT 自动出价。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "把 ETH 换成 WETH 需要付手续费给谁？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "调用官方 WETH9 的 deposit() / withdraw() 仅付链上基础 Gas，没有任何协议手续费，永远 1:1 刚性兑换。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "钱包里莫名收到别人转来的 WETH 应该怎么查真假？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不要急着点任何网页，把该币合约地址贴入本页比对是否为正版 6Cc2，并去区块浏览器看是否真有对应流动池。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/goplus-honeypot/weth/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-04 代币安全体检门户",
+          "item": "https://txtriage.org/products/goplus-honeypot/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "WETH 官方基准档案",
+          "item": "https://txtriage.org/products/goplus-honeypot/weth/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="weth" data-portal="goplus-honeypot">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/goplus-honeypot/">ER-04 代币安全体检门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">WETH 官方基准档案</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="green">ER-04 · 档案 #08 · 绿标 · 安全/基准</span>
+      <span class="prod-bench">对标 GoPlus Security (gopluslabs.io)</span>
+    </div>
+    <h1>WETH（Wrapped Ether 封装以太币）正版合约安全基准档案</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 · 18 decimals · 无管理员</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#WETH</li><li>#Wrapped Ether</li><li>#不可升级</li><li>#零后门</li><li>#18位精度</li></ul>
+    <div class="aeo-card" data-level="green">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>以太坊主网经典 WETH9（0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2，18 位精度）是全 Web3 最接近“完美零后门”的标杆合约：开源极简、无 Owner、无铸币后门、不可升级、无黑名单、0 买卖税，100% 由原生 ETH 1:1 封装与赎回。但它仍受 ERC-20 approve 授权影响，需严防恶意授权盗走 WETH。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>以太坊正版合约</td><td>0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2（尾号 6Cc2）</td><td>全网 DeFi/NFT 通用基准</td></tr><tr><td>权限极简标杆</td><td>无 Owner、无代理、无税率、无黑名单、无法增发</td><td>合约本身零中心化跑路风险</td></tr><tr><td>真正风险点</td><td>WETH 是 ERC-20，可被无限授权给 NFT 市场或钓鱼路由划走</td><td>常见于 OpenSea 出价残留授权</td></tr><tr><td>假 WETH 陷阱</td><td>线下场外骗子把测试网/山寨 WETH 转给新手冒充主网 ETH</td><td>核对主网 Chain ID 1 与 6Cc2 合约</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填合约地址实时安全体检（GoPlus / Anubis 官方 RPC）与防仿冒比对器</h2>
+      <span class="tool-mode">实时只读 + 逐位核对</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>点击下方“实时体检”直连 GoPlus API 查看 WETH9 的教科书级全绿指标。</div></li><li><div>收款或交互前核对主网 WETH 尾号 6Cc2（Polygon WETH 为 0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619）。</div></li><li><div>如果你曾用 WETH 在 OpenSea/Blur 批量出价，记得定期去 ailgns.dev/#/revoke 清理闲置授权。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果体检发现你误买了高危蜜罐、仿冒假币或曾向可疑代币路由点过授权，立即前往 ailgns.dev 授权撤销中心（#/revoke）把主流币授权全部归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">误碰高危仿冒代币？立即前往 ailgns.dev 撤销授权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/goplus-honeypot/">返回 ER-04 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>WETH 和原生 ETH 为什么还要多此一举做一层封装？</summary><p>原生 ETH 诞生早于 ERC-20 标准，不支持 approve/transferFrom 统一接口；封装成 WETH 后即可直接参与 DEX 路由、限价单与 NFT 自动出价。</p></details><details><summary>把 ETH 换成 WETH 需要付手续费给谁？</summary><p>调用官方 WETH9 的 deposit() / withdraw() 仅付链上基础 Gas，没有任何协议手续费，永远 1:1 刚性兑换。</p></details><details><summary>钱包里莫名收到别人转来的 WETH 应该怎么查真假？</summary><p>不要急着点任何网页，把该币合约地址贴入本页比对是否为正版 6Cc2，并去区块浏览器看是否真有对应流动池。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-04 代币安全体检门户）</h2>
+        <p>继续排查本科室其余 14 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/goplus-honeypot/">查看全部 14 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="green" href="/products/goplus-honeypot/wbtc/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">WBTC (8 位精度) 档案</h3>
+            <code style="margin-top:4px">0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599 · 8 decimals · Ethereum</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/goplus-honeypot/fake-usdt-honeypot/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">假 USDT 蜜罐骗局识别</h3>
+            <code style="margin-top:4px">Fake USDT / Flash USDT · 同名假稳定币 · 买进即锁死/假余额</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/goplus-honeypot/high-sell-tax-token/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">高卖出税代币体检</h3>
+            <code style="margin-top:4px">sell_tax &gt;= 20% ~ 99% · 动态 setTax() 偷调税率陷阱</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/goplus-honeypot/glgns-anubis/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">gLGNS (2% 卖出税) 档案</h3>
+            <code style="margin-top:4px">0xf140a92C156e76F5A1d3D6f96284b250330F8F4c · 18 decimals · 2% Sell Tax</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/tokensniffer-rug/"><strong>ER-07 跑路红绿灯门户</strong><span>对标 TokenSniffer (tokensniffer.com) · 共 10 份独立急诊档案</span></a></li><li><a href="/products/certik-contract-check/"><strong>ER-05 合约审计与权限门户</strong><span>对标 CertiK Skynet (skynet.certik.com) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "goplus-honeypot", "portal_code": "ER-04", "workbench": "honeypot", "slug": "weth", "short_title": "WETH 官方基准档案", "level": "green", "steps": ["点击下方“实时体检”直连 GoPlus API 查看 WETH9 的教科书级全绿指标。", "收款或交互前核对主网 WETH 尾号 6Cc2（Polygon WETH 为 0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619）。", "如果你曾用 WETH 在 OpenSea/Blur 批量出价，记得定期去 ailgns.dev/#/revoke 清理闲置授权。"], "preset": {"chain": "1", "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", "symbol": "WETH", "decimals": 18, "buy_tax": "0%", "sell_tax": "0%", "honeypot": false, "risk_note": "以太坊主网标准 WETH9（18 位精度）；无管理员无后门，注意防范 ERC-20 授权与钓鱼出价陷阱。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 代币安全体检门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

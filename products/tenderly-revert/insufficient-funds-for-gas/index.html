@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>insufficient funds for gas * price + value（原生 Gas 币不足）急诊修复 | ER-03 TxTriage 链上急诊室</title>
+<meta name="description" content="insufficient funds for gas * price + value 表示钱包里的【原生 Gas 代币】余额小于「本次预计最高手续费 + 转出的原生币数量」。在 Anubis 链（6714）上原生 Gas 代币是 DAI（gasDAI），在 Polygon 是 POL，在 ETH 是 ETH。钱包里">
+<link rel="canonical" href="https://txtriage.org/products/tenderly-revert/insufficient-funds-for-gas/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="insufficient funds for gas * price + value（原生 Gas 币不足）急诊修复 | TxTriage">
+<meta property="og:description" content="insufficient funds for gas * price + value 表示钱包里的【原生 Gas 代币】余额小于「本次预计最高手续费 + 转出的原生币数量」。在 Anubis 链（6714）上原生 Gas 代币是 DAI（gasDAI），在 Polygon 是 POL，在 ETH 是 ETH。钱包里">
+<meta property="og:url" content="https://txtriage.org/products/tenderly-revert/insufficient-funds-for-gas/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="insufficient funds for gas | TxTriage">
+<meta name="twitter:description" content="insufficient funds for gas * price + value 表示钱包里的【原生 Gas 代币】余额小于「本次预计最高手续费 + 转出的原生币数量」。在 Anubis 链（6714）上原生 Gas 代币是 DAI（gasDAI），在 Polygon 是 POL，在 ETH 是 ETH。钱包里">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/tenderly-revert/insufficient-funds-for-gas/#app",
+      "name": "insufficient funds for gas | TxTriage ER-03",
+      "url": "https://txtriage.org/products/tenderly-revert/insufficient-funds-for-gas/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "insufficient funds for gas * price + value 表示钱包里的【原生 Gas 代币】余额小于「本次预计最高手续费 + 转出的原生币数量」。在 Anubis 链（6714）上原生 Gas 代币是 DAI（gasDAI），在 Polygon 是 POL，在 ETH 是 ETH。钱包里只有 LGNS、AiLGNS 或 ERC-20 代币无法直接付 Gas。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/tenderly-revert/insufficient-funds-for-gas/#howto",
+      "name": "insufficient funds for gas 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "insufficient funds for gas * price + value 表示钱包里的【原生 Gas 代币】余额小于「本次预计最高手续费 + 转出的原生币数量」。在 Anubis 链（6714）上原生 Gas 代币是 DAI（gasDAI），在 Polygon 是 POL，在 ETH 是 ETH。钱包里只有 LGNS、AiLGNS 或 ERC-20 代币无法直接付 Gas。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "核对钱包顶部当前选中的网络是否为目标链（Anubis 为 Chain ID 6714 / 0x1a3a）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "查看原生 Gas 栏位余额（Anubis 为 gasDAI，Polygon 为 POL，BSC 为 BNB），确认不是 0。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "如果你正在转出原生币本身，不要点 100% 全部转出，留出足够覆盖 gasLimit × gasPrice 的余量。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "如果原生 Gas 确实不足，从交易所或其他钱包转入少量原生 Gas 币（如 0.5–2 gasDAI）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "补齐后刷新页面重新发起交易，无需重装钱包。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/tenderly-revert/insufficient-funds-for-gas/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "我账户里明明有 100 DAI，为什么 Anubis 链还报 insufficient funds for gas？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "请核实你的 100 DAI 是原生 gasDAI 还是 ERC-20 合约版 DAI（0x83fd...De14），同时核对是不是手动把 Gas Limit 填得过于夸张（如填了 10,000,000）。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "钱包估算手续费只需要 0.002 DAI，为什么要求我余额至少有 0.05 DAI？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "节点校验的是「最坏上限成本 = gasLimit × maxFeePerGas + value」，哪怕实际只花十分之一，余额也必须先覆盖账面最高预算才能放行。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "能用别的地址帮我代付 Gas 吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "普通 EOA 钱包不能自动代付，最简单安全的方法是从你的另一个地址或朋友处转入极少量原生 gasDAI 进来。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/tenderly-revert/insufficient-funds-for-gas/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-03 EVM 报错代码百科门户",
+          "item": "https://txtriage.org/products/tenderly-revert/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "insufficient funds for gas",
+          "item": "https://txtriage.org/products/tenderly-revert/insufficient-funds-for-gas/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="insufficient-funds-for-gas" data-portal="tenderly-revert">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/tenderly-revert/">ER-03 EVM 报错代码百科门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">insufficient funds for gas</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-03 · 档案 #02 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Tenderly (tenderly.co)</span>
+    </div>
+    <h1>insufficient funds for gas * price + value（原生 Gas 币不足）急诊修复</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：insufficient funds for gas * price + value · 原生 Gas 余额不足</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#insufficient funds</li><li>#gasDAI</li><li>#Gas 不足</li><li>#原生代币</li><li>#Anubis 6714</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>insufficient funds for gas * price + value 表示钱包里的【原生 Gas 代币】余额小于「本次预计最高手续费 + 转出的原生币数量」。在 Anubis 链（6714）上原生 Gas 代币是 DAI（gasDAI），在 Polygon 是 POL，在 ETH 是 ETH。钱包里只有 LGNS、AiLGNS 或 ERC-20 代币无法直接付 Gas。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Anubis 链 Gas 币</td><td>原生 DAI（gasDAI），LGNS / AiLGNS / gLGNS 均不可付 Gas</td><td>向钱包转入少量原生 gasDAI 即解</td></tr><tr><td>常见隐藏陷阱 #1</td><td>点击“全部/Max”转出原生币，没留出扣手续费的余量</td><td>手减 0.01~0.05 原生币做预留</td></tr><tr><td>常见隐藏陷阱 #2</td><td>钱包连错了网络（如切在以太坊 ETH 主网而非 Anubis 6714）</td><td>切回正确 Chain ID 6714 后余额立即恢复</td></tr><tr><td>常见隐藏陷阱 #3</td><td>手里持有的是 ERC-20 封装 DAI 而非原生 gasDAI</td><td>确认原生栏位有真实 DAI 余额</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填报错原文 / ABI Hex 本地解码与急诊修复台</h2>
+      <span class="tool-mode">纯浏览器离线解码 · Error/Panic</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>核对钱包顶部当前选中的网络是否为目标链（Anubis 为 Chain ID 6714 / 0x1a3a）。</div></li><li><div>查看原生 Gas 栏位余额（Anubis 为 gasDAI，Polygon 为 POL，BSC 为 BNB），确认不是 0。</div></li><li><div>如果你正在转出原生币本身，不要点 100% 全部转出，留出足够覆盖 gasLimit × gasPrice 的余量。</div></li><li><div>如果原生 Gas 确实不足，从交易所或其他钱包转入少量原生 Gas 币（如 0.5–2 gasDAI）。</div></li><li><div>补齐后刷新页面重新发起交易，无需重装钱包。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果失败交易已经上链（Status 0x0），前往 ailgns.dev 中文区块浏览器核对原始 Input、Gas 消耗比例与事件日志，杜绝盲目重试白花 Gas。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器核查完整回执与日志 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/tenderly-revert/">返回 ER-03 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>我账户里明明有 100 DAI，为什么 Anubis 链还报 insufficient funds for gas？</summary><p>请核实你的 100 DAI 是原生 gasDAI 还是 ERC-20 合约版 DAI（0x83fd...De14），同时核对是不是手动把 Gas Limit 填得过于夸张（如填了 10,000,000）。</p></details><details><summary>钱包估算手续费只需要 0.002 DAI，为什么要求我余额至少有 0.05 DAI？</summary><p>节点校验的是「最坏上限成本 = gasLimit × maxFeePerGas + value」，哪怕实际只花十分之一，余额也必须先覆盖账面最高预算才能放行。</p></details><details><summary>能用别的地址帮我代付 Gas 吗？</summary><p>普通 EOA 钱包不能自动代付，最简单安全的方法是从你的另一个地址或朋友处转入极少量原生 gasDAI 进来。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-03 EVM 报错代码百科门户）</h2>
+        <p>继续排查本科室其余 20 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/tenderly-revert/">查看全部 20 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/tenderly-revert/nonce-too-low/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">nonce too low</h3>
+            <code style="margin-top:4px">nonce too low: next nonce N, tx nonce M</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/replacement-transaction-underpriced/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">replacement underpriced</h3>
+            <code style="margin-top:4px">replacement transaction underpriced · 同 Nonce 加价不足 10%</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/insufficient-output-amount/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">INSUFFICIENT_OUTPUT_AMOUNT</h3>
+            <code style="margin-top:4px">UniswapV2Router / RocketSwapRouter: INSUFFICIENT_OUTPUT_AMOUNT</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/execution-reverted/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">execution reverted</h3>
+            <code style="margin-top:4px">execution reverted (no reason string) · Status 0x0</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/etherscan-tx-doctor/"><strong>ER-02 卡单与 Nonce 急救门户</strong><span>对标 Etherscan (etherscan.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 与资金流分析门户</strong><span>对标 Phalcon / Blockscout (explorer.phalcon.xyz) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "tenderly-revert", "portal_code": "ER-03", "workbench": "revert", "slug": "insufficient-funds-for-gas", "short_title": "insufficient funds for gas", "level": "orange", "steps": ["核对钱包顶部当前选中的网络是否为目标链（Anubis 为 Chain ID 6714 / 0x1a3a）。", "查看原生 Gas 栏位余额（Anubis 为 gasDAI，Polygon 为 POL，BSC 为 BNB），确认不是 0。", "如果你正在转出原生币本身，不要点 100% 全部转出，留出足够覆盖 gasLimit × gasPrice 的余量。", "如果原生 Gas 确实不足，从交易所或其他钱包转入少量原生 Gas 币（如 0.5–2 gasDAI）。", "补齐后刷新页面重新发起交易，无需重装钱包。"], "preset": {"raw_error": "insufficient funds for gas * price + value: balance 0, tx cost 1800000000000000", "hex_sample": "", "error_code": "insufficient funds for gas", "category": "gas", "hint": "重点区分：钱包里有价值几万美金的代币，但原生 Gas 币为 0 时依然必报此错。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev EVM 报错代码百科门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

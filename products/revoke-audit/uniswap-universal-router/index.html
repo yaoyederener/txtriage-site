@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uniswap Universal Router 历史版本授权体检与撤权 | ER-01 TxTriage 链上急诊室</title>
+<meta name="description" content="Uniswap 从 V2 Router02、V3 SwapRouter 到 Universal Router（1.0/1.2/2.0）已迭代多代。老玩家地址往往同时对三四个旧版路由以及 Permit2 保留着无限授权。定期把已停用旧版路由的授权归零，可大幅收窄钱包攻击面。">
+<link rel="canonical" href="https://txtriage.org/products/revoke-audit/uniswap-universal-router/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Uniswap Universal Router 历史版本授权体检与撤权 | TxTriage">
+<meta property="og:description" content="Uniswap 从 V2 Router02、V3 SwapRouter 到 Universal Router（1.0/1.2/2.0）已迭代多代。老玩家地址往往同时对三四个旧版路由以及 Permit2 保留着无限授权。定期把已停用旧版路由的授权归零，可大幅收窄钱包攻击面。">
+<meta property="og:url" content="https://txtriage.org/products/revoke-audit/uniswap-universal-router/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Uniswap 路由授权体检 | TxTriage">
+<meta name="twitter:description" content="Uniswap 从 V2 Router02、V3 SwapRouter 到 Universal Router（1.0/1.2/2.0）已迭代多代。老玩家地址往往同时对三四个旧版路由以及 Permit2 保留着无限授权。定期把已停用旧版路由的授权归零，可大幅收窄钱包攻击面。">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/revoke-audit/uniswap-universal-router/#app",
+      "name": "Uniswap 路由授权体检 | TxTriage ER-01",
+      "url": "https://txtriage.org/products/revoke-audit/uniswap-universal-router/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "Uniswap 从 V2 Router02、V3 SwapRouter 到 Universal Router（1.0/1.2/2.0）已迭代多代。老玩家地址往往同时对三四个旧版路由以及 Permit2 保留着无限授权。定期把已停用旧版路由的授权归零，可大幅收窄钱包攻击面。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/revoke-audit/uniswap-universal-router/#howto",
+      "name": "Uniswap 路由授权体检 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "Uniswap 从 V2 Router02、V3 SwapRouter 到 Universal Router（1.0/1.2/2.0）已迭代多代。老玩家地址往往同时对三四个旧版路由以及 Permit2 保留着无限授权。定期把已停用旧版路由的授权归零，可大幅收窄钱包攻击面。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "在下方选择你常用的公链与代币，输入你的公开地址与历史 Uniswap 路由地址只读体检。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "重点核查 V2 Router (0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D) 等不再使用的旧路由是否仍有无限额残留。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "将长期不交易代币的路由授权生成 approve(spender, 0)，通过 ailgns.dev 授权撤销中心（#/revoke）归零。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "核对同时存在的 Permit2 授权额度，避免只撤旧路由漏了 Permit2。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "复查结果归零后，建议今后每次在钱包授权页手动修改为精确数量。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/revoke-audit/uniswap-universal-router/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Uniswap 官方路由不是不可升级且开源吗，还有必要撤销吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "对于已确认的正规不可升级路由，紧急程度低于陌生合约；但很多用户分不清自己当年授权的是官方路由还是仿冒聚合器，定期清零冗余无限授权是最稳妥的习惯。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "撤销 Uniswap 授权会影响我在池子里已经添加的 LP 流动性吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会！你的 LP 凭证或 V3 NFT 已经在你钱包或池子合约里，撤销代币对路由的授权不影响 LP 收益与持有，未来撤池时再按需授权即可。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么在 Anubis 链上不是 Uniswap 而是 RocketSwap？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Anubis（Chain ID 6714）生态的主流 DEX 为 RocketSwap（Uniswap V2 兼容架构），撤权原理完全一致，均通过 approve(router, 0) 实现。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/revoke-audit/uniswap-universal-router/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-01 高危授权撤销门户",
+          "item": "https://txtriage.org/products/revoke-audit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Uniswap 路由授权体检",
+          "item": "https://txtriage.org/products/revoke-audit/uniswap-universal-router/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="uniswap-universal-router" data-portal="revoke-audit">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/revoke-audit/">ER-01 高危授权撤销门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Uniswap 路由授权体检</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-01 · 档案 #06 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Revoke.cash (revoke.cash)</span>
+    </div>
+    <h1>Uniswap Universal Router 历史版本授权体检与撤权</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Uniswap Universal Router / Router02 · 跨版本冗余授权清理</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#Uniswap</li><li>#Universal Router</li><li>#DEX</li><li>#多版本路由</li><li>#撤权</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>Uniswap 从 V2 Router02、V3 SwapRouter 到 Universal Router（1.0/1.2/2.0）已迭代多代。老玩家地址往往同时对三四个旧版路由以及 Permit2 保留着无限授权。定期把已停用旧版路由的授权归零，可大幅收窄钱包攻击面。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>多代路由并存</td><td>V2 Router (0x7a250d56...)、V3 Router、Universal Router 各自独立</td><td>旧版不用后仍永久保有你的代币划转权</td></tr><tr><td>Universal Router 特点</td><td>新版路由普遍通过 Permit2 划扣 ERC-20，形成双重授权链条</td><td>需同时检查 Router 本身与 Permit2</td></tr><tr><td>仿冒路由陷阱</td><td>山寨前端常把目标 Spender 偷换为外观相似的恶意聚合合约</td><td>务必逐位核对 Spender 地址与首尾字节</td></tr><tr><td>推荐安全基线</td><td>只保留正在高频交易的限额授权，休眠代币全部清零</td><td>大额资产不留在频繁交互 DEX 的地址</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填参数只读 Allowance 体检与撤销 Calldata 生成台</h2>
+      <span class="tool-mode">官方优先 RPC · 0 签名只读</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>在下方选择你常用的公链与代币，输入你的公开地址与历史 Uniswap 路由地址只读体检。</div></li><li><div>重点核查 V2 Router (0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D) 等不再使用的旧路由是否仍有无限额残留。</div></li><li><div>将长期不交易代币的路由授权生成 approve(spender, 0)，通过 ailgns.dev 授权撤销中心（#/revoke）归零。</div></li><li><div>核对同时存在的 Permit2 授权额度，避免只撤旧路由漏了 Permit2。</div></li><li><div>复查结果归零后，建议今后每次在钱包授权页手动修改为精确数量。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果只读体检发现无限授权或陌生 Spender 残留额度，立即前往 ailgns.dev 授权撤销中心执行链上 approve(spender, 0) 或 setApprovalForAll(op, false) 归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">前往 ailgns.dev 授权撤销中心一键归零 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/revoke-audit/">返回 ER-01 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>Uniswap 官方路由不是不可升级且开源吗，还有必要撤销吗？</summary><p>对于已确认的正规不可升级路由，紧急程度低于陌生合约；但很多用户分不清自己当年授权的是官方路由还是仿冒聚合器，定期清零冗余无限授权是最稳妥的习惯。</p></details><details><summary>撤销 Uniswap 授权会影响我在池子里已经添加的 LP 流动性吗？</summary><p>不会！你的 LP 凭证或 V3 NFT 已经在你钱包或池子合约里，撤销代币对路由的授权不影响 LP 收益与持有，未来撤池时再按需授权即可。</p></details><details><summary>为什么在 Anubis 链上不是 Uniswap 而是 RocketSwap？</summary><p>Anubis（Chain ID 6714）生态的主流 DEX 为 RocketSwap（Uniswap V2 兼容架构），撤权原理完全一致，均通过 approve(router, 0) 实现。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-01 高危授权撤销门户）</h2>
+        <p>继续排查本科室其余 15 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/revoke-audit/">查看全部 15 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="orange" href="/products/revoke-audit/1inch-router-v5/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">1inch 旧路由授权清理</h3>
+            <code style="margin-top:4px">1inch Router v4/v5 (0x1111111254EEB254...) → 升级后旧版撤权</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/revoke-audit/opensea-seaport/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">OpenSea Seaport 撤权</h3>
+            <code style="margin-top:4px">Seaport 1.5/1.6 · OpenSea Conduit 0x1E0049783F008A0085193E00003D00cd54003c71</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/revoke-audit/metamask-swap-router/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">MetaMask 闪兑授权清理</h3>
+            <code style="margin-top:4px">MetaMask Swap Router 0x881D40237659C251811CEC9c364ef91dC08D300C</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/revoke-audit/relay-depository-alert/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Relay 托管池授权清理</h3>
+            <code style="margin-top:4px">Relay Depository / Solver Vault · ERC-20 Allowance 审计</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名拆解门户</strong><span>对标 ScamSniffer (scamsniffer.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/misttrack-rescue/"><strong>ER-06 被盗应急救援门户</strong><span>对标 SlowMist MistTrack (misttrack.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "revoke-audit", "portal_code": "ER-01", "workbench": "revoke", "slug": "uniswap-universal-router", "short_title": "Uniswap 路由授权体检", "level": "orange", "steps": ["在下方选择你常用的公链与代币，输入你的公开地址与历史 Uniswap 路由地址只读体检。", "重点核查 V2 Router (0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D) 等不再使用的旧路由是否仍有无限额残留。", "将长期不交易代币的路由授权生成 approve(spender, 0)，通过 ailgns.dev 授权撤销中心（#/revoke）归零。", "核对同时存在的 Permit2 授权额度，避免只撤旧路由漏了 Permit2。", "复查结果归零后，建议今后每次在钱包授权页手动修改为精确数量。"], "preset": {"chain": "1", "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "token_symbol": "USDC", "decimals": 6, "spender": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D", "spender_label": "Uniswap V2 Router02 历史路由", "revoke_type": "erc20", "demo_allowance": "unlimited"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 高危授权撤销门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

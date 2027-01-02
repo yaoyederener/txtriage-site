@@ -34,7 +34,11 @@
       "isAccessibleForFree": true,
       "dateModified": "2027-01-02",
       "description": "对标 CertiK Skynet 的 10 维度智能合约中心化特权与后门自查评分器，实时输出 0-100 安全健康分、A+~D 评级与可导出文本报告。",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
     },
     {
       "@type": "FAQPage",
@@ -44,45 +48,142 @@
         {
           "@type": "Question",
           "name": "为什么可升级代理合约（Proxy）没有 Timelock 非常危险？",
-          "acceptedAnswer": { "@type": "Answer", "text": "可升级合约允许管理员直接更换底层实现逻辑。如果没有 24-48 小时以上的时间锁（Timelock）和多签制约，管理员或拿到私钥的黑客可以在 1 秒内把原本安全的合约替换成盗币代码，直接划走已授权用户的资产。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可升级合约允许管理员直接更换底层实现逻辑。如果没有 24-48 小时以上的时间锁（Timelock）和多签制约，管理员或拿到私钥的黑客可以在 1 秒内把原本安全的合约替换成盗币代码，直接划走已授权用户的资产。"
+          }
         },
         {
           "@type": "Question",
           "name": "项目展示了一份安全审计报告，就绝对安全吗？",
-          "acceptedAnswer": { "@type": "Answer", "text": "不是。审计只针对提交审阅的那个版本代码，既不能保证上线后没有悄悄改代码重新部署，也无法阻止管理员利用本身保留的高权限（如任意调税、暂停、增发）作恶。务必核对链上部署字节码与权限约束。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不是。审计只针对提交审阅的那个版本代码，既不能保证上线后没有悄悄改代码重新部署，也无法阻止管理员利用本身保留的高权限（如任意调税、暂停、增发）作恶。务必核对链上部署字节码与权限约束。"
+          }
         },
         {
           "@type": "Question",
           "name": "评分低于 65 分的协议还能交互吗？",
-          "acceptedAnswer": { "@type": "Answer", "text": "若存在多项高危特权且缺乏多签约束，高度建议回避。如果仍需测试交互，务必使用与主资产完全隔离的新热钱包，绝不授予无限额授权，交互完成后立即撤销授权。" }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "若存在多项高危特权且缺乏多签约束，高度建议回避。如果仍需测试交互，务必使用与主资产完全隔离的新热钱包，绝不授予无限额授权，交互完成后立即撤销授权。"
+          }
         }
       ]
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "链上急诊室", "item": "https://txtriage.org/" },
-        { "@type": "ListItem", "position": 2, "name": "10 大安全与排错工具", "item": "https://txtriage.org/products/" },
-        { "@type": "ListItem", "position": 3, "name": "ER-05 合约权限后门打分", "item": "https://txtriage.org/products/certik-contract-check/" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全与排错工具",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-05 合约权限后门打分",
+          "item": "https://txtriage.org/products/certik-contract-check/"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://txtriage.org/products/certik-contract-check/#entity-list",
+      "name": "ER-05 合约审计与权限门户实体急诊档案库",
+      "numberOfItems": 10,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Owner 未放弃所有权（单 EOA 超级管理员风险）审计核查",
+          "url": "https://txtriage.org/products/certik-contract-check/owner-not-renounced/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "隐藏铸币后门（Hidden Mint / 暗改余额映射）源码审计指南",
+          "url": "https://txtriage.org/products/certik-contract-check/hidden-mint-backdoor/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "无上限可调税率（setFee 最高可改 99%）合约后门审计",
+          "url": "https://txtriage.org/products/certik-contract-check/fee-modifiable-99pct/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "全局交易暂停开关（Pausable / tradingEnabled 随时封盘）审计",
+          "url": "https://txtriage.org/products/certik-contract-check/pause-trading-switch/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "UUPS / Transparent 可升级代理“换芯跑路”机制与防雷审计",
+          "url": "https://txtriage.org/products/certik-contract-check/uups-proxy-rug/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "缺失 Timelock 时间锁（0 延迟瞬间变更敏感参数）风控评估",
+          "url": "https://txtriage.org/products/certik-contract-check/timelock-missing/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "多签门限配置不当（1/1 假多签、2/3 脆弱门限）权限审计",
+          "url": "https://txtriage.org/products/certik-contract-check/multisig-threshold/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "重入攻击隐患（Reentrancy / 缺少 nonReentrant 锁与 CEI 违规）审计",
+          "url": "https://txtriage.org/products/certik-contract-check/reentrancy-guard/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "闪电贷价格操纵与现货预言机缺陷（Spot Oracle Attack）审计",
+          "url": "https://txtriage.org/products/certik-contract-check/flashloan-oracle-attack/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "未开源合约字节码（Unverified Bytecode 黑盒合约）红警审计",
+          "url": "https://txtriage.org/products/certik-contract-check/unverified-bytecode/"
+        }
       ]
     }
   ]
 }
 </script>
 <script type="module" src="/products/tools.js"></script>
+<script type="module" src="/portal-search.js"></script>
 </head>
 <body>
 <a class="skip" href="#tool-main">跳到合约打分器</a>
 
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="/"><img src="/favicon.svg" width="34" height="34" alt=""><span class="brand-name">链上急诊室</span><span class="brand-en" lang="en">TxTriage</span></a>
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
     <nav class="site-nav" aria-label="主导航">
       <a href="/">首页分诊</a>
-      <a href="/products/" class="is-active">10 大安全工具</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
       <a href="/#rpc">连接体检</a>
-      <a href="/#cases">常见病例</a>
-      <a href="/#faq">问答</a>
+      <a href="/glossary/">安全术语</a>
     </nav>
   </div>
 </header>
@@ -125,6 +226,165 @@
       <article id="certik-result" class="tool-result"></article>
     </div>
   </section>
+
+  <!-- PORTAL_ARCHIVE_START -->
+  <section id="portal-archives" class="section" data-archive-filter aria-labelledby="pa-title">
+    <div class="section-head">
+      <div>
+        <span class="prod-kicker" data-level="yellow">ER-05 独立急诊档案库 · 共 10 页</span>
+        <h2 id="pa-title" style="margin-top:10px">合约审计与权限门户：全部 10 个深度实体急诊专页</h2>
+        <p>每个独立专页均内置对应场景的症状诊断表、预填参数交互急诊器、可执行处方、专属 FAQ 与主站安全执行入口。</p>
+      </div>
+      <a class="btn btn-secondary" href="/directory/#certik-contract-check">全站档案总库 →</a>
+    </div>
+    <div class="portal-search-row" style="margin-bottom:12px">
+      <label class="skip" for="af-input">在本科室档案中筛选</label>
+      <input id="af-input" data-af-input type="search" placeholder="在 10 份本科室档案中筛选关键词、报错码或合约…">
+      <label class="skip" for="af-level">按风险等级筛选</label>
+      <select id="af-level" data-af-level>
+        <option value="all">全部风险等级</option>
+        <option value="red">红警 · 立即止损</option>
+        <option value="orange">橙警 · 需要处理</option>
+        <option value="yellow">黄标 · 排错/观察</option>
+        <option value="green">绿标 · 安全/基准</option>
+      </select>
+    </div>
+    <p class="status" data-af-status role="status" aria-live="polite" style="margin-top:0">当前显示 10 / 10 份本科室独立急诊档案</p>
+    <ul class="archive-grid">
+      <li class="archive-item" data-af-item data-af-level="orange" data-af-hay="Owner 未放弃所有权（单 EOA 超级管理员风险）审计核查 Owner 未放弃权限审计 owner() != 0x0000...0000 · 单一私钥掌控管理员函数 Owner 未放弃 onlyOwner 中心化权限 合约审计 CertiK 当合约的 owner() 仍然指向一个普通外部账户（EOA 钱包）而非零地址、多签或时间锁时，意味着一个人掌握着该合约全部 onlyOwner 后台函数的生杀大权——既可能主动跑路，也可能因项目方电脑中木马导致私钥被盗而连累全体用户。">
+        <a class="archive-card" data-level="orange" href="/products/certik-contract-check/owner-not-renounced/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#01</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">Owner 未放弃权限审计</h3>
+            <code style="margin-top:6px">owner() != 0x0000...0000 · 单一私钥掌控管理员函数</code>
+            <p style="margin-top:8px">当合约的 owner() 仍然指向一个普通外部账户（EOA 钱包）而非零地址、多签或时间锁时，意味着一个人掌握着该合约全部 onlyOwner 后台函数的生…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="隐藏铸币后门（Hidden Mint / 暗改余额映射）源码审计指南 隐藏铸币后门审计 _balances[dev] += amount · 绕过 onlyOwner 与总供应校验 隐藏铸币 后门审计 _balances 暗改余额 安全评分 高阶骗局不会傻傻写一个明晃晃的 public mint()，而是把铸币后门藏在极不起眼的回调函数、手续费分发器或看似无害的 reflect()/rebase()/withdraw() 里，直接改写 _balances 映射甚至跳过 Transfer 事件。一旦在审计中发现任意非公开透明路径可无上限增加余额，必须直接一票否决（D 级红警）。">
+        <a class="archive-card" data-level="red" href="/products/certik-contract-check/hidden-mint-backdoor/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#02</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">隐藏铸币后门审计</h3>
+            <code style="margin-top:6px">_balances[dev] += amount · 绕过 onlyOwner 与总供应校验</code>
+            <p style="margin-top:8px">高阶骗局不会傻傻写一个明晃晃的 public mint()，而是把铸币后门藏在极不起眼的回调函数、手续费分发器或看似无害的 reflect()/rebase…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="无上限可调税率（setFee 最高可改 99%）合约后门审计 可调税率 99% 后门 setTax(uint256) 无 require(fee &lt;= MAX_CAP) 硬上限校验 可调税率 99% 税 setFee 软蜜罐 合约审计 许多合约为了灵活运营保留了修改交易税率的接口，但如果代码里没有硬编码上限（例如缺失 require(sellFee &lt;= 5, &#x27;Too high&#x27;)），管理员随时可以通过一笔交易把卖出税从 2% 拉到 99% 或 100%，瞬间把正常代币变成“只进不出”的蜜罐。审计时必须死盯上限约束！">
+        <a class="archive-card" data-level="red" href="/products/certik-contract-check/fee-modifiable-99pct/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#03</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">可调税率 99% 后门</h3>
+            <code style="margin-top:6px">setTax(uint256) 无 require(fee &lt;= MAX_CAP) 硬上限校验</code>
+            <p style="margin-top:8px">许多合约为了灵活运营保留了修改交易税率的接口，但如果代码里没有硬编码上限（例如缺失 require(sellFee &lt;= 5, &#x27;Too high&#x27;)），管…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="全局交易暂停开关（Pausable / tradingEnabled 随时封盘）审计 暂停交易开关审计 whenNotPaused / tradingOpen = false · 管理员单键冻结全网转账 Pausable 暂停交易 封盘风险 tradingOpen 合约审计 带有 pause() 或 setTrading(false) 功能的代币合约允许管理员一键冻结全网转账与 DEX 卖出。虽然合规借贷/托管合约常用 Pausable 应对黑客入侵，但在代币本身挂着无约束的“单向/双向暂停开关”（且白名单地址仍可自由出货），极易沦为散户禁卖、庄家独砸的封盘利器。">
+        <a class="archive-card" data-level="red" href="/products/certik-contract-check/pause-trading-switch/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#04</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">暂停交易开关审计</h3>
+            <code style="margin-top:6px">whenNotPaused / tradingOpen = false · 管理员单键冻结全网转账</code>
+            <p style="margin-top:8px">带有 pause() 或 setTrading(false) 功能的代币合约允许管理员一键冻结全网转账与 DEX 卖出。虽然合规借贷/托管合约常用 Paus…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="UUPS / Transparent 可升级代理“换芯跑路”机制与防雷审计 UUPS 代理换芯审计 upgradeToAndCall(newImpl, data) · EIP-1967 逻辑槽篡改 UUPS Proxy upgradeTo 换芯跑路 EIP-1967 UUPS 与 Transparent Proxy 允许合约在保持地址与用户资产/授权不变的前提下，彻底更换底层执行代码。如果 _authorizeUpgrade 仅受单 EOA 控制且无 Timelock 延迟，一旦攻击者或恶意项目方调用 upgradeToAndCall，所有用户存进协议的资金及对其授予的无限授权会在 1 个区块内瞬间蒸发。">
+        <a class="archive-card" data-level="red" href="/products/certik-contract-check/uups-proxy-rug/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#05</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">UUPS 代理换芯审计</h3>
+            <code style="margin-top:6px">upgradeToAndCall(newImpl, data) · EIP-1967 逻辑槽篡改</code>
+            <p style="margin-top:8px">UUPS 与 Transparent Proxy 允许合约在保持地址与用户资产/授权不变的前提下，彻底更换底层执行代码。如果 _authorizeUpgra…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="缺失 Timelock 时间锁（0 延迟瞬间变更敏感参数）风控评估 缺失 Timelock 时间锁 No TimelockController · minDelay == 0 · 无公示逃生窗口 Timelock 时间锁 逃生窗口 DeFi 治理 合约审计 Timelock（链上时间锁）要求管理员修改敏感参数、升级逻辑或迁移金库前，必须先在链上公开排队等待固定冷却期（通常 24–72 小时）才能生效。缺失 Timelock 意味着用户完全没有“逃生窗口”，一旦管理员作恶或私钥被黑，用户连反应提币的时间都没有。">
+        <a class="archive-card" data-level="orange" href="/products/certik-contract-check/timelock-missing/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#06</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">缺失 Timelock 时间锁</h3>
+            <code style="margin-top:6px">No TimelockController · minDelay == 0 · 无公示逃生窗口</code>
+            <p style="margin-top:8px">Timelock（链上时间锁）要求管理员修改敏感参数、升级逻辑或迁移金库前，必须先在链上公开排队等待固定冷却期（通常 24–72 小时）才能生效。缺失 Ti…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="orange" data-af-hay="多签门限配置不当（1/1 假多签、2/3 脆弱门限）权限审计 多签门限安全审计 Safe Multisig · getThreshold() / getOwners() 门限与独立性核查 多签 Gnosis Safe Threshold 假多签 权限审计 不少项目宣称“资金由 Safe 多签托管非常安全”，但链上一查却是 1/2 或 1/3（只要 1 把私钥就能划走全部资金的假多签），或虽是 2/3 但三个地址全是同一台电脑刚新建的关联钱包！真正的协议多签应达到 ≥3/5 或 ≥4/7，且签名人分布于硬件冷钱包与独立可信方。">
+        <a class="archive-card" data-level="orange" href="/products/certik-contract-check/multisig-threshold/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#07</span>
+              <span class="lv-badge" data-level="orange">橙警 · 需要处理</span>
+            </div>
+            <h3 style="margin-top:10px">多签门限安全审计</h3>
+            <code style="margin-top:6px">Safe Multisig · getThreshold() / getOwners() 门限与独立性核查</code>
+            <p style="margin-top:8px">不少项目宣称“资金由 Safe 多签托管非常安全”，但链上一查却是 1/2 或 1/3（只要 1 把私钥就能划走全部资金的假多签），或虽是 2/3 但三个地…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="重入攻击隐患（Reentrancy / 缺少 nonReentrant 锁与 CEI 违规）审计 重入漏洞与锁审计 Missing ReentrancyGuard · 先外部转账后扣余额 (CEI Violation) 重入攻击 Reentrancy nonReentrant CEI 模式 DeFi 漏洞 重入漏洞（Reentrancy）是智能合约史上损失金额最惨重的经典漏洞之一：合约在扣除用户账面余额【之前】就通过 call{value:...} 或 ERC-777/ERC-721 回调把钱转了出去，攻击者合约在回调函数里反复再次调用 withdraw()，瞬间把整个资金池抽干。凡涉及提币、借贷与池子交互的合约必须严格遵循 CEI 模式并挂载 nonReentrant 锁。">
+        <a class="archive-card" data-level="red" href="/products/certik-contract-check/reentrancy-guard/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#08</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">重入漏洞与锁审计</h3>
+            <code style="margin-top:6px">Missing ReentrancyGuard · 先外部转账后扣余额 (CEI Violation)</code>
+            <p style="margin-top:8px">重入漏洞（Reentrancy）是智能合约史上损失金额最惨重的经典漏洞之一：合约在扣除用户账面余额【之前】就通过 call{value:...} 或 ERC…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="闪电贷价格操纵与现货预言机缺陷（Spot Oracle Attack）审计 闪电贷预言机操纵审计 getReserves() Spot Price Oracle · 单块闪电贷砸穿估值 闪电贷 预言机操纵 getReserves TWAP Chainlink 如果一个借贷、质押或分红合约直接拿 AMM 池子的实时储备比例（pair.getReserves()）作为喂价依据，而没有采用 Chainlink 独立预言机或抗操纵的长时间加权均价（TWAP），黑客只需零本金借一笔闪电贷把小池子瞬间拉高 10 倍，就能在同一区块内超额借空整个协议资金池！">
+        <a class="archive-card" data-level="red" href="/products/certik-contract-check/flashloan-oracle-attack/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#09</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">闪电贷预言机操纵审计</h3>
+            <code style="margin-top:6px">getReserves() Spot Price Oracle · 单块闪电贷砸穿估值</code>
+            <p style="margin-top:8px">如果一个借贷、质押或分红合约直接拿 AMM 池子的实时储备比例（pair.getReserves()）作为喂价依据，而没有采用 Chainlink 独立预言…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li><li class="archive-item" data-af-item data-af-level="red" data-af-hay="未开源合约字节码（Unverified Bytecode 黑盒合约）红警审计 未开源黑盒合约审计 Contract Source Code Not Verified · 仅有 0x60806040... 机器码 未开源 黑盒合约 Unverified 字节码 安全红线 在区块浏览器里只显示一团 0x60806040... 字节码、没有通过源码开源验证（Verify）的合约就是彻底的“黑盒”。正经项目开源只需 30 秒且零成本，刻意隐藏源码的匿名合约 99% 都藏着不可告人的蜜罐、抽币、隐藏增发或盗授权后门。对任何未开源合约坚持零交互、零授权原则！">
+        <a class="archive-card" data-level="red" href="/products/certik-contract-check/unverified-bytecode/">
+          <div>
+            <div class="archive-card-top">
+              <span class="prod-code" style="background:var(--ink);font-size:.76rem">#10</span>
+              <span class="lv-badge" data-level="red">红警 · 立即止损</span>
+            </div>
+            <h3 style="margin-top:10px">未开源黑盒合约审计</h3>
+            <code style="margin-top:6px">Contract Source Code Not Verified · 仅有 0x60806040... 机器码</code>
+            <p style="margin-top:8px">在区块浏览器里只显示一团 0x60806040... 字节码、没有通过源码开源验证（Verify）的合约就是彻底的“黑盒”。正经项目开源只需 30 秒且零成…</p>
+          </div>
+          <div class="archive-card-foot"><span>含预填急诊器 · 3 问</span><span>进入档案 →</span></div>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <!-- PORTAL_ARCHIVE_END -->
 
   <section class="rx-banner" aria-labelledby="ck-rx-title">
     <h2 id="ck-rx-title">处方：对高中心化合约只用限额授权，用完即刻撤销</h2>

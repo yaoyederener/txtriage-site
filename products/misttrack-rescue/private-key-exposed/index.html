@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>单地址私钥明文泄露（GitHub / 脚本 / 剪贴板暴露）应急止血方案 | ER-06 TxTriage 链上急诊室</title>
+<meta name="description" content="单一私钥（64 位十六进制）泄露虽然不会暴露同一助记词下的其它兄弟子地址，但会导致该【同一个 0x 地址在全部 EVM 公链（ETH / Anubis 6714 / Polygon / BSC / Arbitrum / Base）】永久失控！一旦不慎把 .env 私钥传上 GitHub、粘贴进网页或聊天窗，30 秒">
+<link rel="canonical" href="https://txtriage.org/products/misttrack-rescue/private-key-exposed/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="单地址私钥明文泄露（GitHub / 脚本 / 剪贴板暴露）应急止血方案 | TxTriage">
+<meta property="og:description" content="单一私钥（64 位十六进制）泄露虽然不会暴露同一助记词下的其它兄弟子地址，但会导致该【同一个 0x 地址在全部 EVM 公链（ETH / Anubis 6714 / Polygon / BSC / Arbitrum / Base）】永久失控！一旦不慎把 .env 私钥传上 GitHub、粘贴进网页或聊天窗，30 秒">
+<meta property="og:url" content="https://txtriage.org/products/misttrack-rescue/private-key-exposed/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="私钥泄露应急方案 | TxTriage">
+<meta name="twitter:description" content="单一私钥（64 位十六进制）泄露虽然不会暴露同一助记词下的其它兄弟子地址，但会导致该【同一个 0x 地址在全部 EVM 公链（ETH / Anubis 6714 / Polygon / BSC / Arbitrum / Base）】永久失控！一旦不慎把 .env 私钥传上 GitHub、粘贴进网页或聊天窗，30 秒">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/misttrack-rescue/private-key-exposed/#app",
+      "name": "私钥泄露应急方案 | TxTriage ER-06",
+      "url": "https://txtriage.org/products/misttrack-rescue/private-key-exposed/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "单一私钥（64 位十六进制）泄露虽然不会暴露同一助记词下的其它兄弟子地址，但会导致该【同一个 0x 地址在全部 EVM 公链（ETH / Anubis 6714 / Polygon / BSC / Arbitrum / Base）】永久失控！一旦不慎把 .env 私钥传上 GitHub、粘贴进网页或聊天窗，30 秒内就可能被全球扫描机器人洗劫一空。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/misttrack-rescue/private-key-exposed/#howto",
+      "name": "私钥泄露应急方案 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "单一私钥（64 位十六进制）泄露虽然不会暴露同一助记词下的其它兄弟子地址，但会导致该【同一个 0x 地址在全部 EVM 公链（ETH / Anubis 6714 / Polygon / BSC / Arbitrum / Base）】永久失控！一旦不慎把 .env 私钥传上 GitHub、粘贴进网页或聊天窗，30 秒内就可能被全球扫描机器人洗劫一空。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "【0–60 秒】立刻把该 0x 地址在全部 EVM 链上尚未被转走的代币与 NFT，抢先转移至全新干净冷/热钱包。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "【1–3 分钟】如果该私钥源自某套助记词，评估泄露途径（若整个设备中木马，则同设备所有助记词均须全部换新）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "【3–5 分钟】如果是因为代码/环境变量把私钥推送到 GitHub，哪怕删库也要彻底弃用该地址，绝不抱侥幸继续使用。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "【5–10 分钟】在下方填入公开信息生成中英双语协查报案取证单，并查验黑客收款地址后续去向。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "通知所有业务合约/多签成员立刻把该受损地址移出白名单、多签 Owner 或管理员角色！"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/misttrack-rescue/private-key-exposed/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "我不小心把私钥发到群里 2 秒钟就撤回了，还需要换钱包吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "必须换！2 秒足够截图、机器人抓取或云端缓存，私钥只有“绝对保密”和“永久作废”两种状态，没有任何“大概率没人看见”的中间态。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "只泄露了私钥没泄露助记词，为什么说它在 Anubis 和 Polygon 上同时沦陷？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因为 EVM 兼容链使用同一套 secp256k1 椭圆曲线密钥，同一把 64 位私钥在所有 EVM 链上对应一模一样的 0x 地址。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如果这个私钥地址还有 600 天线性释放的 gLGNS 或质押资产怎么办？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "千万别往里盲目充 Gas！转看 ER-06/vesting-claim-rescue 了解 Flashbots / 私有交易捆绑与风险评估，并警惕任何收费“代抢”骗子。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/misttrack-rescue/private-key-exposed/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-06 被盗应急救援门户",
+          "item": "https://txtriage.org/products/misttrack-rescue/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "私钥泄露应急方案",
+          "item": "https://txtriage.org/products/misttrack-rescue/private-key-exposed/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="private-key-exposed" data-portal="misttrack-rescue">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/misttrack-rescue/">ER-06 被盗应急救援门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">私钥泄露应急方案</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-06 · 档案 #02 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 SlowMist MistTrack (misttrack.io)</span>
+    </div>
+    <h1>单地址私钥明文泄露（GitHub / 脚本 / 剪贴板暴露）应急止血方案</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Raw Private Key Exposed · 单一 0x 地址在全部 EVM 链永久失控</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#私钥泄露</li><li>#Private Key</li><li>#GitHub 泄露</li><li>#EVM 多链</li><li>#抢转止损</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>单一私钥（64 位十六进制）泄露虽然不会暴露同一助记词下的其它兄弟子地址，但会导致该【同一个 0x 地址在全部 EVM 公链（ETH / Anubis 6714 / Polygon / BSC / Arbitrum / Base）】永久失控！一旦不慎把 .env 私钥传上 GitHub、粘贴进网页或聊天窗，30 秒内就可能被全球扫描机器人洗劫一空。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>波及边界</td><td>该 0x 地址在所有 EVM 链沦陷；同助记词下派生索引不同的其它地址通常未直接暴露</td><td>稳妥起见仍建议高价值资产全面换新</td></tr><tr><td>机器人速度</td><td>GitHub 公开提交里的私钥平均 10–30 秒就会被全网爬虫自动扫空</td><td>删掉 Git commit 无效，黑客早已拿到副本</td></tr><tr><td>极高危雷区</td><td>向失控地址充 Gas 试图救锁仓代币，结果 Gas 1 秒内被扫走</td><td>发现 Gas 秒空立即停止充值，切勿送人头</td></tr><tr><td>取证与追流</td><td>立刻导出被盗哈希与黑客中转地址，紧盯资金是否进 Binance/OKX 等 CEX</td><td>配合交易所应急冻结与警方报案</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">零充值 EIP-7702 链上探针 + 中英双语交易所协查报案取证单生成器</h2>
+      <span class="tool-mode">纯公开数据 · 严禁填私钥</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>【0–60 秒】立刻把该 0x 地址在全部 EVM 链上尚未被转走的代币与 NFT，抢先转移至全新干净冷/热钱包。</div></li><li><div>【1–3 分钟】如果该私钥源自某套助记词，评估泄露途径（若整个设备中木马，则同设备所有助记词均须全部换新）。</div></li><li><div>【3–5 分钟】如果是因为代码/环境变量把私钥推送到 GitHub，哪怕删库也要彻底弃用该地址，绝不抱侥幸继续使用。</div></li><li><div>【5–10 分钟】在下方填入公开信息生成中英双语协查报案取证单，并查验黑客收款地址后续去向。</div></li><li><div>通知所有业务合约/多签成员立刻把该受损地址移出白名单、多签 Owner 或管理员角色！</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果怀疑钱包被挂了自动扫 Gas 脚本（EIP-7702 劫持）或私钥泄露，千万不要盲目充值 Gas！直接用公开地址前往 ailgns.dev 风险排查台只读诊断。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">零充值立即前往 ailgns.dev 排查 EIP-7702 恶意委托 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a>
+      <a class="btn btn-quiet" href="/products/misttrack-rescue/">返回 ER-06 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>我不小心把私钥发到群里 2 秒钟就撤回了，还需要换钱包吗？</summary><p>必须换！2 秒足够截图、机器人抓取或云端缓存，私钥只有“绝对保密”和“永久作废”两种状态，没有任何“大概率没人看见”的中间态。</p></details><details><summary>只泄露了私钥没泄露助记词，为什么说它在 Anubis 和 Polygon 上同时沦陷？</summary><p>因为 EVM 兼容链使用同一套 secp256k1 椭圆曲线密钥，同一把 64 位私钥在所有 EVM 链上对应一模一样的 0x 地址。</p></details><details><summary>如果这个私钥地址还有 600 天线性释放的 gLGNS 或质押资产怎么办？</summary><p>千万别往里盲目充 Gas！转看 ER-06/vesting-claim-rescue 了解 Flashbots / 私有交易捆绑与风险评估，并警惕任何收费“代抢”骗子。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-06 被盗应急救援门户）</h2>
+        <p>继续排查本科室其余 12 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/misttrack-rescue/">查看全部 12 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/sweeper-bot-active/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">Sweeper 自动扫币急救</h3>
+            <code style="margin-top:4px">Sweeper Bot Active · 转入 gasDAI/ETH 1–3 秒内自动转出</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/eip7702-hijacked/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">EIP-7702 恶意委托劫持</h3>
+            <code style="margin-top:4px">eth_getCode(addr) == 0xef0100 + &lt;malicious_contract&gt; · 智能账户劫持</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/malicious-approve-drained/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">恶意授权被盗止损</h3>
+            <code style="margin-top:4px">ERC-20 transferFrom() 触发单币种划转 · 其余币种与原生币尚存</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/misttrack-rescue/seed-phrase-leaked/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">助记词泄露急救路线</h3>
+            <code style="margin-top:4px">Mnemonic / Seed Phrase Compromised · 同一助记词衍生全地址沦陷</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/defi-wallet-score/"><strong>ER-09 钱包体检与防盗门户</strong><span>对标 De.Fi Scanner (de.fi/scanner) · 共 10 份独立急诊档案</span></a></li><li><a href="/products/scamsniffer-permit/"><strong>ER-08 钓鱼签名拆解门户</strong><span>对标 ScamSniffer (scamsniffer.io) · 共 12 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "misttrack-rescue", "portal_code": "ER-06", "workbench": "rescue", "slug": "private-key-exposed", "short_title": "私钥泄露应急方案", "level": "red", "steps": ["【0–60 秒】立刻把该 0x 地址在全部 EVM 链上尚未被转走的代币与 NFT，抢先转移至全新干净冷/热钱包。", "【1–3 分钟】如果该私钥源自某套助记词，评估泄露途径（若整个设备中木马，则同设备所有助记词均须全部换新）。", "【3–5 分钟】如果是因为代码/环境变量把私钥推送到 GitHub，哪怕删库也要彻底弃用该地址，绝不抱侥幸继续使用。", "【5–10 分钟】在下方填入公开信息生成中英双语协查报案取证单，并查验黑客收款地址后续去向。", "通知所有业务合约/多签成员立刻把该受损地址移出白名单、多签 Owner 或管理员角色！"], "preset": {"symptom": "all-drained", "vector": "seed", "remain": "staked", "case_label": "单地址明文私钥泄露（全 EVM 链失控）", "red_alert": "即使删除了聊天记录或 GitHub 仓库，泄露的私钥已永久作废；如果它是合约 Owner 或多签成员，须立刻移除权限！"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">ailgns.dev 被盗应急救援门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>max fee per gas less than block base fee（EIP-1559 最高气价低于底价）修复 | ER-03 TxTriage 链上急诊室</title>
+<meta name="description" content="max fee per gas less than block base fee 发生在 EIP-1559 网络（ETH、Polygon、Arbitrum、Base 等）的 BaseFee 突然飙升时：你设定的最高愿付气价 X 已经低于当前最新区块的基础燃烧费 Y，矿工依法不能打包。将 Max Fee 调至当前 B">
+<link rel="canonical" href="https://txtriage.org/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="max fee per gas less than block base fee（EIP-1559 最高气价低于底价）修复 | TxTriage">
+<meta property="og:description" content="max fee per gas less than block base fee 发生在 EIP-1559 网络（ETH、Polygon、Arbitrum、Base 等）的 BaseFee 突然飙升时：你设定的最高愿付气价 X 已经低于当前最新区块的基础燃烧费 Y，矿工依法不能打包。将 Max Fee 调至当前 B">
+<meta property="og:url" content="https://txtriage.org/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="maxFee 低于 BaseFee | TxTriage">
+<meta name="twitter:description" content="max fee per gas less than block base fee 发生在 EIP-1559 网络（ETH、Polygon、Arbitrum、Base 等）的 BaseFee 突然飙升时：你设定的最高愿付气价 X 已经低于当前最新区块的基础燃烧费 Y，矿工依法不能打包。将 Max Fee 调至当前 B">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/#app",
+      "name": "maxFee 低于 BaseFee | TxTriage ER-03",
+      "url": "https://txtriage.org/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "max fee per gas less than block base fee 发生在 EIP-1559 网络（ETH、Polygon、Arbitrum、Base 等）的 BaseFee 突然飙升时：你设定的最高愿付气价 X 已经低于当前最新区块的基础燃烧费 Y，矿工依法不能打包。将 Max Fee 调至当前 BaseFee 的 1.5~2 倍即可立即恢复打包。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/#howto",
+      "name": "maxFee 低于 BaseFee 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "max fee per gas less than block base fee 发生在 EIP-1559 网络（ETH、Polygon、Arbitrum、Base 等）的 BaseFee 突然飙升时：你设定的最高愿付气价 X 已经低于当前最新区块的基础燃烧费 Y，矿工依法不能打包。将 Max Fee 调至当前 BaseFee 的 1.5~2 倍即可立即恢复打包。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "读取报错原文中的 baseFee 数值 Y（单位通常为 wei，除以 10^9 即为 Gwei）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "将新交易的 Max Fee Per Gas 设为至少 1.5 × baseFee（剧烈拥堵时设为 2 × baseFee），Priority Fee 设为 2~30 Gwei（视公链而定）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "如果你只是发新单被拒，直接改高 Max Fee 重新提交即可。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "如果旧单已在内存池卡住，使用同 Nonce 加速替换把旧单顶掉。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "如非紧急抢单，也可等待 3–5 分钟待网络 BaseFee 回落后低成本发出。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "我把 Max Fee 调到 100 Gwei，但实际区块 BaseFee 是 45 Gwei，最后会扣我多少？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "假设小费设了 2 Gwei，你最终只会按 45 + 2 = 47 Gwei 付费，剩下的 53 Gwei 根本不会被扣掉。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Polygon 链抢额度时经常报这个错，应该怎么提前设 Gas？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Polygon 抢点高峰期 BaseFee 几秒就能翻倍，建议直接把 Priority Fee 设在 50–100+ Gwei、Max Fee 设在 150–300+ Gwei，确保稳进目标区块。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Anubis 链（6714）会出现这个报错吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Anubis 链主要按 Legacy gasPrice 计费，更常见的是 transaction underpriced；一旦使用支持 EIP-1559 参数的钱包且填低于底价，也会出现类似提示。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-03 EVM 报错代码百科门户",
+          "item": "https://txtriage.org/products/tenderly-revert/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "maxFee 低于 BaseFee",
+          "item": "https://txtriage.org/products/tenderly-revert/max-fee-per-gas-less-than-block-base-fee/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="max-fee-per-gas-less-than-block-base-fee" data-portal="tenderly-revert">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/tenderly-revert/">ER-03 EVM 报错代码百科门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">maxFee 低于 BaseFee</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="orange">ER-03 · 档案 #17 · 橙警 · 需要处理</span>
+      <span class="prod-bench">对标 Tenderly (tenderly.co)</span>
+    </div>
+    <h1>max fee per gas less than block base fee（EIP-1559 最高气价低于底价）修复</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：max fee per gas less than block base fee: address ..., maxFeePerGas: X baseFee: Y</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#EIP-1559</li><li>#maxFeePerGas</li><li>#baseFee</li><li>#Gas 飙升</li><li>#卡单</li></ul>
+    <div class="aeo-card" data-level="orange">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>max fee per gas less than block base fee 发生在 EIP-1559 网络（ETH、Polygon、Arbitrum、Base 等）的 BaseFee 突然飙升时：你设定的最高愿付气价 X 已经低于当前最新区块的基础燃烧费 Y，矿工依法不能打包。将 Max Fee 调至当前 BaseFee 的 1.5~2 倍即可立即恢复打包。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>硬性规则</td><td>区块要求 tx.maxFeePerGas &gt;= block.baseFeePerGas 才具备入块资格</td><td>未达标会被拒收或滞留池中</td></tr><tr><td>高发时刻</td><td>链上热门 Mint、爆仓清算、08:00 抢额度导致 BaseFee 瞬间拉升</td><td>旧报价 5 秒内就过期</td></tr><tr><td>成本误解</td><td>把 MaxFee 设成 2 倍 BaseFee 不会多花 2 倍钱！多余部分自动退还</td><td>真正决定小费的是 MaxPriorityFee</td></tr><tr><td>卡单覆盖要点</td><td>若交易已滞留池中，须用同 Nonce 同时把 MaxFee 和小费上调 &gt;=10%</td><td>可借助 ER-02 自动算好</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填报错原文 / ABI Hex 本地解码与急诊修复台</h2>
+      <span class="tool-mode">纯浏览器离线解码 · Error/Panic</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>读取报错原文中的 baseFee 数值 Y（单位通常为 wei，除以 10^9 即为 Gwei）。</div></li><li><div>将新交易的 Max Fee Per Gas 设为至少 1.5 × baseFee（剧烈拥堵时设为 2 × baseFee），Priority Fee 设为 2~30 Gwei（视公链而定）。</div></li><li><div>如果你只是发新单被拒，直接改高 Max Fee 重新提交即可。</div></li><li><div>如果旧单已在内存池卡住，使用同 Nonce 加速替换把旧单顶掉。</div></li><li><div>如非紧急抢单，也可等待 3–5 分钟待网络 BaseFee 回落后低成本发出。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果失败交易已经上链（Status 0x0），前往 ailgns.dev 中文区块浏览器核对原始 Input、Gas 消耗比例与事件日志，杜绝盲目重试白花 Gas。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器核查完整回执与日志 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/tenderly-revert/">返回 ER-03 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>我把 Max Fee 调到 100 Gwei，但实际区块 BaseFee 是 45 Gwei，最后会扣我多少？</summary><p>假设小费设了 2 Gwei，你最终只会按 45 + 2 = 47 Gwei 付费，剩下的 53 Gwei 根本不会被扣掉。</p></details><details><summary>Polygon 链抢额度时经常报这个错，应该怎么提前设 Gas？</summary><p>Polygon 抢点高峰期 BaseFee 几秒就能翻倍，建议直接把 Priority Fee 设在 50–100+ Gwei、Max Fee 设在 150–300+ Gwei，确保稳进目标区块。</p></details><details><summary>Anubis 链（6714）会出现这个报错吗？</summary><p>Anubis 链主要按 Legacy gasPrice 计费，更常见的是 transaction underpriced；一旦使用支持 EIP-1559 参数的钱包且填低于底价，也会出现类似提示。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-03 EVM 报错代码百科门户）</h2>
+        <p>继续排查本科室其余 20 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/tenderly-revert/">查看全部 20 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/tenderly-revert/already-known/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">already known 已在池中</h3>
+            <code style="margin-top:4px">already known · 节点内存池已有同哈希 Pending 交易</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tenderly-revert/invalid-opcode/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">invalid opcode 崩溃</h3>
+            <code style="margin-top:4px">invalid opcode (0xfe) · Solidity assert 失败 / 算术溢出 / 字节码损坏</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/tenderly-revert/caller-is-not-owner/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">caller is not the owner</h3>
+            <code style="margin-top:4px">Ownable: caller is not the owner · 0x118cdaa7 OwnableUnauthorizedAccount</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/tenderly-revert/k-invariant-failed/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">UniswapV2: K 不变量失败</h3>
+            <code style="margin-top:4px">execution reverted: UniswapV2: K · x * y &gt;= k 校验不通过</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/etherscan-tx-doctor/"><strong>ER-02 卡单与 Nonce 急救门户</strong><span>对标 Etherscan (etherscan.io) · 共 12 份独立急诊档案</span></a></li><li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 与资金流分析门户</strong><span>对标 Phalcon / Blockscout (explorer.phalcon.xyz) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "tenderly-revert", "portal_code": "ER-03", "workbench": "revert", "slug": "max-fee-per-gas-less-than-block-base-fee", "short_title": "maxFee 低于 BaseFee", "level": "orange", "steps": ["读取报错原文中的 baseFee 数值 Y（单位通常为 wei，除以 10^9 即为 Gwei）。", "将新交易的 Max Fee Per Gas 设为至少 1.5 × baseFee（剧烈拥堵时设为 2 × baseFee），Priority Fee 设为 2~30 Gwei（视公链而定）。", "如果你只是发新单被拒，直接改高 Max Fee 重新提交即可。", "如果旧单已在内存池卡住，使用同 Nonce 加速替换把旧单顶掉。", "如非紧急抢单，也可等待 3–5 分钟待网络 BaseFee 回落后低成本发出。"], "preset": {"raw_error": "max fee per gas less than block base fee: maxFeePerGas: 28000000000, baseFee: 42500000000", "hex_sample": "", "error_code": "max fee per gas less than block base fee", "category": "gas", "hint": "示例解析：28 Gwei < 当前区块底价 42.5 Gwei，将 MaxFee 调至 65+ Gwei 即可秒打包，未耗差额自动退回。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev EVM 报错代码百科门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

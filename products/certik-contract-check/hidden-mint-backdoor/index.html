@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>隐藏铸币后门（Hidden Mint / 暗改余额映射）源码审计指南 | ER-05 TxTriage 链上急诊室</title>
+<meta name="description" content="高阶骗局不会傻傻写一个明晃晃的 public mint()，而是把铸币后门藏在极不起眼的回调函数、手续费分发器或看似无害的 reflect()/rebase()/withdraw() 里，直接改写 _balances 映射甚至跳过 Transfer 事件。一旦在审计中发现任意非公开透明路径可无上限增加余额，必须直接">
+<link rel="canonical" href="https://txtriage.org/products/certik-contract-check/hidden-mint-backdoor/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="隐藏铸币后门（Hidden Mint / 暗改余额映射）源码审计指南 | TxTriage">
+<meta property="og:description" content="高阶骗局不会傻傻写一个明晃晃的 public mint()，而是把铸币后门藏在极不起眼的回调函数、手续费分发器或看似无害的 reflect()/rebase()/withdraw() 里，直接改写 _balances 映射甚至跳过 Transfer 事件。一旦在审计中发现任意非公开透明路径可无上限增加余额，必须直接">
+<meta property="og:url" content="https://txtriage.org/products/certik-contract-check/hidden-mint-backdoor/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="隐藏铸币后门审计 | TxTriage">
+<meta name="twitter:description" content="高阶骗局不会傻傻写一个明晃晃的 public mint()，而是把铸币后门藏在极不起眼的回调函数、手续费分发器或看似无害的 reflect()/rebase()/withdraw() 里，直接改写 _balances 映射甚至跳过 Transfer 事件。一旦在审计中发现任意非公开透明路径可无上限增加余额，必须直接">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/certik-contract-check/hidden-mint-backdoor/#app",
+      "name": "隐藏铸币后门审计 | TxTriage ER-05",
+      "url": "https://txtriage.org/products/certik-contract-check/hidden-mint-backdoor/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "高阶骗局不会傻傻写一个明晃晃的 public mint()，而是把铸币后门藏在极不起眼的回调函数、手续费分发器或看似无害的 reflect()/rebase()/withdraw() 里，直接改写 _balances 映射甚至跳过 Transfer 事件。一旦在审计中发现任意非公开透明路径可无上限增加余额，必须直接一票否决（D 级红警）。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/certik-contract-check/hidden-mint-backdoor/#howto",
+      "name": "隐藏铸币后门审计 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "高阶骗局不会傻傻写一个明晃晃的 public mint()，而是把铸币后门藏在极不起眼的回调函数、手续费分发器或看似无害的 reflect()/rebase()/withdraw() 里，直接改写 _balances 映射甚至跳过 Transfer 事件。一旦在审计中发现任意非公开透明路径可无上限增加余额，必须直接一票否决（D 级红警）。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "确认合约在区块浏览器已 100% 开源且与链上字节码精确匹配。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "在源码里全面搜索 _mint、_balances[、_totalSupply、unchecked 与 assembly 关键字。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "逐一核验每一处修改 _balances 的代码是否严格守恒（借贷相等）或有公开硬顶（MAX_SUPPLY）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "在下方 10 维打分器录入“无限增发 = 高危”，观察综合评分预警并导出风控单留档。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/certik-contract-check/hidden-mint-backdoor/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "如果合约代码里完全没有出现 _mint 这个词，是不是就绝对不能增发？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "未必！只要代码里能对某个地址执行 _balances[addr] = _balances[addr] + x 或在 unchecked 中做减法下溢，效果和无限增发完全一模一样。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "审计报告里写了“已修复增发问题”，我怎么确认链上部署的就是修复版？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "必须把审计报告首页标明的 Commit Hash 或部署合约地址，与你实际交互的链上合约逐位比对——无数骗子拿“干净测试版”做完审计，再偷换成“带后门版”上线主网！"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "普通用户看不懂 Solidity 源码，最实用的一招是什么？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "只参与经过长时间真金白银检验、多方交叉核验的白名单合约，拒绝任何来路不明的高收益新盘。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/certik-contract-check/hidden-mint-backdoor/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-05 合约审计与权限门户",
+          "item": "https://txtriage.org/products/certik-contract-check/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "隐藏铸币后门审计",
+          "item": "https://txtriage.org/products/certik-contract-check/hidden-mint-backdoor/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="hidden-mint-backdoor" data-portal="certik-contract-check">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/certik-contract-check/">ER-05 合约审计与权限门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">隐藏铸币后门审计</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="red">ER-05 · 档案 #02 · 红警 · 立即止损</span>
+      <span class="prod-bench">对标 CertiK Skynet (skynet.certik.com)</span>
+    </div>
+    <h1>隐藏铸币后门（Hidden Mint / 暗改余额映射）源码审计指南</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：_balances[dev] += amount · 绕过 onlyOwner 与总供应校验</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#隐藏铸币</li><li>#后门审计</li><li>#_balances</li><li>#暗改余额</li><li>#安全评分</li></ul>
+    <div class="aeo-card" data-level="red">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>高阶骗局不会傻傻写一个明晃晃的 public mint()，而是把铸币后门藏在极不起眼的回调函数、手续费分发器或看似无害的 reflect()/rebase()/withdraw() 里，直接改写 _balances 映射甚至跳过 Transfer 事件。一旦在审计中发现任意非公开透明路径可无上限增加余额，必须直接一票否决（D 级红警）。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>明面特征</td><td>显式 mint() 无 cap 硬顶上限</td><td>直接印钞稀释全网持币人</td></tr><tr><td>高阶隐蔽伪装</td><td>藏在 swapAndLiquify、claimReward、approve 或构造函数写死的特权地址里</td><td>普通扫描器极易漏报</td></tr><tr><td>数学溢出/下溢偷印</td><td>在 unchecked { } 块内故意制造 uint256 下溢变成 2^256-1 巨额余额</td><td>专门绕过 _mint 关键字搜索</td></tr><tr><td>一票否决线</td><td>源码不开源或存在无上限铸币通道 → 严禁重仓与无限授权</td><td>误交互即刻去 #/revoke 撤权</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填审计维度 10 项合约中心化权限打分与风控报告生成台</h2>
+      <span class="tool-mode">10 维权重评分 · A+~D 评级</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>确认合约在区块浏览器已 100% 开源且与链上字节码精确匹配。</div></li><li><div>在源码里全面搜索 _mint、_balances[、_totalSupply、unchecked 与 assembly 关键字。</div></li><li><div>逐一核验每一处修改 _balances 的代码是否严格守恒（借贷相等）或有公开硬顶（MAX_SUPPLY）。</div></li><li><div>在下方 10 维打分器录入“无限增发 = 高危”，观察综合评分预警并导出风控单留档。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>凡评估出单私钥 Owner、无时间锁可升级代理或高权限后门的协议，切勿保留长期无限授权；立即前往 ailgns.dev 授权撤销中心（#/revoke）清理冗余授权。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">对高中心化合约仅限额交互，前往 ailgns.dev 撤权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/certik-contract-check/">返回 ER-05 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>如果合约代码里完全没有出现 _mint 这个词，是不是就绝对不能增发？</summary><p>未必！只要代码里能对某个地址执行 _balances[addr] = _balances[addr] + x 或在 unchecked 中做减法下溢，效果和无限增发完全一模一样。</p></details><details><summary>审计报告里写了“已修复增发问题”，我怎么确认链上部署的就是修复版？</summary><p>必须把审计报告首页标明的 Commit Hash 或部署合约地址，与你实际交互的链上合约逐位比对——无数骗子拿“干净测试版”做完审计，再偷换成“带后门版”上线主网！</p></details><details><summary>普通用户看不懂 Solidity 源码，最实用的一招是什么？</summary><p>只参与经过长时间真金白银检验、多方交叉核验的白名单合约，拒绝任何来路不明的高收益新盘。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-05 合约审计与权限门户）</h2>
+        <p>继续排查本科室其余 10 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/certik-contract-check/">查看全部 10 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/certik-contract-check/fee-modifiable-99pct/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">可调税率 99% 后门</h3>
+            <code style="margin-top:4px">setTax(uint256) 无 require(fee &lt;= MAX_CAP) 硬上限校验</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/certik-contract-check/pause-trading-switch/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">暂停交易开关审计</h3>
+            <code style="margin-top:4px">whenNotPaused / tradingOpen = false · 管理员单键冻结全网转账</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/certik-contract-check/uups-proxy-rug/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">UUPS 代理换芯审计</h3>
+            <code style="margin-top:4px">upgradeToAndCall(newImpl, data) · EIP-1967 逻辑槽篡改</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/certik-contract-check/owner-not-renounced/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Owner 未放弃权限审计</h3>
+            <code style="margin-top:4px">owner() != 0x0000...0000 · 单一私钥掌控管理员函数</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/goplus-honeypot/"><strong>ER-04 代币安全体检门户</strong><span>对标 GoPlus Security (gopluslabs.io) · 共 14 份独立急诊档案</span></a></li><li><a href="/products/tokensniffer-rug/"><strong>ER-07 跑路红绿灯门户</strong><span>对标 TokenSniffer (tokensniffer.com) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "certik-contract-check", "portal_code": "ER-05", "workbench": "certik", "slug": "hidden-mint-backdoor", "short_title": "隐藏铸币后门审计", "level": "red", "steps": ["确认合约在区块浏览器已 100% 开源且与链上字节码精确匹配。", "在源码里全面搜索 _mint、_balances[、_totalSupply、unchecked 与 assembly 关键字。", "逐一核验每一处修改 _balances 的代码是否严格守恒（借贷相等）或有公开硬顶（MAX_SUPPLY）。", "在下方 10 维打分器录入“无限增发 = 高危”，观察综合评分预警并导出风控单留档。"], "preset": {"project_name": "待审计合约（隐蔽增发后门场景）", "focus_key": "mint", "defaults": {"open": "warn", "owner": "danger", "proxy": "safe", "blacklist": "safe", "mint": "danger", "tax": "safe", "pause": "safe", "multisig": "danger", "audit": "danger", "lp": "warn"}}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 合约审计与权限门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

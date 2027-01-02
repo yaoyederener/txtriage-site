@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anubis 链 DAI（18 位精度）白名单合约核验与 gasDAI 区分档案 | ER-04 TxTriage 链上急诊室</title>
+<meta name="description" content="Anubis Chain（Chain ID 6714）白名单 ERC-20 DAI 合约为 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14（精度 18 位），与充当链上手续费的原生 gasDAI 同价但形态不同。本页通过 Anubis 官方优先 RPC 只读校验合约字节码与基础">
+<link rel="canonical" href="https://txtriage.org/products/goplus-honeypot/dai-anubis/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Anubis 链 DAI（18 位精度）白名单合约核验与 gasDAI 区分档案 | TxTriage">
+<meta property="og:description" content="Anubis Chain（Chain ID 6714）白名单 ERC-20 DAI 合约为 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14（精度 18 位），与充当链上手续费的原生 gasDAI 同价但形态不同。本页通过 Anubis 官方优先 RPC 只读校验合约字节码与基础">
+<meta property="og:url" content="https://txtriage.org/products/goplus-honeypot/dai-anubis/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="DAI (Anubis 6714) 档案 | TxTriage">
+<meta name="twitter:description" content="Anubis Chain（Chain ID 6714）白名单 ERC-20 DAI 合约为 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14（精度 18 位），与充当链上手续费的原生 gasDAI 同价但形态不同。本页通过 Anubis 官方优先 RPC 只读校验合约字节码与基础">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/goplus-honeypot/dai-anubis/#app",
+      "name": "DAI (Anubis 6714) 档案 | TxTriage ER-04",
+      "url": "https://txtriage.org/products/goplus-honeypot/dai-anubis/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "Anubis Chain（Chain ID 6714）白名单 ERC-20 DAI 合约为 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14（精度 18 位），与充当链上手续费的原生 gasDAI 同价但形态不同。本页通过 Anubis 官方优先 RPC 只读校验合约字节码与基础元数据，助你一秒识破仿冒假 DAI。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/goplus-honeypot/dai-anubis/#howto",
+      "name": "DAI (Anubis 6714) 档案 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "Anubis Chain（Chain ID 6714）白名单 ERC-20 DAI 合约为 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14（精度 18 位），与充当链上手续费的原生 gasDAI 同价但形态不同。本页通过 Anubis 官方优先 RPC 只读校验合约字节码与基础元数据，助你一秒识破仿冒假 DAI。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "点击下方“实时体检”，工具将按 Anubis 官方优先 RPC 只读核验该合约字节码、symbol 与 decimals。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "使用逐位核对框比对你在钱包或 DEX 看到的合约地址，确认与 0x83fd...cDe14 100% 匹配。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "检查账户是否保留有少量原生 gasDAI 供日常转账、撤权与交易使用。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "如曾对陌生 DEX/DApp 授予过 ERC-20 DAI 无限授权，立即去 ailgns.dev/#/revoke 归零。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/goplus-honeypot/dai-anubis/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么 GoPlus 公开接口暂时查不到 Anubis Chain（6714）上的代币？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "第三方公链索引商通常只覆盖 ETH/BSC/Polygon 等老牌链。对于 Anubis 6714，本工具自动走官方优先 RPC 直接核查链上字节码、精度与已核实白名单。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "钱包里显示了两个都叫 DAI 的资产，哪个是真的？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "一个通常是链原生 gasDAI（无合约地址），另一个核对合约是否为 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14；除此之外任何第三个 DAI 均为仿冒币。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "不小心给假 DAI 合约点过交互会丢真 DAI 吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "只向假代币合约本身发 approve 不会动真 DAI，但如果你向陌生路由授权了真 DAI，必须立刻前往 ailgns.dev/#/revoke 撤销真 DAI 授权。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/goplus-honeypot/dai-anubis/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-04 代币安全体检门户",
+          "item": "https://txtriage.org/products/goplus-honeypot/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "DAI (Anubis 6714) 档案",
+          "item": "https://txtriage.org/products/goplus-honeypot/dai-anubis/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="dai-anubis" data-portal="goplus-honeypot">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/goplus-honeypot/">ER-04 代币安全体检门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">DAI (Anubis 6714) 档案</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="green">ER-04 · 档案 #03 · 绿标 · 安全/基准</span>
+      <span class="prod-bench">对标 GoPlus Security (gopluslabs.io)</span>
+    </div>
+    <h1>Anubis 链 DAI（18 位精度）白名单合约核验与 gasDAI 区分档案</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14 · 18 decimals · Anubis 6714</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#DAI</li><li>#gasDAI</li><li>#Anubis 6714</li><li>#18位精度</li><li>#白名单合约</li></ul>
+    <div class="aeo-card" data-level="green">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>Anubis Chain（Chain ID 6714）白名单 ERC-20 DAI 合约为 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14（精度 18 位），与充当链上手续费的原生 gasDAI 同价但形态不同。本页通过 Anubis 官方优先 RPC 只读校验合约字节码与基础元数据，助你一秒识破仿冒假 DAI。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>官方白名单地址</td><td>0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14（Anubis 6714）</td><td>逐位核对尾号 cDe14</td></tr><tr><td>精度与税率</td><td>18 位精度，无交易卖出税</td><td>精度填错会导致钱包显示错位</td></tr><tr><td>原生 gasDAI 区分</td><td>原生 gasDAI 用于支付全链交易手续费；ERC-20 DAI 用于合约/DEX 交互</td><td>缺原生 gasDAI 时无法发起任何转账</td></tr><tr><td>防仿冒建议</td><td>切勿在 DEX 里仅靠搜“DAI”买币，务必直接粘贴白名单合约地址</td><td>避免买到零流动性同名山寨 DAI</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填合约地址实时安全体检（GoPlus / Anubis 官方 RPC）与防仿冒比对器</h2>
+      <span class="tool-mode">实时只读 + 逐位核对</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>点击下方“实时体检”，工具将按 Anubis 官方优先 RPC 只读核验该合约字节码、symbol 与 decimals。</div></li><li><div>使用逐位核对框比对你在钱包或 DEX 看到的合约地址，确认与 0x83fd...cDe14 100% 匹配。</div></li><li><div>检查账户是否保留有少量原生 gasDAI 供日常转账、撤权与交易使用。</div></li><li><div>如曾对陌生 DEX/DApp 授予过 ERC-20 DAI 无限授权，立即去 ailgns.dev/#/revoke 归零。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果体检发现你误买了高危蜜罐、仿冒假币或曾向可疑代币路由点过授权，立即前往 ailgns.dev 授权撤销中心（#/revoke）把主流币授权全部归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">误碰高危仿冒代币？立即前往 ailgns.dev 撤销授权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/goplus-honeypot/">返回 ER-04 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>为什么 GoPlus 公开接口暂时查不到 Anubis Chain（6714）上的代币？</summary><p>第三方公链索引商通常只覆盖 ETH/BSC/Polygon 等老牌链。对于 Anubis 6714，本工具自动走官方优先 RPC 直接核查链上字节码、精度与已核实白名单。</p></details><details><summary>钱包里显示了两个都叫 DAI 的资产，哪个是真的？</summary><p>一个通常是链原生 gasDAI（无合约地址），另一个核对合约是否为 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14；除此之外任何第三个 DAI 均为仿冒币。</p></details><details><summary>不小心给假 DAI 合约点过交互会丢真 DAI 吗？</summary><p>只向假代币合约本身发 approve 不会动真 DAI，但如果你向陌生路由授权了真 DAI，必须立刻前往 ailgns.dev/#/revoke 撤销真 DAI 授权。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-04 代币安全体检门户）</h2>
+        <p>继续排查本科室其余 14 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/goplus-honeypot/">查看全部 14 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="green" href="/products/goplus-honeypot/lgns-anubis/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">LGNS (Anubis 6714) 档案</h3>
+            <code style="margin-top:4px">0x4D1D808a081FdAc440703b3765FC61f8028C06B8 · 9 decimals · Anubis 6714</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="green" href="/products/goplus-honeypot/lgns-polygon/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">LGNS (Polygon 137) 档案</h3>
+            <code style="margin-top:4px">0xeB51D9A39AD5EEF215dC0Bf39a8821ff804A0F01 · 9 decimals · Polygon 137</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="green" href="/products/goplus-honeypot/ailgns-anubis/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">AiLGNS (Anubis) 档案</h3>
+            <code style="margin-top:4px">0x256edb652db43e721ec6a12b6b51b6967d3bb8cb · 18 decimals · Anubis 6714</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="green" href="/products/goplus-honeypot/usdc-erc20/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">USDC (ERC-20) 体检档案</h3>
+            <code style="margin-top:4px">0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 · 6 decimals · EIP-2612 Permit</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/tokensniffer-rug/"><strong>ER-07 跑路红绿灯门户</strong><span>对标 TokenSniffer (tokensniffer.com) · 共 10 份独立急诊档案</span></a></li><li><a href="/products/certik-contract-check/"><strong>ER-05 合约审计与权限门户</strong><span>对标 CertiK Skynet (skynet.certik.com) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "goplus-honeypot", "portal_code": "ER-04", "workbench": "honeypot", "slug": "dai-anubis", "short_title": "DAI (Anubis 6714) 档案", "level": "green", "steps": ["点击下方“实时体检”，工具将按 Anubis 官方优先 RPC 只读核验该合约字节码、symbol 与 decimals。", "使用逐位核对框比对你在钱包或 DEX 看到的合约地址，确认与 0x83fd...cDe14 100% 匹配。", "检查账户是否保留有少量原生 gasDAI 供日常转账、撤权与交易使用。", "如曾对陌生 DEX/DApp 授予过 ERC-20 DAI 无限授权，立即去 ailgns.dev/#/revoke 归零。"], "preset": {"chain": "6714", "address": "0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14", "symbol": "DAI", "decimals": 18, "buy_tax": "0%", "sell_tax": "0%", "honeypot": false, "risk_note": "Anubis 6714 官方白名单 ERC-20 DAI（18 位精度）；注意区分原生 gasDAI，防同名仿冒合约。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 代币安全体检门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

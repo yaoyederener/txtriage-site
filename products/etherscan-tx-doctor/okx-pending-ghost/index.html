@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OKX Web3 钱包一直显示 Pending（幽灵假卡单）排查与解锁 | ER-02 TxTriage 链上急诊室</title>
+<meta name="description" content="OKX Web3 钱包显示“确认中 / Pending”超过 10 分钟，常见有两种截然不同的情况：一是链上实际已打包或已被内存池丢弃，只是钱包本地索引卡死（幽灵 Pending）；二是确实存在低 Gas 堵塞。重发前务必先用哈希在下方只读查真实链上回执，切勿盲目点重发造成重复转账。">
+<link rel="canonical" href="https://txtriage.org/products/etherscan-tx-doctor/okx-pending-ghost/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="OKX Web3 钱包一直显示 Pending（幽灵假卡单）排查与解锁 | TxTriage">
+<meta property="og:description" content="OKX Web3 钱包显示“确认中 / Pending”超过 10 分钟，常见有两种截然不同的情况：一是链上实际已打包或已被内存池丢弃，只是钱包本地索引卡死（幽灵 Pending）；二是确实存在低 Gas 堵塞。重发前务必先用哈希在下方只读查真实链上回执，切勿盲目点重发造成重复转账。">
+<meta property="og:url" content="https://txtriage.org/products/etherscan-tx-doctor/okx-pending-ghost/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="OKX 钱包幽灵 Pending | TxTriage">
+<meta name="twitter:description" content="OKX Web3 钱包显示“确认中 / Pending”超过 10 分钟，常见有两种截然不同的情况：一是链上实际已打包或已被内存池丢弃，只是钱包本地索引卡死（幽灵 Pending）；二是确实存在低 Gas 堵塞。重发前务必先用哈希在下方只读查真实链上回执，切勿盲目点重发造成重复转账。">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/okx-pending-ghost/#app",
+      "name": "OKX 钱包幽灵 Pending | TxTriage ER-02",
+      "url": "https://txtriage.org/products/etherscan-tx-doctor/okx-pending-ghost/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "OKX Web3 钱包显示“确认中 / Pending”超过 10 分钟，常见有两种截然不同的情况：一是链上实际已打包或已被内存池丢弃，只是钱包本地索引卡死（幽灵 Pending）；二是确实存在低 Gas 堵塞。重发前务必先用哈希在下方只读查真实链上回执，切勿盲目点重发造成重复转账。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/okx-pending-ghost/#howto",
+      "name": "OKX 钱包幽灵 Pending 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "OKX Web3 钱包显示“确认中 / Pending”超过 10 分钟，常见有两种截然不同的情况：一是链上实际已打包或已被内存池丢弃，只是钱包本地索引卡死（幽灵 Pending）；二是确实存在低 Gas 堵塞。重发前务必先用哈希在下方只读查真实链上回执，切勿盲目点重发造成重复转账。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "复制 OKX 活动页里这笔 Pending 交易的 0x 哈希，粘贴进下方只读查询台（优先连接官方 RPC）。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "若查询返回 Status 0x1（成功），说明币已到账，重启 OKX App 或切换网络刷新即可消除假 Pending。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "若返回“未找到记录”，说明交易未成功广播或已被节点丢弃，可放心重新发起，但先确认账户余额未扣减。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "步骤 4",
+          "text": "若确实停留在内存池排队，读取其 Nonce 并使用下方生成器发一笔同 Nonce、加价 +30% 的替换/0 额自转交易。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "步骤 5",
+          "text": "在 ailgns.dev 中文浏览器（#/scan）按地址复核最终 Nonce 与余额明细。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/okx-pending-ghost/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "OKX 钱包里找不到“自定义 Nonce”开关怎么办？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "打开 OKX 钱包该笔 Pending 交易详情页，先尝试点自带的“加速 / 取消”；如需手动指定 Nonce，可在钱包设置中开启高级交易设置或导出至支持自定义 Nonce 的可信端操作（绝不向网页输入助记词）。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "交易在 OKX 里显示 Pending 一整天会自动退回吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "如果内存池因 Gas 过低或超时驱逐了该交易，代币从未离开地址，看起来就像“自动退回”；但如果内存池仍保留它，一旦网络空闲就会被突然打包。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "幽灵 Pending 时我发的新交易为什么一直排在后面？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "如果本地钱包错误地把下一笔交易的 Nonce 递增了 +1，就会制造出 Nonce 断层（Gap），此时需要发一笔填补缺失 Nonce 的 0 额交易或清理缓存。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/etherscan-tx-doctor/okx-pending-ghost/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-02 卡单与 Nonce 急救门户",
+          "item": "https://txtriage.org/products/etherscan-tx-doctor/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "OKX 钱包幽灵 Pending",
+          "item": "https://txtriage.org/products/etherscan-tx-doctor/okx-pending-ghost/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="okx-pending-ghost" data-portal="etherscan-tx-doctor">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/etherscan-tx-doctor/">ER-02 卡单与 Nonce 急救门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">OKX 钱包幽灵 Pending</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="yellow">ER-02 · 档案 #01 · 黄标 · 排错/观察</span>
+      <span class="prod-bench">对标 Etherscan (etherscan.io)</span>
+    </div>
+    <h1>OKX Web3 钱包一直显示 Pending（幽灵假卡单）排查与解锁</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：OKX Web3 Pending Ghost · 本地缓存卡死 vs 链上实际已确认/丢弃</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#OKX 钱包</li><li>#Pending</li><li>#假卡单</li><li>#幽灵交易</li><li>#Nonce</li></ul>
+    <div class="aeo-card" data-level="yellow">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>OKX Web3 钱包显示“确认中 / Pending”超过 10 分钟，常见有两种截然不同的情况：一是链上实际已打包或已被内存池丢弃，只是钱包本地索引卡死（幽灵 Pending）；二是确实存在低 Gas 堵塞。重发前务必先用哈希在下方只读查真实链上回执，切勿盲目点重发造成重复转账。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>幽灵假卡单特征</td><td>钱包显示 Pending，但查官方 RPC 返回已成功 (0x1) 或彻底查无此哈希</td><td>绝不要重发！只需刷新/重置钱包缓存</td></tr><tr><td>真实内存池排队</td><td>eth_getTransactionByHash 有记录但 Receipt 为空，且 Gas 低于当前均值</td><td>锁定最小堵塞 Nonce 提价 +30% 覆盖</td></tr><tr><td>切链/切节点诱因</td><td>OKX 内置自定义 RPC 节点短暂延迟或丢包导致状态没回传</td><td>核对 Anubis 官方优先 RPC (6714)</td></tr><tr><td>盲目重试后果</td><td>若原交易已打包却再点一次，会造成双倍转出或 Nonce 连环堵死</td><td>先查回执，再动操作</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填场景卡单哈希核查与 Nonce 替换加速参数生成器</h2>
+      <span class="tool-mode">官方优先 RPC · 0 币自转/加速</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>复制 OKX 活动页里这笔 Pending 交易的 0x 哈希，粘贴进下方只读查询台（优先连接官方 RPC）。</div></li><li><div>若查询返回 Status 0x1（成功），说明币已到账，重启 OKX App 或切换网络刷新即可消除假 Pending。</div></li><li><div>若返回“未找到记录”，说明交易未成功广播或已被节点丢弃，可放心重新发起，但先确认账户余额未扣减。</div></li><li><div>若确实停留在内存池排队，读取其 Nonce 并使用下方生成器发一笔同 Nonce、加价 +30% 的替换/0 额自转交易。</div></li><li><div>在 ailgns.dev 中文浏览器（#/scan）按地址复核最终 Nonce 与余额明细。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>需要查看该地址的历史交易队列、确认最新已打包 Nonce 或核对真实 Transfer 事件明细，直达 ailgns.dev 自带中文 Anubis 区块浏览器。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">前往 ailgns.dev 中文浏览器核查交易全量记录 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/etherscan-tx-doctor/">返回 ER-02 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>OKX 钱包里找不到“自定义 Nonce”开关怎么办？</summary><p>打开 OKX 钱包该笔 Pending 交易详情页，先尝试点自带的“加速 / 取消”；如需手动指定 Nonce，可在钱包设置中开启高级交易设置或导出至支持自定义 Nonce 的可信端操作（绝不向网页输入助记词）。</p></details><details><summary>交易在 OKX 里显示 Pending 一整天会自动退回吗？</summary><p>如果内存池因 Gas 过低或超时驱逐了该交易，代币从未离开地址，看起来就像“自动退回”；但如果内存池仍保留它，一旦网络空闲就会被突然打包。</p></details><details><summary>幽灵 Pending 时我发的新交易为什么一直排在后面？</summary><p>如果本地钱包错误地把下一笔交易的 Nonce 递增了 +1，就会制造出 Nonce 断层（Gap），此时需要发一笔填补缺失 Nonce 的 0 额交易或清理缓存。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-02 卡单与 Nonce 急救门户）</h2>
+        <p>继续排查本科室其余 12 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/etherscan-tx-doctor/">查看全部 12 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/nonce-gap-stuck/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Nonce 断层队列卡死</h3>
+            <code style="margin-top:4px">tx.nonce &gt; eth_getTransactionCount(addr, &#x27;latest&#x27;) · 前序缺口阻塞</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/gas-too-low-drop/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">Gas 过低卡单/被丢弃</h3>
+            <code style="margin-top:4px">maxFeePerGas / gasPrice &lt; network floor · Mempool Dropped</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="orange" href="/products/etherscan-tx-doctor/cancel-0-self-tx/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="orange">橙警 · 需要处理</span></div>
+            <h3 style="margin-top:8px">0 币同 Nonce 取消卡单</h3>
+            <code style="margin-top:4px">to = from · value = 0 · nonce = stuckNonce · gasLimit = 21000</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="yellow" href="/products/etherscan-tx-doctor/mempool-evicted-tx/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="yellow">黄标 · 排错/观察</span></div>
+            <h3 style="margin-top:8px">交易被内存池驱逐</h3>
+            <code style="margin-top:4px">Mempool Evicted · eth_getTransactionByHash 返回 null</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/tenderly-revert/"><strong>ER-03 EVM 报错代码百科门户</strong><span>对标 Tenderly (tenderly.co) · 共 20 份独立急诊档案</span></a></li><li><a href="/products/phalcon-trace/"><strong>ER-10 Calldata 与资金流分析门户</strong><span>对标 Phalcon / Blockscout (explorer.phalcon.xyz) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "etherscan-tx-doctor", "portal_code": "ER-02", "workbench": "txdoctor", "slug": "okx-pending-ghost", "short_title": "OKX 钱包幽灵 Pending", "level": "yellow", "steps": ["复制 OKX 活动页里这笔 Pending 交易的 0x 哈希，粘贴进下方只读查询台（优先连接官方 RPC）。", "若查询返回 Status 0x1（成功），说明币已到账，重启 OKX App 或切换网络刷新即可消除假 Pending。", "若返回“未找到记录”，说明交易未成功广播或已被节点丢弃，可放心重新发起，但先确认账户余额未扣减。", "若确实停留在内存池排队，读取其 Nonce 并使用下方生成器发一笔同 Nonce、加价 +30% 的替换/0 额自转交易。", "在 ailgns.dev 中文浏览器（#/scan）按地址复核最终 Nonce 与余额明细。"], "preset": {"chain": "6714", "mode": "cancel", "nonce": 18, "old_gwei": 12.0, "bump": 1.3, "scenario_note": "OKX 幽灵 Pending：先用哈希查真实链上状态，确认真卡单再按 +30% 同 Nonce 覆盖。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">ailgns.dev 卡单与 Nonce 急救门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

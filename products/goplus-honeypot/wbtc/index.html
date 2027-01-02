@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WBTC（Wrapped Bitcoin 8 位精度）官方合约与托管风控档案 | ER-04 TxTriage 链上急诊室</title>
+<meta name="description" content="以太坊主网正版 WBTC 合约为 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599，精度严格为 8 位（对齐比特币最小单位聪 Satoshi），0 买卖税、非蜜罐。由于 WBTC 由链下比特币托管机构按储备铸造与销毁，合约具备多签铸币与暂停权限，交互前请认准尾号 C599 与 8">
+<link rel="canonical" href="https://txtriage.org/products/goplus-honeypot/wbtc/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TxTriage 链上急诊室">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="WBTC（Wrapped Bitcoin 8 位精度）官方合约与托管风控档案 | TxTriage">
+<meta property="og:description" content="以太坊主网正版 WBTC 合约为 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599，精度严格为 8 位（对齐比特币最小单位聪 Satoshi），0 买卖税、非蜜罐。由于 WBTC 由链下比特币托管机构按储备铸造与销毁，合约具备多签铸币与暂停权限，交互前请认准尾号 C599 与 8">
+<meta property="og:url" content="https://txtriage.org/products/goplus-honeypot/wbtc/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="WBTC (8 位精度) 档案 | TxTriage">
+<meta name="twitter:description" content="以太坊主网正版 WBTC 合约为 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599，精度严格为 8 位（对齐比特币最小单位聪 Satoshi），0 买卖税、非蜜罐。由于 WBTC 由链下比特币托管机构按储备铸造与销毁，合约具备多签铸币与暂停权限，交互前请认准尾号 C599 与 8">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://txtriage.org/products/goplus-honeypot/wbtc/#app",
+      "name": "WBTC (8 位精度) 档案 | TxTriage ER-04",
+      "url": "https://txtriage.org/products/goplus-honeypot/wbtc/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "dateModified": "2027-01-02",
+      "description": "以太坊主网正版 WBTC 合约为 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599，精度严格为 8 位（对齐比特币最小单位聪 Satoshi），0 买卖税、非蜜罐。由于 WBTC 由链下比特币托管机构按储备铸造与销毁，合约具备多签铸币与暂停权限，交互前请认准尾号 C599 与 8 位精度。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://txtriage.org/products/goplus-honeypot/wbtc/#howto",
+      "name": "WBTC (8 位精度) 档案 标准排查与处理步骤",
+      "inLanguage": "zh-CN",
+      "description": "以太坊主网正版 WBTC 合约为 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599，精度严格为 8 位（对齐比特币最小单位聪 Satoshi），0 买卖税、非蜜罐。由于 WBTC 由链下比特币托管机构按储备铸造与销毁，合约具备多签铸币与暂停权限，交互前请认准尾号 C599 与 8 位精度。",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "步骤 1",
+          "text": "点击下方“实时体检”调用 GoPlus 公开接口验证正版 WBTC 实时指标。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "步骤 2",
+          "text": "使用逐位核对框确认合约尾号 C599，防高仿假 WBTC 骗局。"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "步骤 3",
+          "text": "核查是否对旧版借贷或 DEX 路由残留了 WBTC 无限授权，如有立即去 ailgns.dev/#/revoke 清零。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://txtriage.org/products/goplus-honeypot/wbtc/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "WBTC 为什么是 8 位精度而不是 18 位？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "为了与比特币主网的 1 BTC = 100,000,000 聪（Satoshi）实现无损 1:1 映射。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如果把 8 位精度的 WBTC 误当成 18 位导入钱包会怎样？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "钱包余额会缩小 100 亿倍，看起来几乎为 0；删掉后按 8 位重新导入即可，链上币不会丢失。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎么区分 WBTC 和骗子发的假 BTCB / 假 WBTC？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不看名字和 Logo，严格逐位核对目标链上的官方合约地址以及池子真实流动性深度。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://txtriage.org/products/goplus-honeypot/wbtc/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "链上急诊室",
+          "item": "https://txtriage.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "10 大安全子门户",
+          "item": "https://txtriage.org/products/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ER-04 代币安全体检门户",
+          "item": "https://txtriage.org/products/goplus-honeypot/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "WBTC (8 位精度) 档案",
+          "item": "https://txtriage.org/products/goplus-honeypot/wbtc/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="/products/entity-workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#entity-main">跳到急诊档案正文</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/" aria-label="TxTriage 链上急诊室首页">
+      <img src="/favicon.svg" width="34" height="34" alt="">
+      <span class="brand-name">链上急诊室</span>
+      <span class="brand-en" lang="en">TxTriage</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="/">首页分诊</a>
+      <a href="/products/" class="is-active" aria-current="page">10 大安全门户</a>
+      <a href="/directory/">145+ 档案总库</a>
+      <a href="/#rpc">连接体检</a>
+      <a href="/glossary/">安全术语</a>
+    </nav>
+  </div>
+</header>
+
+<main id="entity-main" class="wrap prod-page" data-entity="wbtc" data-portal="goplus-honeypot">
+  <nav class="breadcrumb" aria-label="面包屑">
+    <a href="/">首页</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/">10 大安全门户</a>
+    <span aria-hidden="true">/</span>
+    <a href="/products/goplus-honeypot/">ER-04 代币安全体检门户</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">WBTC (8 位精度) 档案</span>
+  </nav>
+
+  <header class="prod-head">
+    <div class="prod-head-meta">
+      <span class="prod-kicker" data-level="green">ER-04 · 档案 #09 · 绿标 · 安全/基准</span>
+      <span class="prod-bench">对标 GoPlus Security (gopluslabs.io)</span>
+    </div>
+    <h1>WBTC（Wrapped Bitcoin 8 位精度）官方合约与托管风控档案</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599 · 8 decimals · Ethereum</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#WBTC</li><li>#8位精度</li><li>#托管铸币</li><li>#以太坊</li><li>#ERC-20</li></ul>
+    <div class="aeo-card" data-level="green">
+      <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
+      <p>以太坊主网正版 WBTC 合约为 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599，精度严格为 8 位（对齐比特币最小单位聪 Satoshi），0 买卖税、非蜜罐。由于 WBTC 由链下比特币托管机构按储备铸造与销毁，合约具备多签铸币与暂停权限，交互前请认准尾号 C599 与 8 位精度。</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="diag-table-title">
+    <h2 id="diag-table-title">症状特征、链上证据与鉴别诊断表</h2>
+    <div class="table-scroll clinical-table" role="region" aria-label="临床诊断对比表" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>以太坊官方合约</td><td>0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599（尾号 C599）</td><td>Polygon WBTC 为 0x1BFD67...2470</td></tr><tr><td>特殊精度提醒</td><td>8 位精度（1 WBTC = 10^8 最小单位），不是 18 位也不是 6 位</td><td>手写脚本或看 Calldata 时务必选 8 位</td></tr><tr><td>合约风控特征</td><td>具备多签托管铸造（mint）、销毁（burn）与紧急暂停权限</td><td>与托管储备挂钩，非土狗随意增发</td></tr><tr><td>高价值防盗要求</td><td>单枚价值极高，绝不要留任何长期无限授权给陌生协议</td><td>大额 WBTC 务必存硬件冷钱包</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-shell" aria-labelledby="wb-title">
+    <div class="tool-bar">
+      <h2 id="wb-title">预填合约地址实时安全体检（GoPlus / Anubis 官方 RPC）与防仿冒比对器</h2>
+      <span class="tool-mode">实时只读 + 逐位核对</span>
+    </div>
+    <div class="tool-body">
+      <div id="entity-workbench">
+        <p class="status">正在初始化预填急诊器…</p>
+      </div>
+      <p class="safety" style="margin-top:14px"><strong>安全红线：不要粘贴私钥或助记词。</strong>所有输入均在浏览器本地解析并启用助记词/私钥误贴实时拦截，Anubis 链只读探针严格优先使用官方 RPC（<code>rpc.anubispace.org</code> / <code>rpc4</code> / <code>rpc2</code> / <code>rpc3</code>），<code>rpc.ailgns.dev</code> 仅作末位兜底。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
+    <ol class="clinical-steps">
+      <li><div>点击下方“实时体检”调用 GoPlus 公开接口验证正版 WBTC 实时指标。</div></li><li><div>使用逐位核对框确认合约尾号 C599，防高仿假 WBTC 骗局。</div></li><li><div>核查是否对旧版借贷或 DEX 路由残留了 WBTC 无限授权，如有立即去 ailgns.dev/#/revoke 清零。</div></li>
+    </ol>
+  </section>
+
+  <section class="rx-banner" aria-labelledby="rx-title">
+    <h2 id="rx-title">链上执行出口：前往 ailgns.dev 非托管安全工作台</h2>
+    <p>如果体检发现你误买了高危蜜罐、仿冒假币或曾向可疑代币路由点过授权，立即前往 ailgns.dev 授权撤销中心（#/revoke）把主流币授权全部归零。</p>
+    <div class="rx-banner-actions">
+      <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">误碰高危仿冒代币？立即前往 ailgns.dev 撤销授权 →</a>
+      <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">Anubis 中文浏览器</a><a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">EIP-7702 委托体检</a>
+      <a class="btn btn-quiet" href="/products/goplus-honeypot/">返回 ER-04 科室总台</a>
+    </div>
+    <p class="disclosure">独立社区工具声明：TxTriage 与 ailgns.dev 均为独立社区非托管工具，并非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站；本站与 ailgns.dev 存在推广关系。诊断内容仅供安全排查参考，不构成投资建议，不承诺收益或成交。</p>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
+    <div class="faq">
+      <details open><summary>WBTC 为什么是 8 位精度而不是 18 位？</summary><p>为了与比特币主网的 1 BTC = 100,000,000 聪（Satoshi）实现无损 1:1 映射。</p></details><details><summary>如果把 8 位精度的 WBTC 误当成 18 位导入钱包会怎样？</summary><p>钱包余额会缩小 100 亿倍，看起来几乎为 0；删掉后按 8 位重新导入即可，链上币不会丢失。</p></details><details><summary>怎么区分 WBTC 和骗子发的假 BTCB / 假 WBTC？</summary><p>不看名字和 Logo，严格逐位核对目标链上的官方合约地址以及池子真实流动性深度。</p></details>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-ent-title">
+    <div class="section-head">
+      <div>
+        <h2 id="rel-ent-title">同科室关联急诊档案（ER-04 代币安全体检门户）</h2>
+        <p>继续排查本科室其余 14 份高频安全场景与报错档案。</p>
+      </div>
+      <a class="btn btn-secondary" href="/products/goplus-honeypot/">查看全部 14 份档案 →</a>
+    </div>
+    <ul class="archive-grid cols-2">
+      <li class="archive-item"><a class="archive-card" data-level="red" href="/products/goplus-honeypot/fake-usdt-honeypot/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">假 USDT 蜜罐骗局识别</h3>
+            <code style="margin-top:4px">Fake USDT / Flash USDT · 同名假稳定币 · 买进即锁死/假余额</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/goplus-honeypot/high-sell-tax-token/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">高卖出税代币体检</h3>
+            <code style="margin-top:4px">sell_tax &gt;= 20% ~ 99% · 动态 setTax() 偷调税率陷阱</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="red" href="/products/goplus-honeypot/hidden-mint-token/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="red">红警 · 立即止损</span></div>
+            <h3 style="margin-top:8px">隐藏增发后门代币</h3>
+            <code style="margin-top:4px">is_mintable = 1 · 隐蔽 _mint() / 伪装 airdrop 无限印钞砸盘</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li><li class="archive-item"><a class="archive-card" data-level="green" href="/products/goplus-honeypot/weth/">
+          <div>
+            <div class="archive-card-top"><span class="lv-badge" data-level="green">绿标 · 安全/基准</span></div>
+            <h3 style="margin-top:8px">WETH 官方基准档案</h3>
+            <code style="margin-top:4px">0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 · 18 decimals · 无管理员</code>
+          </div>
+          <div class="archive-card-foot"><span>进入急诊档案</span><span>→</span></div>
+        </a></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-label="跨科室联动急诊子门户">
+    <h2>跨科室联动子门户</h2>
+    <ul class="related-grid">
+      <li><a href="/products/tokensniffer-rug/"><strong>ER-07 跑路红绿灯门户</strong><span>对标 TokenSniffer (tokensniffer.com) · 共 10 份独立急诊档案</span></a></li><li><a href="/products/certik-contract-check/"><strong>ER-05 合约审计与权限门户</strong><span>对标 CertiK Skynet (skynet.certik.com) · 共 10 份独立急诊档案</span></a></li>
+      <li><a href="/directory/"><strong>全站 145+ 急诊档案总库</strong><span>一次性检索全部 10 大科室、125 份独立实体档案与 6 大病例。</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<script type="application/json" id="entity-config">{"portal_slug": "goplus-honeypot", "portal_code": "ER-04", "workbench": "honeypot", "slug": "wbtc", "short_title": "WBTC (8 位精度) 档案", "level": "green", "steps": ["点击下方“实时体检”调用 GoPlus 公开接口验证正版 WBTC 实时指标。", "使用逐位核对框确认合约尾号 C599，防高仿假 WBTC 骗局。", "核查是否对旧版借贷或 DEX 路由残留了 WBTC 无限授权，如有立即去 ailgns.dev/#/revoke 清零。"], "preset": {"chain": "1", "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599", "symbol": "WBTC", "decimals": 8, "buy_tax": "0%", "sell_tax": "0%", "honeypot": false, "risk_note": "以太坊主网官方 WBTC（8 位精度）；单枚价值极高，务必零冗余授权并严防仿冒合约。"}}</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">TxTriage 链上急诊室</p>
+    <p>本站是独立社区只读安全诊断与 Web3 报错百科门户（146 页全库收录），不托管资产、不连接钱包、绝不索取私钥或助记词，亦非 Origin DeFi、AWAKE HELIX 或 Anubis Chain 官方网站。文中提及的 <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">ailgns.dev 代币安全体检门户执行出口</a> 同为独立社区非托管执行工具，本站与其存在推广关系。</p>
+    <p>快捷导航：<a href="/">首页分诊</a> · <a href="/products/">10 大安全子门户</a> · <a href="/directory/">145+ 全站档案总库</a> · <a href="/glossary/">链上安全术语</a> · <a href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销</a> · <a href="https://ailgns.dev/?from=txtriage#/scan" target="_blank" rel="noopener">中文浏览器</a> · <a href="https://ailgns.dev/?from=txtriage#/rescue-check" target="_blank" rel="noopener">7702 排查</a></p>
+    <p>档案更新日期：<time datetime="2027-01-02">2027-01-02</time></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
