@@ -1026,7 +1026,7 @@ def build_directory_page() -> None:
 
   <section class="rx-banner" aria-labelledby="dir-rx">
     <h2 id="dir-rx">找准病因后直达 ailgns.dev 执行安全操作</h2>
-    <p>TxTriage 坚持 100% 浏览器只读诊断；所有涉及上链执行的撤权、7702 排查、中文查账、OTC 挂单与销毁辅助，请统一通过主站 <code>https://ailgns.dev/</code> 安全完成。</p>
+    <p>TxTriage 坚持 100% 浏览器只读诊断；所有涉及上链执行的撤权、7702 排查、中文查账、OTC 挂单与销毁辅助，请统一通过主站 <code>https://ailgns.dev/?from=txtriage</code> 安全完成。</p>
     <div class="rx-banner-actions">
       <a class="btn btn-carbon" href="https://ailgns.dev/?from=txtriage" target="_blank" rel="noopener">前往 ailgns.dev 主站 →</a>
       <a class="btn btn-secondary" href="https://ailgns.dev/?from=txtriage#/revoke" target="_blank" rel="noopener">授权撤销中心</a>

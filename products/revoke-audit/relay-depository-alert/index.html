@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Relay / 托管池 Depository 合约大额授权告警与清理 | ER-01 TxTriage 链上急诊室</title>
-<meta name="description" content="Intent（意图）跨链与快速结算协议（如 Relay Depository、Solver 托管合约）通常依赖用户向托管合约或 Permit2 授权代币以实现秒级划转。若你在高频跨链或测试新链后不再使用，应及时排查并回收多余的 Depository 授权，防止中继合约升级或权限迁移带来潜在敞口。">
+<title>RelayDepository（0x4cd0…bc31）安全事件与多链托管授权紧急清理 | ER-01 TxTriage 链上急诊室</title>
+<meta name="description" content="2027-01-01 第三方跨链协议 Relay（RelayDepository 0x4cd00e387622c35bddb9b4c962c136462338bc31 与 Solver 流动性）发生安全事件并全链停机。Anubis 公链（6714）未部署该合约，ailgns.dev 永续合约（#/perp）亦已第一">
 <link rel="canonical" href="https://txtriage.org/products/revoke-audit/relay-depository-alert/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#FAF7F0">
@@ -14,12 +14,12 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="TxTriage 链上急诊室">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:title" content="Relay / 托管池 Depository 合约大额授权告警与清理 | TxTriage">
-<meta property="og:description" content="Intent（意图）跨链与快速结算协议（如 Relay Depository、Solver 托管合约）通常依赖用户向托管合约或 Permit2 授权代币以实现秒级划转。若你在高频跨链或测试新链后不再使用，应及时排查并回收多余的 Depository 授权，防止中继合约升级或权限迁移带来潜在敞口。">
+<meta property="og:title" content="RelayDepository（0x4cd0…bc31）安全事件与多链托管授权紧急清理 | TxTriage">
+<meta property="og:description" content="2027-01-01 第三方跨链协议 Relay（RelayDepository 0x4cd00e387622c35bddb9b4c962c136462338bc31 与 Solver 流动性）发生安全事件并全链停机。Anubis 公链（6714）未部署该合约，ailgns.dev 永续合约（#/perp）亦已第一">
 <meta property="og:url" content="https://txtriage.org/products/revoke-audit/relay-depository-alert/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Relay 托管池授权清理 | TxTriage">
-<meta name="twitter:description" content="Intent（意图）跨链与快速结算协议（如 Relay Depository、Solver 托管合约）通常依赖用户向托管合约或 Permit2 授权代币以实现秒级划转。若你在高频跨链或测试新链后不再使用，应及时排查并回收多余的 Depository 授权，防止中继合约升级或权限迁移带来潜在敞口。">
+<meta name="twitter:title" content="Relay 高危授权清理 | TxTriage">
+<meta name="twitter:description" content="2027-01-01 第三方跨链协议 Relay（RelayDepository 0x4cd00e387622c35bddb9b4c962c136462338bc31 与 Solver 流动性）发生安全事件并全链停机。Anubis 公链（6714）未部署该合约，ailgns.dev 永续合约（#/perp）亦已第一">
 <link rel="stylesheet" href="/styles.css">
 <script type="application/ld+json">
 {
@@ -28,14 +28,14 @@
     {
       "@type": "WebApplication",
       "@id": "https://txtriage.org/products/revoke-audit/relay-depository-alert/#app",
-      "name": "Relay 托管池授权清理 | TxTriage ER-01",
+      "name": "Relay 高危授权清理 | TxTriage ER-01",
       "url": "https://txtriage.org/products/revoke-audit/relay-depository-alert/",
       "applicationCategory": "SecurityApplication",
       "operatingSystem": "Any",
       "inLanguage": "zh-CN",
       "isAccessibleForFree": true,
       "dateModified": "2027-01-02",
-      "description": "Intent（意图）跨链与快速结算协议（如 Relay Depository、Solver 托管合约）通常依赖用户向托管合约或 Permit2 授权代币以实现秒级划转。若你在高频跨链或测试新链后不再使用，应及时排查并回收多余的 Depository 授权，防止中继合约升级或权限迁移带来潜在敞口。",
+      "description": "2027-01-01 第三方跨链协议 Relay（RelayDepository 0x4cd00e387622c35bddb9b4c962c136462338bc31 与 Solver 流动性）发生安全事件并全链停机。Anubis 公链（6714）未部署该合约，ailgns.dev 永续合约（#/perp）亦已第一时间熔断所有 Relay 跨链充提并切换至 Hyperliquid 原生 Arbitrum 官方桥（5 USDC 起 0 费充值、固定 1 USDC 提现）。曾在外站授权过 Relay 的地址应立即在 7 链授权安全中心自查并发送 approve(spender, 0) 归零。",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -45,39 +45,39 @@
     {
       "@type": "HowTo",
       "@id": "https://txtriage.org/products/revoke-audit/relay-depository-alert/#howto",
-      "name": "Relay 托管池授权清理 标准排查与处理步骤",
+      "name": "Relay 高危授权清理 标准排查与处理步骤",
       "inLanguage": "zh-CN",
-      "description": "Intent（意图）跨链与快速结算协议（如 Relay Depository、Solver 托管合约）通常依赖用户向托管合约或 Permit2 授权代币以实现秒级划转。若你在高频跨链或测试新链后不再使用，应及时排查并回收多余的 Depository 授权，防止中继合约升级或权限迁移带来潜在敞口。",
+      "description": "2027-01-01 第三方跨链协议 Relay（RelayDepository 0x4cd00e387622c35bddb9b4c962c136462338bc31 与 Solver 流动性）发生安全事件并全链停机。Anubis 公链（6714）未部署该合约，ailgns.dev 永续合约（#/perp）亦已第一时间熔断所有 Relay 跨链充提并切换至 Hyperliquid 原生 Arbitrum 官方桥（5 USDC 起 0 费充值、固定 1 USDC 提现）。曾在外站授权过 Relay 的地址应立即在 7 链授权安全中心自查并发送 approve(spender, 0) 归零。",
       "step": [
         {
           "@type": "HowToStep",
           "position": 1,
           "name": "步骤 1",
-          "text": "核对目标 Depository 合约地址是否与官方最新文档一致，警惕仿冒中继合约。"
+          "text": "切勿使用已停机的 Relay 跨链桥，也不要点击推特或私聊发来的假冒「Relay 赔付/解救」钓鱼网页。"
         },
         {
           "@type": "HowToStep",
           "position": 2,
           "name": "步骤 2",
-          "text": "在下方输入地址与常用稳定币/代币合约，只读查询对 Depository 的当前 allowance。"
+          "text": "在下方输入地址与常用稳定币（USDC/USDT/DAI），只读查询对 0x4cd00e387622c35bddb9b4c962c136462338bc31 的当前 allowance。"
         },
         {
           "@type": "HowToStep",
           "position": 3,
           "name": "步骤 3",
-          "text": "发现旧版或长期闲置的大额授权时，生成 approve(spender, 0) 并前往 ailgns.dev 授权撤销中心清理。"
+          "text": "免连钱包也可直接前往 https://ailgns.dev/?from=txtriage#/revoke 并发扫描 7 条 EVM 链（该合约已置顶标红），发现残留额度一键发送 approve(spender, 0) 归零。"
         },
         {
           "@type": "HowToStep",
           "position": 4,
           "name": "步骤 4",
-          "text": "若该协议同时使用了 Permit2 授权通道，请同步排查 ER-01/permit2-revoke。"
+          "text": "若该钱包同时使用过 Permit2 授权，请同步排查 ER-01/permit2-revoke。"
         },
         {
           "@type": "HowToStep",
           "position": 5,
           "name": "步骤 5",
-          "text": "将大额长期持仓迁往零授权的冷存储或专用金库钱包。"
+          "text": "永续合约资金调度请改走 https://ailgns.dev/?from=txtriage#/perp 默认开放的 Hyperliquid 原生 Arbitrum 官方桥。"
         }
       ]
     },
@@ -88,26 +88,26 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Relay 类 Intent 协议本身安全，为什么还要清理授权？",
+          "name": "2027-01-01 Relay 安全事件会影响 Anubis 链或我在 ailgns.dev 的永续仓位吗？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "安全防御遵循最小权限原则（Least Privilege）：即使当前协议本身无漏洞，长期挂着多个旧版托管合约的无限授权也会放大未来供应链或升级事故的损失面。"
+            "text": "不会。Anubis（6714）未部署该合约，OTC 与 LP 拼车均 0 依赖 Relay；Hyperliquid 已有永续仓位 100% 安全，#/perp 已熔断 Relay 充提并保留 Arbitrum 官方桥。"
           }
         },
         {
           "@type": "Question",
-          "name": "怎么确认我已经把旧版本 Depository 授权清干净了？",
+          "name": "怎么确认我已经把 RelayDepository（0x4cd0…bc31）授权清干净了？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "按链逐一在区块浏览器或本工具查询 allowance(owner, oldDepository)，返回严格为 0 才算完成。"
+            "text": "按链逐一在 https://ailgns.dev/?from=txtriage#/revoke 或本工具查询 allowance(owner, 0x4cd00e387622c35bddb9b4c962c136462338bc31)，全部返回严格为 0 才算完成。"
           }
         },
         {
           "@type": "Question",
-          "name": "撤销 Depository 授权会影响我已经在路上未到账的跨链资金吗？",
+          "name": "之前仅通过单笔精确额度交互过 Relay，还有残余授权风险吗？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "如果源链扣币交易已经打包成功，撤权不影响目标链放款；但如果订单刚签名尚未被 Solver 链上扣款，撤销授权会让该笔意图订单安全作废。"
+            "text": "单笔精确额度在交易成交后即消耗完毕、不会残留无限授权；但为保险起见仍建议用 7 链扫描器复查一次归零状态。"
           }
         }
       ]
@@ -137,7 +137,7 @@
         {
           "@type": "ListItem",
           "position": 4,
-          "name": "Relay 托管池授权清理",
+          "name": "Relay 高危授权清理",
           "item": "https://txtriage.org/products/revoke-audit/relay-depository-alert/"
         }
       ]
@@ -175,20 +175,20 @@
     <span aria-hidden="true">/</span>
     <a href="/products/revoke-audit/">ER-01 高危授权撤销门户</a>
     <span aria-hidden="true">/</span>
-    <span aria-current="page">Relay 托管池授权清理</span>
+    <span aria-current="page">Relay 高危授权清理</span>
   </nav>
 
   <header class="prod-head">
     <div class="prod-head-meta">
-      <span class="prod-kicker" data-level="orange">ER-01 · 档案 #05 · 橙警 · 需要处理</span>
+      <span class="prod-kicker" data-level="red">ER-01 · 档案 #05 · 红警 · 立即止损</span>
       <span class="prod-bench">对标 Revoke.cash (revoke.cash)</span>
     </div>
-    <h1>Relay / 托管池 Depository 合约大额授权告警与清理</h1>
-    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：Relay Depository / Solver Vault · ERC-20 Allowance 审计</div>
-    <ul class="entity-tags" aria-label="档案关键词"><li>#Relay</li><li>#Depository</li><li>#Intent</li><li>#Solver</li><li>#授权审计</li></ul>
-    <div class="aeo-card" data-level="orange">
+    <h1>RelayDepository（0x4cd0…bc31）安全事件与多链托管授权紧急清理</h1>
+    <div class="entity-sig-strip" aria-label="典型链上特征与报错指纹">特征指纹：RelayDepository 0x4cd00e387622c35bddb9b4c962c136462338bc31 · ERC-20 Allowance 紧急归零</div>
+    <ul class="entity-tags" aria-label="档案关键词"><li>#Relay</li><li>#RelayDepository</li><li>#0x4cd00e387622c35bddb9b4c962c136462338bc31</li><li>#跨链安全</li><li>#授权审计</li></ul>
+    <div class="aeo-card" data-level="red">
       <p class="aeo-label">位置零直答 · 核心病因与第一处置动作</p>
-      <p>Intent（意图）跨链与快速结算协议（如 Relay Depository、Solver 托管合约）通常依赖用户向托管合约或 Permit2 授权代币以实现秒级划转。若你在高频跨链或测试新链后不再使用，应及时排查并回收多余的 Depository 授权，防止中继合约升级或权限迁移带来潜在敞口。</p>
+      <p>2027-01-01 第三方跨链协议 Relay（RelayDepository 0x4cd00e387622c35bddb9b4c962c136462338bc31 与 Solver 流动性）发生安全事件并全链停机。Anubis 公链（6714）未部署该合约，ailgns.dev 永续合约（#/perp）亦已第一时间熔断所有 Relay 跨链充提并切换至 Hyperliquid 原生 Arbitrum 官方桥（5 USDC 起 0 费充值、固定 1 USDC 提现）。曾在外站授权过 Relay 的地址应立即在 7 链授权安全中心自查并发送 approve(spender, 0) 归零。</p>
     </div>
   </header>
 
@@ -200,7 +200,7 @@
           <tr><th scope="col">诊断维度</th><th scope="col">典型特征 / 链上原文证据</th><th scope="col">临床判定与处置要点</th></tr>
         </thead>
         <tbody>
-          <tr><td>授权对象特点</td><td>Relay Depository 或意图结算金库合约，负责在源链收款扣币</td><td>核对合约是否开源且经过审计</td></tr><tr><td>典型风险点</td><td>高频使用 Intent 桥时容易给多个版本的 Depository 留下重叠无限授权</td><td>旧版本合约往往不再维护却仍有扣款权</td></tr><tr><td>区分真假告警</td><td>正常托管合约仅在你主动签名/发交易时扣款；陌生同名钓鱼合约会秒抽</td><td>核对官网文档合约地址一字不差</td></tr><tr><td>清理建议</td><td>大额资金地址使用完毕即归零，日常小额交互也应每季度体检一次</td><td>坚持热钱包与金库地址物理隔离</td></tr>
+          <tr><td>涉事合约地址</td><td>RelayDepository：0x4cd00e387622c35bddb9b4c962c136462338bc31（2027-01-01 全链停机）</td><td>已在 ailgns.dev/#/revoke 置顶标红高危必查</td></tr><tr><td>Anubis 与主站边界</td><td>Anubis（6714）未部署该合约；OTC / LP 拼车 / 官方桥 / 域名 / 抢算力 0 依赖 Relay</td><td>此前强制单笔精确额度授权，无无限授权残留</td></tr><tr><td>永续合约安全路线</td><td>Hyperliquid 原生仓位 100% 安全，充提已切回 Arbitrum 官方桥（5 USDC 起）</td><td>切勿点击私聊发来的假冒 Relay 紧急提现或赔付链接</td></tr><tr><td>清理建议</td><td>若曾在外站给 0x4cd0…bc31 留有历史或无限额度，立即发 approve(spender, 0) 归零</td><td>坚持热钱包与金库地址物理隔离</td></tr>
         </tbody>
       </table>
     </div>
@@ -222,7 +222,7 @@
   <section class="section" aria-labelledby="steps-title">
     <h2 id="steps-title">标准临床排查与处置步骤（可执行处方）</h2>
     <ol class="clinical-steps">
-      <li><div>核对目标 Depository 合约地址是否与官方最新文档一致，警惕仿冒中继合约。</div></li><li><div>在下方输入地址与常用稳定币/代币合约，只读查询对 Depository 的当前 allowance。</div></li><li><div>发现旧版或长期闲置的大额授权时，生成 approve(spender, 0) 并前往 ailgns.dev 授权撤销中心清理。</div></li><li><div>若该协议同时使用了 Permit2 授权通道，请同步排查 ER-01/permit2-revoke。</div></li><li><div>将大额长期持仓迁往零授权的冷存储或专用金库钱包。</div></li>
+      <li><div>切勿使用已停机的 Relay 跨链桥，也不要点击推特或私聊发来的假冒「Relay 赔付/解救」钓鱼网页。</div></li><li><div>在下方输入地址与常用稳定币（USDC/USDT/DAI），只读查询对 0x4cd00e387622c35bddb9b4c962c136462338bc31 的当前 allowance。</div></li><li><div>免连钱包也可直接前往 https://ailgns.dev/?from=txtriage#/revoke 并发扫描 7 条 EVM 链（该合约已置顶标红），发现残留额度一键发送 approve(spender, 0) 归零。</div></li><li><div>若该钱包同时使用过 Permit2 授权，请同步排查 ER-01/permit2-revoke。</div></li><li><div>永续合约资金调度请改走 https://ailgns.dev/?from=txtriage#/perp 默认开放的 Hyperliquid 原生 Arbitrum 官方桥。</div></li>
     </ol>
   </section>
 
@@ -240,7 +240,7 @@
   <section class="section" aria-labelledby="faq-title">
     <h2 id="faq-title">本档案高频长尾问答（FAQ）</h2>
     <div class="faq">
-      <details open><summary>Relay 类 Intent 协议本身安全，为什么还要清理授权？</summary><p>安全防御遵循最小权限原则（Least Privilege）：即使当前协议本身无漏洞，长期挂着多个旧版托管合约的无限授权也会放大未来供应链或升级事故的损失面。</p></details><details><summary>怎么确认我已经把旧版本 Depository 授权清干净了？</summary><p>按链逐一在区块浏览器或本工具查询 allowance(owner, oldDepository)，返回严格为 0 才算完成。</p></details><details><summary>撤销 Depository 授权会影响我已经在路上未到账的跨链资金吗？</summary><p>如果源链扣币交易已经打包成功，撤权不影响目标链放款；但如果订单刚签名尚未被 Solver 链上扣款，撤销授权会让该笔意图订单安全作废。</p></details>
+      <details open><summary>2027-01-01 Relay 安全事件会影响 Anubis 链或我在 ailgns.dev 的永续仓位吗？</summary><p>不会。Anubis（6714）未部署该合约，OTC 与 LP 拼车均 0 依赖 Relay；Hyperliquid 已有永续仓位 100% 安全，#/perp 已熔断 Relay 充提并保留 Arbitrum 官方桥。</p></details><details><summary>怎么确认我已经把 RelayDepository（0x4cd0…bc31）授权清干净了？</summary><p>按链逐一在 https://ailgns.dev/?from=txtriage#/revoke 或本工具查询 allowance(owner, 0x4cd00e387622c35bddb9b4c962c136462338bc31)，全部返回严格为 0 才算完成。</p></details><details><summary>之前仅通过单笔精确额度交互过 Relay，还有残余授权风险吗？</summary><p>单笔精确额度在交易成交后即消耗完毕、不会残留无限授权；但为保险起见仍建议用 7 链扫描器复查一次归零状态。</p></details>
     </div>
   </section>
 
@@ -294,7 +294,7 @@
   </section>
 </main>
 
-<script type="application/json" id="entity-config">{"portal_slug": "revoke-audit", "portal_code": "ER-01", "workbench": "revoke", "slug": "relay-depository-alert", "short_title": "Relay 托管池授权清理", "level": "orange", "steps": ["核对目标 Depository 合约地址是否与官方最新文档一致，警惕仿冒中继合约。", "在下方输入地址与常用稳定币/代币合约，只读查询对 Depository 的当前 allowance。", "发现旧版或长期闲置的大额授权时，生成 approve(spender, 0) 并前往 ailgns.dev 授权撤销中心清理。", "若该协议同时使用了 Permit2 授权通道，请同步排查 ER-01/permit2-revoke。", "将大额长期持仓迁往零授权的冷存储或专用金库钱包。"], "preset": {"chain": "8453", "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "token_symbol": "USDC (Base)", "decimals": 6, "spender": "0xf70da97812CB96acDF810712Aa562db8dfA3dbEF", "spender_label": "Relay / Intent Depository 示例", "revoke_type": "erc20", "demo_allowance": "limited"}}</script>
+<script type="application/json" id="entity-config">{"portal_slug": "revoke-audit", "portal_code": "ER-01", "workbench": "revoke", "slug": "relay-depository-alert", "short_title": "Relay 高危授权清理", "level": "red", "steps": ["切勿使用已停机的 Relay 跨链桥，也不要点击推特或私聊发来的假冒「Relay 赔付/解救」钓鱼网页。", "在下方输入地址与常用稳定币（USDC/USDT/DAI），只读查询对 0x4cd00e387622c35bddb9b4c962c136462338bc31 的当前 allowance。", "免连钱包也可直接前往 https://ailgns.dev/?from=txtriage#/revoke 并发扫描 7 条 EVM 链（该合约已置顶标红），发现残留额度一键发送 approve(spender, 0) 归零。", "若该钱包同时使用过 Permit2 授权，请同步排查 ER-01/permit2-revoke。", "永续合约资金调度请改走 https://ailgns.dev/?from=txtriage#/perp 默认开放的 Hyperliquid 原生 Arbitrum 官方桥。"], "preset": {"chain": "8453", "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "token_symbol": "USDC (Base)", "decimals": 6, "spender": "0x4cd00e387622c35bddb9b4c962c136462338bc31", "spender_label": "RelayDepository (2027-01-01 高危停机合约)", "revoke_type": "erc20", "demo_allowance": "limited"}}</script>
 
 <footer class="site-foot">
   <div class="wrap">

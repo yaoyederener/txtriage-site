@@ -117,9 +117,9 @@
         },
         {
           "slug": "relay-depository-alert",
-          "title": "Relay / 托管池 Depository 合约大额授权告警与清理",
-          "level": "orange",
-          "signature": "Relay Depository / Solver Vault · ERC-20 Allowance 审计",
+          "title": "RelayDepository（0x4cd0…bc31）安全事件与多链托管授权紧急清理",
+          "level": "red",
+          "signature": "RelayDepository 0x4cd00e387622c35bddb9b4c962c136462338bc31 · ERC-20 Allowance 紧急归零",
           "url": "https://txtriage.org/products/revoke-audit/relay-depository-alert/",
           "cta_url": "https://ailgns.dev/?from=txtriage#/revoke"
         },

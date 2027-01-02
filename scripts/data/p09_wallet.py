@@ -127,7 +127,7 @@ ENTITIES = [
         "steps": [
             "打开 Chrome 或 Brave 右上角头像 → 添加新配置文件（Profile），命名为“Web3 专用纯净仓”。",
             "在这个专用 Profile 内仅从官方商店安装 1 个你最信任的钱包扩展（及开源广告拦截器），绝不装任何下载器/破解/小众脚本插件。",
-            "手动核对并收藏常用网址书签（如 https://txtriage.org/、https://ailgns.dev/ 及常用正版 DEX）。",
+            "手动核对并收藏常用网址书签（如 https://txtriage.org/、https://ailgns.dev/?from=txtriage 及常用正版 DEX）。",
             "所有日常看群链接、下载文件、浏览新闻全部留在另一个普通 Profile 中进行，严禁混用！",
         ],
         "preset": {

@@ -25,7 +25,7 @@
   - [Permit2 授权撤销](https://txtriage.org/products/revoke-audit/permit2-revoke/)：Permit2 0x000000000022D473030F116dDEE9F6B43aC78BA3 · lockdown()
   - [NFT setApprovalForAll 撤销](https://txtriage.org/products/revoke-audit/setapprovalforall-nft/)：setApprovalForAll(address operator, bool approved) · 0xa22cb465
   - [跨链桥漏洞授权排查](https://txtriage.org/products/revoke-audit/butter-bridge-vuln/)：Cross-Chain Bridge Router · arbitraryCall / approve 漏洞清理
-  - [Relay 托管池授权清理](https://txtriage.org/products/revoke-audit/relay-depository-alert/)：Relay Depository / Solver Vault · ERC-20 Allowance 审计
+  - [Relay 高危授权清理](https://txtriage.org/products/revoke-audit/relay-depository-alert/)：RelayDepository 0x4cd00e387622c35bddb9b4c962c136462338bc31 · ERC-20 Allowance 紧急归零
   - [Uniswap 路由授权体检](https://txtriage.org/products/revoke-audit/uniswap-universal-router/)：Uniswap Universal Router / Router02 · 跨版本冗余授权清理
   - [1inch 旧路由授权清理](https://txtriage.org/products/revoke-audit/1inch-router-v5/)：1inch Router v4/v5 (0x1111111254EEB254...) → 升级后旧版撤权
   - [OpenSea Seaport 撤权](https://txtriage.org/products/revoke-audit/opensea-seaport/)：Seaport 1.5/1.6 · OpenSea Conduit 0x1E0049783F008A0085193E00003D00cd54003c71

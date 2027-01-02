@@ -328,15 +328,15 @@ ENTITIES = [
             ["常见视觉伪装 #1", "英文形近替身：l vs I vs 1、0 vs O、m vs rn、vv vs w、新增连字符", "手机小屏上几乎看不出破绽"],
             ["常见视觉伪装 #2", "Unicode 同形字符：俄语字母 а / е / о 外观和英文一模一样，底层是 xn-- 编码", "本页工具自动逐字符检测非 ASCII 伪装"],
             ["高发入口渠道", "谷歌/百度置顶广告、推特仿冒蓝标评论、电报群机器人弹窗", "官方站只通过亲手收藏的书签进入"],
-            ["本站官方锚点", "TxTriage 为 txtriage.org；执行主站统一为 https://ailgns.dev/", "认准纯英文小写拼写，零多余前后缀"],
+            ["本站官方锚点", "TxTriage 为 txtriage.org；执行主站统一为 https://ailgns.dev/?from=txtriage", "认准纯英文小写拼写，零多余前后缀"],
         ],
         "steps": [
             "粘贴你准备打开的 DApp 网址到下方识别器，自动扫描非 ASCII 同形字符（xn--）与常见拼写仿冒。",
-            "对所有常用金融站点（如 https://ailgns.dev/、主流 DEX、交易所）手动核对后加入浏览器书签，今后只从书签点开！",
+            "对所有常用金融站点（如 https://ailgns.dev/?from=txtriage、主流 DEX、交易所）手动核对后加入浏览器书签，今后只从书签点开！",
             "如不慎在同形假官网连接并签过字，立刻前往 ailgns.dev/#/rescue-check 与 #/revoke 全面排查清理。",
         ],
         "preset": {
-            "sample_text": '{\n  "type": "Homoglyph Phishing URL Check",\n  "legit_domain": "https://ailgns.dev/",\n  "suspicious_url": "https://аilgns-claim.dev/ (含西里尔伪装字母 а + 假后缀)",\n  "note": "首字母 а 为 Unicode U+0430 西里尔字母而非英文 a，在真实浏览器会变成 xn--ilgns-... 钓鱼域名！"\n}',
+            "sample_text": '{\n  "type": "Homoglyph Phishing URL Check",\n  "legit_domain": "https://ailgns.dev/?from=txtriage",\n  "suspicious_url": "https://аilgns-claim.dev/ (含西里尔伪装字母 а + 假后缀)",\n  "note": "首字母 а 为 Unicode U+0430 西里尔字母而非英文 a，在真实浏览器会变成 xn--ilgns-... 钓鱼域名！"\n}',
             "hint": "把任何可疑网址粘贴进来，引擎会自动检测是否夹带了非标准英文 Unicode 伪装字符！",
         },
         "faqs": [
@@ -361,7 +361,7 @@ ENTITIES = [
         ],
         "steps": [
             "检查你刚才进入网站的地址栏完整域名，粘贴至下方透视仪核验是否存在仿冒拼写或异常路径。",
-            "立刻为你的桌面浏览器配置去广告扩展，并把经过核实的正规入口（如 https://txtriage.org/ 与 https://ailgns.dev/）固定在书签栏。",
+            "立刻为你的桌面浏览器配置去广告扩展，并把经过核实的正规入口（如 https://txtriage.org/ 与 https://ailgns.dev/?from=txtriage）固定在书签栏。",
             "如果刚刚误点了搜索假广告并在里面点过签名或授权：立即转移余额并前往 ailgns.dev/#/rescue-check 与 #/revoke 全面排查。",
             "如果在假钱包下载广告里安装过安装包并输过助记词，立刻转看 ER-06/fake-wallet-app 按最高危助记词泄露急救！",
         ],
